@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{url}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/IBMPlexSansCondensed-Bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<script src="/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="/">{{mark}}<span>Snakepit</span></a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Main">{{nav}}<a class="cta" href="/start/">Get started</a></nav>
+  </div>
+</header>
+<main id="main">
+{{body}}
+</main>
+<footer class="site">
+  <div class="wrap feet">
+    <div><a class="brand" href="/">{{mark}}<span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
+    <nav aria-label="Parts"><a href="/snakebite/">The standard</a><a href="/pipelines/">Pipelines</a><a href="/snakekeeper/">Snakekeeper</a><a href="/snakenest/">Snakenest</a></nav>
+    <nav aria-label="More"><a href="/start/">Get started</a><a href="/slides/">Slides</a><a href="/roadmap/">Roadmap</a><a href="/news/">News</a></nav>
+    <nav aria-label="People"><a href="/about/">About</a><a href="/about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="/about/#this-site">This website</a></nav>
+  </div>
+</footer>
+</body>
+</html>

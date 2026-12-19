@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snakebite-miRNA · Snakepit</title>
+<meta name="description" content="Small RNA sequencing from the reads to counts of microRNAs and genes, with a search for microRNAs that nobody has described yet.">
+<link rel="canonical" href="http://snakep.it/pipelines/mirna/">
+<meta property="og:title" content="Snakebite-miRNA · Snakepit">
+<meta property="og:description" content="Small RNA sequencing from the reads to counts of microRNAs and genes, with a search for microRNAs that nobody has described yet.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../fonts/IBMPlexSansCondensed-Bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="../../css/style.css">
+<script src="../../js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="../../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Main"><a href="../../snakebite/">The standard</a><a href="../../pipelines/" aria-current="page">Pipelines</a><a href="../../snakekeeper/">Snakekeeper</a><a href="../../snakenest/">Snakenest</a><a href="../../slides/">Slides</a><a href="../../roadmap/">Roadmap</a><a href="../../about/">About</a><a class="cta" href="../../start/">Get started</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<header class="wrap page-head bite">
+  <p class="crumb"><a href="../../pipelines/">Pipelines</a></p>
+  <h1>Snakebite-miRNA</h1>
+  <p class="lead">Small RNA sequencing from the reads to counts of microRNAs and genes, with a search for microRNAs that nobody has described yet.</p>
+</header>
+<div class="wrap split">
+  <div class="prose"><p>Adapters are trimmed by the protocol that you name, reads from tRNA and PhiX are taken out and counted, and the rest is aligned to the microRNAs of miRBase for your species and to the genome. Places in the genome with
+the coverage of a microRNA, but without a known one, are reported as candidates.</p></div>
+  <dl class="facts"><div><dt>State</dt><dd><span class="state state-moving">Moving to the standard</span></dd></div><div><dt>Version</dt><dd>1.0.6 <span class="quiet">(17 November 2026)</span></dd></div><div><dt>Input</dt><dd>Reads of small RNA sequencing</dd></div><div><dt>Code</dt><dd><a href="https://github.com/fischuu/Snakebite-miRNA">GitHub</a></dd></div><div><dt>In Snakekeeper</dt><dd>Not yet</dd></div></dl>
+</div>
+<section class="wrap"><h2>Modules</h2>
+<p class="measure">Each module runs on its own, and brings the earlier ones along that it needs.</p>
+<div class="scroll"><table class="mods"><tbody><tr><th scope="row"><code>reads</code></th><td>Links the raw reads and checks them</td></tr><tr><th scope="row"><code>reference</code></th><td>miRBase for your species, tRNA, PhiX and the genome</td></tr><tr><th scope="row"><code>preprocess</code></th><td>Trims by the protocol of the library</td></tr><tr><th scope="row"><code>decontaminate</code></th><td>Takes out tRNA and PhiX</td></tr><tr><th scope="row"><code>align</code></th><td>Aligns to miRBase and the genome, with Bowtie and STAR</td></tr><tr><th scope="row"><code>novel_mirna</code></th><td>Candidates for new microRNAs from the coverage</td></tr><tr><th scope="row"><code>quantify</code></th><td>Counts of microRNAs and genes</td></tr></tbody></table></div></section>
+
+<section class="wrap split"><div class="prose"><h2>How well is it tested?</h2><p>Rewritten to the shared format in 2026, with a report for each module. The retry logic was tested on a small test cluster. Corrections of the counting are prepared for the next update.</p></div>
+<div class="prose"><h2>Get it</h2><p>The shared format is on a branch of its own for now.</p>
+<pre><code>git clone -b fix/retry-escalation \
+  https://github.com/fischuu/Snakebite-miRNA.git</code></pre></div></section>
+<section class="wrap"><h2>Tools inside</h2><dl class="tools"><div><dt>Reads</dt><dd>FastQC, MultiQC, cutadapt, SeqKit</dd></div><div><dt>Alignment</dt><dd>Bowtie, STAR, SAMtools</dd></div><div><dt>Counts and candidates</dt><dd>featureCounts, BEDTools</dd></div></dl>
+<p class="measure quiet">All of them run in containers. Please cite the tools that you use; the reports list them.</p></section>
+
+
+</main>
+<footer class="site">
+  <div class="wrap feet">
+    <div><a class="brand" href="../../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
+    <nav aria-label="Parts"><a href="../../snakebite/">The standard</a><a href="../../pipelines/">Pipelines</a><a href="../../snakekeeper/">Snakekeeper</a><a href="../../snakenest/">Snakenest</a></nav>
+    <nav aria-label="More"><a href="../../start/">Get started</a><a href="../../slides/">Slides</a><a href="../../roadmap/">Roadmap</a><a href="../../news/">News</a></nav>
+    <nav aria-label="People"><a href="../../about/">About</a><a href="../../about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="../../about/#this-site">This website</a></nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snakepit in ten minutes · Snakepit slides</title>
+<meta name="description" content="What Snakebite, Snakekeeper and Snakenest are, how they fit together, and where they stand.">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/deck.css">
+<script src="../../js/deck.js" defer></script>
+</head>
+<body class="pit">
+<main id="deck" aria-label="Snakepit in ten minutes" data-site="http://snakep.it/slides/intro/">
+<section class="slide dark opening">
+  <div><h1>Snakepit in ten minutes</h1><p class="sub">Pipelines that all work the same way, and two tools that look after the runs and the data</p><p class="who">www.snakep.it</p></div>
+  <figure class="snake"><svg id="snake" viewBox="-1 -1 422 397" role="img" aria-label="A snake made of squares, one for each job of a pipeline. It winds through the modules reads, reference, preprocess, read_annotate, assemble, quantify, mag_annotate, contig_annotate. Finished jobs are green, running ones blue."><rect class="done" x="0" y="0" width="20" height="20" rx="4"/><rect class="done" x="25" y="0" width="20" height="20" rx="4"/><rect class="done" x="50" y="0" width="20" height="20" rx="4"/><rect class="done" x="75" y="0" width="20" height="20" rx="4"/><rect class="done" x="100" y="0" width="20" height="20" rx="4"/><rect class="done" x="125" y="0" width="20" height="20" rx="4"/><rect class="done" x="150" y="0" width="20" height="20" rx="4"/><rect class="done" x="175" y="0" width="20" height="20" rx="4"/><rect class="done" x="200" y="0" width="20" height="20" rx="4"/><rect class="done" x="225" y="0" width="20" height="20" rx="4"/><rect class="done" x="250" y="0" width="20" height="20" rx="4"/><rect class="done" x="275" y="0" width="20" height="20" rx="4"/><rect class="done" x="300" y="0" width="20" height="20" rx="4"/><rect class="done" x="325" y="0" width="20" height="20" rx="4"/><rect class="done" x="350" y="0" width="20" height="20" rx="4"/><rect class="done" x="375" y="0" width="20" height="20" rx="4"/><rect class="done" x="400" y="0" width="20" height="20" rx="4"/><rect class="done" x="400" y="25" width="20" height="20" rx="4"/><rect class="done" x="400" y="50" width="20" height="20" rx="4"/><rect class="done" x="375" y="50" width="20" height="20" rx="4"/><rect class="done" x="350" y="50" width="20" height="20" rx="4"/><rect class="done" x="325" y="50" width="20" height="20" rx="4"/><rect class="done" x="300" y="50" width="20" height="20" rx="4"/><rect class="done" x="275" y="50" width="20" height="20" rx="4"/><rect class="done" x="250" y="50" width="20" height="20" rx="4"/><rect class="done" x="225" y="50" width="20" height="20" rx="4"/><rect class="done" x="200" y="50" width="20" height="20" rx="4"/><rect class="done" x="175" y="50" width="20" height="20" rx="4"/><rect class="done" x="150" y="50" width="20" height="20" rx="4"/><rect class="done" x="125" y="50" width="20" height="20" rx="4"/><rect class="done" x="100" y="50" width="20" height="20" rx="4"/><rect class="done" x="75" y="50" width="20" height="20" rx="4"/><rect class="done" x="50" y="50" width="20" height="20" rx="4"/><rect class="done" x="25" y="50" width="20" height="20" rx="4"/><rect class="done" x="0" y="50" width="20" height="20" rx="4"/><rect class="done" x="0" y="75" width="20" height="20" rx="4"/><rect class="done" x="0" y="100" width="20" height="20" rx="4"/><rect class="done" x="25" y="100" width="20" height="20" rx="4"/><rect class="done" x="50" y="100" width="20" height="20" rx="4"/><rect class="done" x="75" y="100" width="20" height="20" rx="4"/><rect class="done" x="100" y="100" width="20" height="20" rx="4"/><rect class="done" x="125" y="100" width="20" height="20" rx="4"/><rect class="done" x="150" y="100" width="20" height="20" rx="4"/><rect class="done" x="175" y="100" width="20" height="20" rx="4"/><rect class="done" x="200" y="100" width="20" height="20" rx="4"/><rect class="done" x="225" y="100" width="20" height="20" rx="4"/><rect class="done" x="250" y="100" width="20" height="20" rx="4"/><rect class="done" x="275" y="100" width="20" height="20" rx="4"/><rect class="done" x="300" y="100" width="20" height="20" rx="4"/><rect class="done" x="325" y="100" width="20" height="20" rx="4"/><rect class="done" x="350" y="100" width="20" height="20" rx="4"/><rect class="done" x="375" y="100" width="20" height="20" rx="4"/><rect class="done" x="400" y="100" width="20" height="20" rx="4"/><rect class="done" x="400" y="125" width="20" height="20" rx="4"/><rect class="done" x="400" y="150" width="20" height="20" rx="4"/><rect class="done" x="375" y="150" width="20" height="20" rx="4"/><rect class="done" x="350" y="150" width="20" height="20" rx="4"/><rect class="done" x="325" y="150" width="20" height="20" rx="4"/><rect class="done" x="300" y="150" width="20" height="20" rx="4"/><rect class="done" x="275" y="150" width="20" height="20" rx="4"/><rect class="done" x="250" y="150" width="20" height="20" rx="4"/><rect class="done" x="225" y="150" width="20" height="20" rx="4"/><rect class="done" x="200" y="150" width="20" height="20" rx="4"/><rect class="done" x="175" y="150" width="20" height="20" rx="4"/><rect class="done" x="150" y="150" width="20" height="20" rx="4"/><rect class="done" x="125" y="150" width="20" height="20" rx="4"/><rect class="done" x="100" y="150" width="20" height="20" rx="4"/><rect class="done" x="75" y="150" width="20" height="20" rx="4"/><rect class="done" x="50" y="150" width="20" height="20" rx="4"/><rect class="done" x="25" y="150" width="20" height="20" rx="4"/><rect class="done" x="0" y="150" width="20" height="20" rx="4"/><rect class="done" x="0" y="175" width="20" height="20" rx="4"/><rect class="done" x="0" y="200" width="20" height="20" rx="4"/><rect class="done" x="25" y="200" width="20" height="20" rx="4"/><rect class="done" x="50" y="200" width="20" height="20" rx="4"/><rect class="done" x="75" y="200" width="20" height="20" rx="4"/><rect class="done" x="100" y="200" width="20" height="20" rx="4"/><rect class="done" x="125" y="200" width="20" height="20" rx="4"/><rect class="done" x="150" y="200" width="20" height="20" rx="4"/><rect class="done" x="175" y="200" width="20" height="20" rx="4"/><rect class="done" x="200" y="200" width="20" height="20" rx="4"/><rect class="done" x="225" y="200" width="20" height="20" rx="4"/><rect class="done" x="250" y="200" width="20" height="20" rx="4"/><rect class="done" x="275" y="200" width="20" height="20" rx="4"/><rect class="done" x="300" y="200" width="20" height="20" rx="4"/><rect class="done" x="325" y="200" width="20" height="20" rx="4"/><rect class="done" x="350" y="200" width="20" height="20" rx="4"/><rect class="run" x="375" y="200" width="20" height="20" rx="4"/><rect class="run" x="400" y="200" width="20" height="20" rx="4"/><rect class="run" x="400" y="225" width="20" height="20" rx="4"/><rect class="run" x="400" y="250" width="20" height="20" rx="4"/><rect class="run" x="375" y="250" width="20" height="20" rx="4"/><rect class="run" x="350" y="250" width="20" height="20" rx="4"/><rect class="queue" x="325" y="250" width="20" height="20" rx="4"/><rect class="queue" x="300" y="250" width="20" height="20" rx="4"/><rect class="queue" x="275" y="250" width="20" height="20" rx="4"/><rect class="queue" x="250" y="250" width="20" height="20" rx="4"/><rect class="todo" x="225" y="250" width="20" height="20" rx="4"/><rect class="todo" x="200" y="250" width="20" height="20" rx="4"/><rect class="todo" x="175" y="250" width="20" height="20" rx="4"/><rect class="todo" x="150" y="250" width="20" height="20" rx="4"/><rect class="todo" x="125" y="250" width="20" height="20" rx="4"/><rect class="todo" x="100" y="250" width="20" height="20" rx="4"/><rect class="todo" x="75" y="250" width="20" height="20" rx="4"/><rect class="todo" x="50" y="250" width="20" height="20" rx="4"/><rect class="todo" x="25" y="250" width="20" height="20" rx="4"/><rect class="todo" x="0" y="250" width="20" height="20" rx="4"/><rect class="todo" x="0" y="275" width="20" height="20" rx="4"/><rect class="todo" x="0" y="300" width="20" height="20" rx="4"/><rect class="todo" x="25" y="300" width="20" height="20" rx="4"/><rect class="todo" x="50" y="300" width="20" height="20" rx="4"/><rect class="todo" x="75" y="300" width="20" height="20" rx="4"/><rect class="todo" x="100" y="300" width="20" height="20" rx="4"/><rect class="todo" x="125" y="300" width="20" height="20" rx="4"/><rect class="todo" x="150" y="300" width="20" height="20" rx="4"/><rect class="todo" x="175" y="300" width="20" height="20" rx="4"/><rect class="todo" x="200" y="300" width="20" height="20" rx="4"/><rect class="todo" x="225" y="300" width="20" height="20" rx="4"/><rect class="todo" x="250" y="300" width="20" height="20" rx="4"/><rect class="todo" x="275" y="300" width="20" height="20" rx="4"/><rect class="todo" x="300" y="300" width="20" height="20" rx="4"/><rect class="todo" x="325" y="300" width="20" height="20" rx="4"/><rect class="todo" x="350" y="300" width="20" height="20" rx="4"/><rect class="todo" x="375" y="300" width="20" height="20" rx="4"/><rect class="todo" x="400" y="300" width="20" height="20" rx="4"/><rect class="todo" x="400" y="325" width="20" height="20" rx="4"/><rect class="todo" x="400" y="350" width="20" height="20" rx="4"/><rect class="todo" x="375" y="350" width="20" height="20" rx="4"/><rect class="todo" x="350" y="350" width="20" height="20" rx="4"/><rect class="todo" x="325" y="350" width="20" height="20" rx="4"/><rect class="todo" x="300" y="350" width="20" height="20" rx="4"/><rect class="todo" x="275" y="350" width="20" height="20" rx="4"/><rect class="todo" x="250" y="350" width="20" height="20" rx="4"/><rect class="todo" x="225" y="350" width="20" height="20" rx="4"/><rect class="todo" x="200" y="350" width="20" height="20" rx="4"/><rect class="todo" x="175" y="350" width="20" height="20" rx="4"/><rect class="todo" x="150" y="350" width="20" height="20" rx="4"/><rect class="todo" x="125" y="350" width="20" height="20" rx="4"/><rect class="todo" x="100" y="350" width="20" height="20" rx="4"/><rect class="todo" x="75" y="350" width="20" height="20" rx="4"/><rect class="todo" x="50" y="350" width="20" height="20" rx="4"/><rect class="todo" x="25" y="350" width="20" height="20" rx="4"/><rect class="todo" x="0" y="350" width="20" height="20" rx="4"/><text x="0" y="39" text-anchor="start">reads</text><text x="420" y="89" text-anchor="end">reference</text><text x="0" y="139" text-anchor="start">preprocess</text><text x="420" y="189" text-anchor="end">read_annotate</text><text x="0" y="239" text-anchor="start">assemble</text><text x="420" y="289" text-anchor="end">quantify</text><text x="0" y="339" text-anchor="start">mag_annotate</text><text x="420" y="389" text-anchor="end">contig_annotate</text></svg><figcaption><span class="key done">done</span><span class="key run">running</span><span class="key queue">queued</span><span class="key fail">failed, gets more memory</span><button type="button" id="snake-pause" hidden>Pause</button></figcaption></figure>
+  <aside class="notes"><p>Each square of the snake is one job on a cluster. Each row is one module of a metagenome pipeline. Green jobs are done, blue ones are running. We will come back to this picture.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Getting a pipeline to run is the easy part</h2>
+  <p class="sub">What costs time comes before and after</p>
+  <ul class="cards grow" style="align-content:center">
+    <li class="bite"><h3>Every pipeline is different</h3><p>Other folders, other settings, other names for the same step. After two years, only its author can run it.</p></li>
+    <li class="keep"><h3>The cluster is a black box</h3><p>Is it still running? Why did it stop? Was it the memory? The answers are spread over five commands and a hundred logs.</p></li>
+    <li class="nest"><h3>Data get lost in folders</h3><p>Which samples were in that analysis? Is <code>final_v2</code> the right one? Where is the second copy?</p></li>
+  </ul>
+  <aside class="notes"><p>Ask the audience which of the three they know best. Each of the three parts of Snakepit answers one of them.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Three parts, each useful alone</h2>
+  <ul class="cards grow" style="align-content:center">
+    <li class="bite"><h3>Snakebite</h3><p>Pipelines for sequencing data, in Snakemake, that share one format.</p><p class="small">MetaG, QC, WGS, MetaFungi, RNAseq, miRNA</p></li>
+    <li class="keep"><h3>Snakekeeper</h3><p>A web page on your own computer that sets up, starts and watches runs on the cluster.</p><p class="small">Over SSH, nothing to install there</p></li>
+    <li class="nest"><h3>Snakenest</h3><p>Keeps raw data, datasets and results, with checksums, metadata and copies.</p><p class="small">Plain folders, no database</p></li>
+  </ul>
+  <p class="foot">The colours stay the same on all slides and on the website.</p>
+  <aside class="notes"><p>The pipelines run from the command line without the two tools. Snakekeeper also watches workflows of others. Snakenest keeps data for any pipeline.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>One delivery, seven steps</h2>
+  <ol class="lanes">
+    <li class="lane nest" style="grid-row:1" aria-hidden="true">Snakenest</li><li class="lane keep" style="grid-row:2" aria-hidden="true">Snake&shy;keeper</li><li class="lane bite" style="grid-row:3" aria-hidden="true">Snakebite</li>
+    <li class="step nest" style="grid-area:1/2"><b><span>1</span> Take in</b>Compared with the provider's checksums</li>
+    <li class="step bite" style="grid-area:3/3"><b><span>2</span> Good?</b>QC says pass, warn or fail</li>
+    <li class="step nest" style="grid-area:1/4"><b><span>3</span> Choose</b>Samples become a dataset, as links</li>
+    <li class="step keep" style="grid-area:2/5"><b><span>4</span> Set up</b>The dataset fills the sample sheet</li>
+    <li class="step bite" style="grid-area:3/6"><b><span>5</span> Run</b>Module by module, each with a report</li>
+    <li class="step keep" style="grid-area:2/7"><b><span>6</span> Watch</b>Every job, and why it failed</li>
+    <li class="step nest" style="grid-area:1/8"><b><span>7</span> Keep</b>Results with version and dataset</li>
+  </ol>
+  <aside class="notes"><p>This is the whole idea in one picture. Read it from left to right: the data come in at the top, go down to the pipelines, and come back as results that know where they are from.</p><p>In five years, a result still names the pipeline, its version, the dataset, and the raw data behind it.</p></aside>
+</section>
+
+<section class="slide bite">
+  <h2>Learn one pipeline, and you know them all</h2>
+  <div class="grow mid">
+    <div class="name"><span class="m">read_annotate</span><i>__</i><span class="t">kraken2</span><i>__</i><span class="a">assign</span></div>
+    <div class="name-key"><p><b class="m">Module</b>A question, such as "what is in the reads?"</p><p><b class="t">Tool</b>One program, in one file, from one container</p><p><b class="a">Action</b>One job on the cluster</p></div>
+  </div>
+  <p class="foot">You can run any of the three levels. What is needed before comes along by itself.</p>
+  <aside class="notes"><p>The names are the heart of the format. If you see a rule in a log, you know which module it belongs to, which file it is in, and where its results are.</p></aside>
+</section>
+
+<section class="slide bite">
+  <h2>Six pipelines, one format</h2>
+  <table class="grow" style="align-self:start;flex:none">
+    <tbody>
+      <tr><th>MetaG</th><td>Who lives in this sample, and what can they do?</td><td><span class="state solid">In use</span></td></tr>
+      <tr><th>QC</th><td>Is this new delivery what was ordered?</td><td><span class="state">First runs</span></td></tr>
+      <tr><th>WGS</th><td>Which variants do these animals carry?</td><td><span class="state nest">Tested on simulated data</span></td></tr>
+      <tr><th>MetaFungi</th><td>How much of this metagenome is fungal?</td><td><span class="state nest">In development</span></td></tr>
+      <tr><th>RNAseq</th><td>Which genes are active, and how strongly?</td><td><span class="state keep">Moving to the format</span></td></tr>
+      <tr><th>miRNA</th><td>Which small RNAs are there, known and new?</td><td><span class="state keep">Moving to the format</span></td></tr>
+    </tbody>
+  </table>
+  <p class="foot">MetaG decides how things are done. It began as a fork of <code>mg_assembly</code> from the 3D'omics project and was re-implemented in 2026.</p>
+  <aside class="notes"><p>Be open about the states. MetaG is what people use. QC, WGS and MetaFungi are new. RNAseq and miRNA have the format on a branch. Long reads, metatranscriptomes and GBS will follow.</p></aside>
+</section>
+
+<section class="slide bite">
+  <h2>A job that fails gets more</h2>
+  <p class="sub">An assembly that really needs 200 GB</p>
+  <div class="tries grow mid">
+    <div class="try fail"><div><b>Try 1</b><small>small, 16 GB</small></div><div class="track"><span class="fill" style="width:100%"></span></div><small>out of memory</small></div>
+    <div class="try fail"><div><b>Try 2</b><small>medium, 160 GB</small></div><div class="track"><span class="fill" style="width:100%"></span></div><small>out of memory</small></div>
+    <div class="try"><div><b>Try 3</b><small>large, 320 GB</small></div><div class="track"><span class="fill" style="width:62%"></span></div><small>done</small></div>
+  </div>
+  <p class="foot">Small jobs stay small and start soon. Only those that need more get more, and nobody has to get up at night.</p>
+  <aside class="notes"><p>Each rule has a list of sizes in config/escalation.yaml. If you know that a rule needs a lot, let it start higher. The report of the module tells you afterwards what was really used.</p></aside>
+</section>
+
+<section class="slide bite">
+  <h2>Every module ends with a report</h2>
+  <div class="cols wide-right grow" style="align-items:center">
+    <ul class="list"><li>Results in brief, tables and figures</li><li>A text for your methods section</li><li>Memory and time: asked for, and used</li><li>Versions and references of all tools</li></ul>
+    <div class="pages" style="grid-template-columns:repeat(2,1fr)"><img src="../../img/report-reads.webp" alt="Report on the reads"><img src="../../img/report-assemble.webp" alt="Report on the assembly"></div>
+  </div>
+  <p class="foot">From real reports on public data: one million read pairs each of three cow rumen samples (PRJEB21508).</p>
+  <aside class="notes"><p>All numbers are also there as TSV files, and all figures as PDF and PNG, so nobody has to copy from the PDF.</p></aside>
+</section>
+
+<section class="slide keep">
+  <h2>The cluster, in your browser</h2>
+  <div class="shot fit grow" style="flex:none"><img src="../../img/keeper-progress.webp" alt="Progress of a project in Snakekeeper: one line for each module, with finished, running and queued jobs" style="max-height:455px"></div>
+  <p class="foot">Snakekeeper reads Snakemake's logs and asks SLURM. It logs in with your own SSH key.</p>
+  <aside class="notes"><p>Here is the snake again: each line is a module. Green is done, blue is running, light blue waits in the queue. The picture adds up all runs of the project, not only the last one.</p><p>The names are MetaG's, the jobs are from a small test cluster.</p></aside>
+</section>
+
+<section class="slide keep">
+  <h2>And what did the jobs really need?</h2>
+  <div class="shot fit"><img src="../../img/keeper-memory.webp" alt="Memory that each job used, in percent of what it had asked for"></div>
+  <p class="foot">Each dot is one job. Far left: it asked for too much. Red: too little. For the next run, there is a suggestion for each rule.</p>
+  <aside class="notes"><p>Asking for less means waiting less, for you and for everybody else on the cluster. Snakekeeper suggests the highest use plus 20 percent.</p></aside>
+</section>
+
+<section class="slide nest">
+  <h2>Data that know where they come from</h2>
+  <ul class="levels grow" style="align-content:center">
+    <li><code>runs/</code><h3>Sequencer runs</h3><p>As your own sequencer wrote them, if you have one</p></li>
+    <li><code>raw/</code><h3>Raw data</h3><p>As they were delivered, closed for writing</p></li>
+    <li><code>datasets/</code><h3>Datasets</h3><p>Samples chosen for a question, as links that need no space</p></li>
+    <li><code>results/</code><h3>Results</h3><p>With the pipeline, its version and the dataset</p></li>
+  </ul>
+  <p class="foot">All of it is folders and text files. If Snakenest is gone one day, <code>cp</code> and <code>md5sum</code> still work.</p>
+  <aside class="notes"><p>There is no database on purpose. Every folder carries its own description, so a copy on another disk is complete.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Where we are, in December 2026</h2>
+  <div class="cols grow">
+    <div><h3 style="margin-bottom:20px">It works</h3><ul class="list bite"><li>MetaG, with reports and a handbook, on CSC's Roihu</li><li class="keep">Snakekeeper: set up, start, watch, update</li><li class="nest">Snakenest: raw data, datasets, results, copies</li></ul></div>
+    <div><h3 style="margin-bottom:20px">It still has to prove itself</h3><ul class="list bite"><li>QC and WGS with real data</li><li>RNAseq and miRNA in the new format</li><li class="nest">Snakenest with Allas, Azure and a real sequencer</li><li class="pit">Licences, and code that is open to all</li></ul></div>
+  </div>
+  <p class="foot">The whole <a href="../../roadmap/">roadmap</a> is on the website.</p>
+  <aside class="notes"><p>MetaG, RNAseq and miRNA are public. Snakekeeper, Snakenest, QC, WGS and MetaFungi are private for now. Whoever wants to try them gets access.</p></aside>
+</section>
+
+<section class="slide dark opening">
+  <div><h1>Try it</h1><p class="sub">Start with one module of MetaG, or let Snakekeeper watch a run that you have already</p><div class="ends"><a href="../../start/">Get started</a><a href="../../slides/">More slides</a></div><p class="who">www.snakep.it &nbsp; github.com/fischuu &nbsp; daniel.fischer@luke.fi</p></div>
+  <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg>
+  <aside class="notes"><p>There are three more presentations: on the standard, on Snakekeeper and on Snakenest.</p></aside>
+</section>
+
+</main>
+<aside id="notes" aria-label="Notes for the speaker" hidden></aside>
+<div id="bar" hidden>
+  <a class="home" href="../../slides/" title="All slides"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>All slides</span></a>
+  <button type="button" id="prev" aria-label="The slide before">←</button>
+  <div id="cells" role="group" aria-label="Slides"></div>
+  <button type="button" id="next" aria-label="Next slide">→</button>
+  <span id="count"></span>
+  <span class="more"><button type="button" id="show-notes" aria-pressed="false">Notes</button><button type="button" id="full">Full screen</button><a class="pdf" href="../../slides/snakepit-intro.pdf">PDF</a><a class="out" href="../../slides/intro/" target="_blank" rel="noopener">Open in a window</a></span>
+</div>
+<p id="say" class="sr" aria-live="polite"></p>
+</body>
+</html>

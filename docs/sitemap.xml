@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>http://snakep.it/about/</loc></url>
+<url><loc>http://snakep.it/</loc></url>
+<url><loc>http://snakep.it/news/</loc></url>
+<url><loc>http://snakep.it/pipelines/</loc></url>
+<url><loc>http://snakep.it/roadmap/</loc></url>
+<url><loc>http://snakep.it/slides/</loc></url>
+<url><loc>http://snakep.it/snakebite/</loc></url>
+<url><loc>http://snakep.it/snakekeeper/</loc></url>
+<url><loc>http://snakep.it/snakenest/</loc></url>
+<url><loc>http://snakep.it/start/</loc></url>
+<url><loc>http://snakep.it/pipelines/metag/</loc></url>
+<url><loc>http://snakep.it/pipelines/qc/</loc></url>
+<url><loc>http://snakep.it/pipelines/wgs/</loc></url>
+<url><loc>http://snakep.it/pipelines/metafungi/</loc></url>
+<url><loc>http://snakep.it/pipelines/rnaseq/</loc></url>
+<url><loc>http://snakep.it/pipelines/mirna/</loc></url>
+<url><loc>http://snakep.it/slides/intro/</loc></url>
+<url><loc>http://snakep.it/slides/standard/</loc></url>
+<url><loc>http://snakep.it/slides/snakekeeper/</loc></url>
+<url><loc>http://snakep.it/slides/snakenest/</loc></url>
+</urlset>

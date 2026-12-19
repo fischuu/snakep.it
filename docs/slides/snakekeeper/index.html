@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snakekeeper · Snakepit slides</title>
+<meta name="description" content="Set up, start and watch pipelines on a cluster from a web page on your own computer.">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/deck.css">
+<script src="../../js/deck.js" defer></script>
+</head>
+<body class="keep">
+<main id="deck" aria-label="Snakekeeper" data-site="http://snakep.it/slides/snakekeeper/">
+<section class="slide dark opening">
+  <div><h1>Snakekeeper</h1><p class="sub">Set up, start and watch pipelines on a cluster, from a web page on your own computer</p><p class="who">www.snakep.it</p></div>
+  <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg>
+  <aside class="notes"><p>All pictures in this talk are from a small test cluster with made-up samples.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>"How is my run doing?"</h2>
+  <div class="cols grow" style="align-items:center">
+<pre><code>ssh cluster
+tmux attach
+squeue --me
+sacct -j 1234567 --format=…
+tail slurm_out/…/1234567.log
+less results/…/kraken2.log
+du -sh results/
+scp cluster:…/reads.pdf .
+<span class="c"># … and that for each failed job</span></code></pre>
+    <ul class="list"><li>Which jobs are done, and how many are left?</li><li>Why did this one fail, and did the next try help?</li><li>How much memory should it get?</li><li>Where is the report?</li></ul>
+  </div>
+  <p class="foot">The answers are all there. They only live in many places.</p>
+  <aside class="notes"><p>Nobody needs a new tool for one job. With eight samples and fifteen tools, there are hundreds.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>It asks the cluster, so that you don't have to</h2>
+  <div class="wires grow">
+    <div class="box"><h3>Your computer</h3><ul class="list"><li>Python, and nothing else</li><li>The page, at <code>127.0.0.1</code></li><li>Your SSH key stays here</li></ul></div>
+    <div class="wire"><svg width="190" height="34" viewBox="0 0 190 34" aria-hidden="true"><g fill="#3c4bbd"><rect x="2" y="10" width="14" height="14" rx="4"/><rect x="24" y="10" width="14" height="14" rx="4"/><rect x="46" y="10" width="14" height="14" rx="4"/><rect x="68" y="10" width="14" height="14" rx="4"/><rect x="90" y="10" width="14" height="14" rx="4"/><rect x="112" y="10" width="14" height="14" rx="4"/><rect x="134" y="10" width="14" height="14" rx="4"/><path d="M156 4l26 13-26 13z"/></g></svg>your own SSH login</div>
+    <div class="box bite"><h3>The cluster</h3><ul class="list"><li>Snakemake's logs</li><li><code>squeue</code> and <code>sacct</code></li><li>Nothing to install, nothing that stays running for it</li></ul></div>
+  </div>
+  <p class="foot">To watch, it only reads. It writes to the pipelines' folder and to <code>config/</code> of a project, and only when you click for it.</p>
+  <aside class="notes"><p>It never asks for a password. If your cluster needs a second factor, log in once in a terminal, and Snakekeeper can use that connection.</p><p>The page can't be reached from the network, and nothing is sent to anybody but your own servers.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Pull a pipeline</h2>
+  <div class="cols wide-left grow" style="align-items:center">
+    <div class="shot"><img src="../../img/slide-pipelines.webp" alt="The list of pipelines with their versions, and buttons to pull them or to make a project"></div>
+    <ul class="list"><li>You get exactly the version that you see</li><li>Each version has its own folder that never changes</li><li>So a new one can't disturb a project that is running</li></ul>
+  </div>
+  <aside class="notes"><p>The cluster fetches the code from GitHub by itself. For private repositories, your account on the cluster needs access.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Fill in forms, not files</h2>
+  <div class="cols wide-left grow" style="align-items:center">
+    <div class="shot"><img src="../../img/slide-samples.webp" alt="The sample sheet of a new project with eight samples"></div>
+    <ul class="list"><li>Samples come from a folder of FASTQ files, a Snakenest dataset, or a spreadsheet</li><li>The forms are made from the pipeline's own files</li><li>A check finds missing files and empty cells</li><li>You see every changed line before it is saved</li></ul>
+  </div>
+  <aside class="notes"><p>The files stay ordinary files, with their comments. You can edit them by hand tomorrow. Old versions are kept in config/.backup.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Look first</h2>
+  <div class="shot"><img src="../../img/keeper-dry.webp" alt="Result of a dry run: five new jobs of two rules"></div>
+  <p class="foot">A dry run lists new jobs, and finished results that would be made again, with the reason: changed code, settings, containers or input.</p>
+  <aside class="notes"><p>This is Snakemake's own dry run. "Again" is the column to look at after an update, as it can mean days of computing. If you know that a change doesn't matter, you can keep finished results.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Start, and close your laptop</h2>
+  <ul class="cards grow" style="align-content:center">
+    <li><h3>What</h3><p>Everything, or any choice of modules, tools and rules.</p></li>
+    <li><h3>Where</h3><p>In a <code>tmux</code> or <code>screen</code> session on the login node, or in a SLURM job of its own.</p></li>
+    <li><h3>Enough?</h3><p><b>Stop</b> lets the running jobs finish. <b>Cancel</b> ends them too. The next run goes on from there.</p></li>
+  </ul>
+  <p class="foot">On a server without SLURM, the jobs run on the server itself, with the cores and memory that you allow.</p>
+  <aside class="notes"><p>The run doesn't depend on Snakekeeper. You can attach to the session from a terminal at any time, the page shows the command.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Watch the whole project</h2>
+  <div class="shot fit grow" style="flex:none"><img src="../../img/keeper-progress.webp" alt="Progress of a project: one line for each module" style="max-height:455px"></div>
+  <p class="foot">All runs of a project count together. A job that failed on Friday and worked on Monday is done.</p>
+  <aside class="notes"><p>Click a module for its rules, and a rule for its jobs. Finished modules link their report.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Why did it fail?</h2>
+  <div class="shot"><img src="../../img/keeper-jobs.webp" alt="Three assembly jobs; one of them needed two tries"></div>
+  <ul class="list" style="margin-top:34px"><li>The assembly of all samples together ran out of memory, and succeeded at the second try</li><li>A click shows each try with its reason, the rule's own log, SLURM's log and all that <code>sacct</code> knows</li></ul>
+  <aside class="notes"><p>Out of memory, time limit, or an exit code: Snakekeeper says which one it was. For exit codes, the rule's log is one click away.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>What did it need?</h2>
+  <div class="shot fit"><img src="../../img/keeper-memory.webp" alt="Memory used by each job in percent of what it had asked for"></div>
+  <p class="foot">One dot per job. Far left: wasted memory, and a longer wait in the queue. Beyond the line: killed, and tried again.</p>
+  <aside class="notes"><p>There are the same charts for time and for cores. You can look at one run, or at all runs of the project.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Ask for what you need next time</h2>
+  <div class="shot fit" style="align-self:stretch"><img src="../../img/keeper-suggest.webp" alt="A table with the resources that each rule asked for and used, and a suggestion for each" style="width:100%;max-height:none"></div>
+  <p class="foot">The highest use plus 20 % memory, and 1.5 times the longest time. Also as YAML, to copy.</p>
+  <aside class="notes"><p>Suggestions come from jobs that ended normally. Those that ran out of memory or time raise them. With few jobs, take them as a hint.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Update without losing your settings</h2>
+  <table><thead><tr><th>In the new version</th><th>What happens in your project</th></tr></thead><tbody>
+    <tr><td>a new setting</td><td>is added, with its default and its comments</td></tr>
+    <tr><td>another default, and you never changed it</td><td>is offered: at once for resources, as a question if it can change results</td></tr>
+    <tr><td>another default, and you have your own value</td><td>your value stays, and you see all three</td></tr>
+    <tr><td>a setting that is gone</td><td>is listed, and stays in your file</td></tr>
+  </tbody></table>
+  <p class="foot">You see every line before it is saved. The old files are kept, and so is the old version of the pipeline.</p>
+  <aside class="notes"><p>It compares three things: the version you use, the new one, and your project. So it knows which values are yours and which are defaults that nobody touched.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>What you should know</h2>
+  <div class="cols grow mid">
+    <ul class="list"><li>It is for one person: everybody runs their own</li><li>It also watches Snakemake runs that have nothing to do with Snakebite</li><li>It works with several clusters and servers at once</li></ul>
+    <ul class="list"><li>Used on CSC's Roihu so far. Other clusters may have surprises</li><li>SLURM only. It starts nothing under other queueing systems</li><li>Memory is measured now and then, so short peaks can be missed</li></ul>
+  </div>
+  <aside class="notes"><p>Say what is new: setting up, starting and updating came in December 2026. Watching is the oldest and best tested part.</p></aside>
+</section>
+
+<section class="slide dark opening">
+  <div><h1>Try it</h1><p class="sub">Start with a run that you have already: one SSH host, one folder, and it shows your jobs</p><pre style="margin-top:34px;background:var(--slate-2)"><code>python3 -m snakekeeper</code></pre><div class="ends"><a href="../../snakekeeper/">More about Snakekeeper</a><a href="../../about/#contact">Ask for access</a></div></div>
+  <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg>
+  <aside class="notes"><p>The code isn't public yet. Whoever writes to us gets access.</p></aside>
+</section>
+
+</main>
+<aside id="notes" aria-label="Notes for the speaker" hidden></aside>
+<div id="bar" hidden>
+  <a class="home" href="../../slides/" title="All slides"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>All slides</span></a>
+  <button type="button" id="prev" aria-label="The slide before">←</button>
+  <div id="cells" role="group" aria-label="Slides"></div>
+  <button type="button" id="next" aria-label="Next slide">→</button>
+  <span id="count"></span>
+  <span class="more"><button type="button" id="show-notes" aria-pressed="false">Notes</button><button type="button" id="full">Full screen</button><a class="pdf" href="../../slides/snakepit-snakekeeper.pdf">PDF</a><a class="out" href="../../slides/snakekeeper/" target="_blank" rel="noopener">Open in a window</a></span>
+</div>
+<p id="say" class="sr" aria-live="polite"></p>
+</body>
+</html>

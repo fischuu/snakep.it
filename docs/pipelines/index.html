@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipelines · Snakepit</title>
+<meta name="description" content="All Snakebite pipelines: what they are for, how far they are, which version is the newest, and where to get them.">
+<link rel="canonical" href="http://snakep.it/pipelines/">
+<meta property="og:title" content="Pipelines · Snakepit">
+<meta property="og:description" content="All Snakebite pipelines: what they are for, how far they are, which version is the newest, and where to get them.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/IBMPlexSansCondensed-Bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Main"><a href="../snakebite/">The standard</a><a href="../pipelines/" aria-current="page">Pipelines</a><a href="../snakekeeper/">Snakekeeper</a><a href="../snakenest/">Snakenest</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../about/">About</a><a class="cta" href="../start/">Get started</a></nav>
+  </div>
+</header>
+<main id="main">
+<header class="wrap page-head bite">
+  <h1>Pipelines</h1>
+  <p class="lead">Pick the question that you have. Each page says what goes in, what comes out, how well the pipeline is tested and how to get it.</p>
+</header>
+
+<section class="wrap">
+  <h2>In the shared format</h2>
+  <div class="scroll"><table class="pipes"><thead><tr><th>Pipeline</th><th>The question it answers</th><th>State</th><th>Version</th><th>Code</th></tr></thead><tbody><tr><th scope="row"><a href="../pipelines/metag/">MetaG</a></th><td>Who lives in this sample, and what can they do?</td><td><span class="state state-use">In use</span></td><td class="num">0.6.13</td><td><a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG">GitHub</a></td></tr>
+<tr><th scope="row"><a href="../pipelines/qc/">QC</a></th><td>Is this new delivery what was ordered, and can it be used?</td><td><span class="state state-first">First runs</span></td><td class="num">0.1.2</td><td><span class="quiet">Not public yet</span></td></tr>
+<tr><th scope="row"><a href="../pipelines/wgs/">WGS</a></th><td>Which variants do these animals carry, and what do they do?</td><td><span class="state state-simulated">Tested on simulated data</span></td><td class="num">0.4.1</td><td><span class="quiet">Not public yet</span></td></tr>
+<tr><th scope="row"><a href="../pipelines/metafungi/">MetaFungi</a></th><td>How much of this metagenome, and of its enzymes, is fungal?</td><td><span class="state state-dev">In development</span></td><td class="num">0.1.15</td><td><span class="quiet">Not public yet</span></td></tr>
+<tr><th scope="row"><a href="../pipelines/rnaseq/">RNAseq</a></th><td>Which genes are active, and how strongly?</td><td><span class="state state-moving">Moving to the standard</span></td><td class="num">1.0.4</td><td><a href="https://github.com/fischuu/Snakebite-RNAseq">GitHub</a></td></tr>
+<tr><th scope="row"><a href="../pipelines/mirna/">miRNA</a></th><td>Which small RNAs are there, known and new?</td><td><span class="state state-moving">Moving to the standard</span></td><td class="num">1.0.6</td><td><a href="https://github.com/fischuu/Snakebite-miRNA">GitHub</a></td></tr></tbody></table></div>
+  <div class="prose quiet" style="margin-top:1.2rem"><p>"In use" means that people get their results with it. "First runs" and "Tested on simulated data" mean what they say: it works, but look twice at what comes out, and tell us.</p></div>
+</section>
+
+<section class="wrap split bite">
+  <div class="prose">
+    <h2>How they fit together</h2>
+    <p><a href="../pipelines/qc/">QC</a> comes first, whatever the data are. It tells you on the day of the delivery whether something is wrong, while the provider can still do something about it.</p>
+    <p>Then comes the pipeline for your kind of data: <a href="../pipelines/metag/">MetaG</a> for shotgun metagenomes, <a href="../pipelines/wgs/">WGS</a> for whole genomes, <a href="../pipelines/rnaseq/">RNAseq</a> for gene expression, <a href="../pipelines/mirna/">miRNA</a> for small RNAs.</p>
+    <p><a href="../pipelines/metafungi/">MetaFungi</a> comes after MetaG. It reads a finished project and takes a closer look at the fungi in it.</p>
+  </div>
+  <div class="note"><p><strong>All end with tables and reports.</strong></p><p>Statistics on your research question, such as differential expression, are a step of their own. The pipelines give you clean count tables to start from, not the paper.</p></div>
+</section>
+
+<section class="wrap">
+  <h2>Older pipelines</h2>
+  <p class="measure">They still work as they always did, each with its own layout. <a href="../snakebite/">The standard</a> is what they will move to.</p>
+  <div class="scroll"><table><thead><tr><th>Pipeline</th><th>What it does</th><th>What happens with it</th><th>Code</th></tr></thead><tbody><tr><th scope="row">Snakebite-GBS</th><td>Genotyping by sequencing, with and without a reference genome</td><td>Stays as it is for now, to be converted later</td><td><a href="https://github.com/fischuu/Snakebite-GBS">GitHub</a></td></tr><tr><th scope="row">Snakebite-Long_metaG</th><td>Metagenomes from long reads, alone or together with short ones; its assemblies can go into MetaG</td><td>To be converted later</td><td><a href="https://github.com/fischuu/Snakebite-Long_metaG">GitHub</a></td></tr><tr><th scope="row">Snakebite-ONTQC</th><td>Quality control of Oxford Nanopore reads</td><td>To be converted later, next to QC for short reads</td><td><a href="https://github.com/fischuu/Snakebite-ONTQC">GitHub</a></td></tr><tr><th scope="row">Snakebite-metaT</th><td>Metatranscriptomes</td><td>To be converted later</td><td><span class="quiet">Not public yet</span></td></tr><tr><th scope="row">Snakebite-LabQC</th><td>Quality control of incoming data</td><td>Replaced by QC</td><td><a href="https://github.com/fischuu/Snakebite-LabQC">GitHub</a></td></tr><tr><th scope="row">Snakebite-Metagenomics</th><td>The first metagenome pipeline of this site</td><td>Replaced by MetaG</td><td><a href="https://github.com/fischuu/Snakebite-Metagenomics">GitHub</a></td></tr></tbody></table></div>
+</section>
+
+</main>
+<footer class="site">
+  <div class="wrap feet">
+    <div><a class="brand" href="../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
+    <nav aria-label="Parts"><a href="../snakebite/">The standard</a><a href="../pipelines/">Pipelines</a><a href="../snakekeeper/">Snakekeeper</a><a href="../snakenest/">Snakenest</a></nav>
+    <nav aria-label="More"><a href="../start/">Get started</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../news/">News</a></nav>
+    <nav aria-label="People"><a href="../about/">About</a><a href="../about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="../about/#this-site">This website</a></nav>
+  </div>
+</footer>
+</body>
+</html>

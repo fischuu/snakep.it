@@ -1,0 +1,67 @@
+<!--
+title: Get started
+description: How to run your first Snakebite pipeline, by hand or with Snakekeeper, and what you need for it.
+-->
+<header class="wrap page-head bite">
+  <h1>Get started</h1>
+  <p class="lead">There are two ways to run a Snakebite pipeline: by hand in a terminal, which works for everybody today, or with Snakekeeper. Both use the same files, so you can change between them at any time.</p>
+</header>
+
+<section class="wrap split bite">
+  <div class="prose">
+    <h2>What you need</h2>
+    <ul>
+      <li>A Linux cluster with SLURM, or one big server. For metagenomes, some steps need hundreds of gigabytes of memory.</li>
+      <li>Snakemake 9, with its SLURM plugin on a cluster: <code>pip install snakemake snakemake-executor-plugin-slurm</code>. Many clusters have it as a module.</li>
+      <li>Apptainer or Singularity, for the containers.</li>
+      <li>Reads, and the genomes and databases of the modules that you want.</li>
+    </ul>
+  </div>
+  <div class="note"><p><strong>New to all of this?</strong></p><p>Read the first chapters of the <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/book/Snakebite-MetaG-book.pdf">handbook</a>. They explain what a pipeline, a cluster and a container are. Or look at the <a href="/slides/intro/">slides</a> first.</p></div>
+</section>
+
+<section class="wrap halves">
+  <div class="prose bite">
+    <h2>By hand</h2>
+    <p>With <a href="/pipelines/metag/">MetaG</a> as the example, the others work in the same way.</p>
+    <ol class="steps">
+      <li><h3>Get the pipeline</h3><p>One copy is enough for all your projects.</p>
+<pre><code>git clone \
+  https://github.com/fischuu/Snakebite-Holoruminant-MetaG.git</code></pre></li>
+      <li><h3>Make a project</h3><p>A new folder with the configuration and the script that starts everything.</p>
+<pre><code>mkdir my_project; cd my_project
+P=../Snakebite-Holoruminant-MetaG
+cp -r $P/config .
+cp $P/run_Snakebite-Holoruminant-MetaG.sh .</code></pre></li>
+      <li><h3>Fill in config/</h3><p>The folder of the pipeline in <code>config.yaml</code>, the samples in <code>samples.tsv</code>, genomes and databases in <code>features.yaml</code>, your billing project in the profile, and the paths at the top of the run script. The <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/docs/03-Setup.md">setup guide</a> goes through them one by one.</p></li>
+      <li><h3>Look first, then run</h3><p><code>-np</code> shows what would happen. Begin with the first module.</p>
+<pre><code>bash run_Snakebite-Holoruminant-MetaG.sh reads -np
+bash run_Snakebite-Holoruminant-MetaG.sh reads</code></pre></li>
+      <li><h3>Read the report, and go on</h3><p>It is in <code>Rreports/reads.pdf</code>. If all looks well, run the next module.</p></li>
+    </ol>
+  </div>
+  <div class="prose keep">
+    <h2>With Snakekeeper</h2>
+    <p>Its code isn't public yet. <a href="/about/#contact">Write to us</a>, and you get access to try it.</p>
+    <ol class="steps">
+      <li><h3>Check your login</h3><p>It must work without a password, through a key. If your cluster needs an extra step, log in once in a terminal first.</p>
+<pre><code>ssh mycluster hostname</code></pre></li>
+      <li><h3>Start Snakekeeper on your computer</h3>
+<pre><code>cd Snakekeeper
+python3 -m snakekeeper</code></pre></li>
+      <li><h3>Add your server</h3><p>Under <strong>Pipelines</strong>, with the SSH host and a folder for the pipelines. <strong>Test</strong> tells you whether everything works.</p></li>
+      <li><h3>Pull a pipeline, and make a project</h3><p>Go through the tabs from left to right. <strong>Check</strong> finds missing files and empty cells.</p></li>
+      <li><h3>Dry run, then start</h3><p>You can close your laptop. The run goes on, and the page catches up when you are back.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap nest">
+  <div class="panel"><h2>And the data?</h2>
+  <p class="measure">If you begin a new project, it's the best moment to bring some order into its data as well. <a href="/snakenest/">Snakenest</a> takes in the delivery, compares the checksums and makes a dataset of the samples that you want to analyse. It is on request too for now.</p></div>
+</section>
+
+<section class="wrap prose">
+  <h2>If something goes wrong</h2>
+  <p>Look into the log of the rule first, it is next to the results: <code>results/&lt;module&gt;/&lt;tool&gt;/</code>. MetaG's guide has a page on <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/docs/10-Troubleshooting.md">common problems</a>. If that doesn't help, open an issue at the repository, with the log and the version of the pipeline, or <a href="/about/#contact">ask us</a>.</p>
+</section>

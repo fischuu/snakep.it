@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Snakebite standard · Snakepit</title>
+<meta name="description" content="One format for all Snakebite pipelines: the same modules, names, configuration files, containers, retries, reports and checksums.">
+<link rel="canonical" href="http://snakep.it/snakebite/">
+<meta property="og:title" content="The Snakebite standard · Snakepit">
+<meta property="og:description" content="One format for all Snakebite pipelines: the same modules, names, configuration files, containers, retries, reports and checksums.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/IBMPlexSansCondensed-Bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Main"><a href="../snakebite/" aria-current="page">The standard</a><a href="../pipelines/">Pipelines</a><a href="../snakekeeper/">Snakekeeper</a><a href="../snakenest/">Snakenest</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../about/">About</a><a class="cta" href="../start/">Get started</a></nav>
+  </div>
+</header>
+<main id="main">
+<header class="wrap page-head bite">
+  <h1>The Snakebite standard</h1>
+  <p class="lead">A Snakebite pipeline is a Snakemake workflow that follows one format. The same names, the same configuration files, the same way to run it and to read its results. Whoever knows one of them knows how to use the next.</p>
+</header>
+
+<section class="wrap bite">
+  <div class="deck-frame"><iframe src="../slides/standard/index.html?embed" title="Slides: the Snakebite standard" loading="lazy" allowfullscreen></iframe></div>
+  <a class="poster" href="../slides/standard/"><img src="../img/deck-standard.png" alt="Open the slides on the Snakebite standard" width="1280" height="720" loading="lazy"></a>
+  <p class="under"><span class="wide">Use the arrow keys or the buttons.</span><a href="../slides/standard/">Open the slides in a window of their own</a><a href="../slides/snakepit-standard.pdf">PDF</a></p>
+</section>
+
+<section class="wrap split bite">
+  <div class="prose">
+    <h2>Why a standard?</h2>
+    <p>Pipelines grow in projects. Each has its own folders, its own way to ask for memory and its own names for the same step, and after two years only its author can run it. With five of them, every bug has to be fixed five times, in five different ways.</p>
+    <p>Snakebite turns this around. The format is decided once, in <a href="../pipelines/metag/">MetaG</a>, and the other pipelines follow. Things that have nothing to do with biology, such as retries, reports, checksums or temporary folders, are solved once for all.
+    And because all of them look the same from the outside, a tool like <a href="../snakekeeper/">Snakekeeper</a> can set up and run any of them without knowing a single one by name.</p>
+  </div>
+  <div class="note"><p><strong>What you need</strong></p><p>Snakemake 9, Apptainer or Singularity, and a Linux server or cluster. The settings that come with the pipelines are for SLURM, and fit CSC's Roihu. For another cluster you change one file with the sizes of jobs and one profile.</p></div>
+</section>
+
+<section class="wrap">
+  <h2>A name tells you where you are</h2>
+  <p class="measure">Every rule has a name of three parts, and you can run a pipeline at each level. Earlier steps that are missing come along by themselves.</p>
+  <div class="panel pit" style="margin-top:1.5rem;background:var(--card)">
+    <div class="name" aria-label="read_annotate, two underscores, kraken2, two underscores, assign"><span class="m">read_annotate</span><i>__</i><span class="t">kraken2</span><i>__</i><span class="a">assign</span></div>
+    <div class="name-key"><p><b style="color:var(--bite)">The module</b>A question that you may want to have answered before you go on, such as "what is in the reads?"</p><p><b style="color:var(--keep)">The tool</b>One program. It has a file of its own in the folder of the module.</p><p><b style="color:var(--nest)">The action</b>One job on the cluster: assign, build, run, aggregate.</p></div>
+  </div>
+<pre style="margin-top:1rem"><code><span class="c"># everything</span>
+bash run_Snakebite-Holoruminant-MetaG.sh
+<span class="c"># one module, one tool</span>
+bash run_Snakebite-Holoruminant-MetaG.sh <span class="b">read_annotate</span>
+bash run_Snakebite-Holoruminant-MetaG.sh <span class="b">read_annotate</span>__<span class="k">kraken2</span>
+<span class="c"># only show what would be done</span>
+bash run_Snakebite-Holoruminant-MetaG.sh read_annotate -np</code></pre>
+</section>
+
+<section class="wrap halves">
+  <div class="prose bite"><h2>The pipeline has its folder</h2>
+  <p>It is only read. Many projects can share it, and nothing in it has to be changed for a project.</p>
+<pre><code>run_&lt;Pipeline&gt;.sh     <span class="c">starts it; each project has a copy</span>
+CHANGELOG             <span class="c">its first entry is the version</span>
+<span class="b">config/</span>               <span class="c">copied into every project</span>
+docs/  flowchart/  tests/
+workflow/
+  Snakefile           <span class="c">settings, modules, retries</span>
+  rules/
+    folders.smk       <span class="c">every output path, in one place</span>
+    <span class="b">&lt;module&gt;/</span>
+      __main__.smk    <span class="c">the target of the module</span>
+      <span class="k">&lt;tool&gt;.smk</span>      <span class="c">one file per tool</span>
+    report/           <span class="c">one report per module</span>
+  scripts/</code></pre></div>
+  <div class="prose bite"><h2>Your project has another</h2>
+  <p>It holds your settings, your reads and your results. Copy it, and you have the whole analysis.</p>
+<pre><code>run_&lt;Pipeline&gt;.sh
+<span class="b">config/</span>               <span class="c">your settings</span>
+reads/                <span class="c">your data</span>
+resources/            <span class="c">genomes and databases</span>
+results/
+  <span class="b">&lt;module&gt;</span>/<span class="k">&lt;tool&gt;</span>/    <span class="c">with logs and benchmarks</span>
+  &lt;module&gt;/&lt;tool&gt;.md5 <span class="c">checksums of the results</span>
+Rreports/
+  <span class="b">&lt;module&gt;.pdf</span>        <span class="c">the report</span>
+  &lt;module&gt;/tables/    <span class="c">its numbers, as TSV</span>
+  &lt;module&gt;/figures/   <span class="c">its figures, as PDF and PNG</span></code></pre></div>
+</section>
+
+<section class="wrap bite">
+  <h2>All settings are in config/</h2>
+  <p class="measure">You never change the code of a pipeline to use it. Each kind of setting has its file, and the files are the same in all pipelines.</p>
+  <div class="scroll"><table class="mods"><thead><tr><th>File</th><th>The question it answers</th></tr></thead><tbody>
+    <tr><th scope="row"><code>samples.tsv</code></th><td>Which samples are there, which reads belong to them, and which are assembled or analysed together?</td></tr>
+    <tr><th scope="row"><code>features.yaml</code></th><td>Where are the genomes, annotations and databases?</td></tr>
+    <tr><th scope="row"><code>params.yaml</code></th><td>With which parameters does each tool run?</td></tr>
+    <tr><th scope="row"><code>config.yaml</code></th><td>Where is the pipeline, and how big are the sizes of jobs (small, medium, large, …) on this cluster?</td></tr>
+    <tr><th scope="row"><code>escalation.yaml</code></th><td>Which size does each rule get first, and which after a failure?</td></tr>
+    <tr><th scope="row"><code>.docker.yml</code></th><td>Which container does each tool come from?</td></tr>
+    <tr><th scope="row"><code>profiles/</code></th><td>How does Snakemake hand in jobs on this cluster?</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="wrap halves bite">
+  <div class="prose">
+    <h2>A job that fails gets more</h2>
+    <p>Nobody knows beforehand how much memory an assembly needs. Ask for too little and the job dies at night. Ask for too much for everything, and all jobs wait in the queue for days.</p>
+    <p>So each rule has a list of sizes. It starts with the first, and only a job that fails moves on to the next. The report of the module then says what was really used, and suggests a better start for the next project.</p>
+<pre><code><span class="c"># config/escalation.yaml</span>
+assemble__magscot__run: small
+assemble__metabat2__run: large
+<span class="c"># not listed: small, then medium, then large</span></code></pre>
+  </div>
+  <div class="esc" id="esc" hidden>
+    <label for="need">Try it: this job really needs <output for="need">40 GB</output></label>
+    <input id="need" type="range" min="0" max="100" value="50">
+    <div class="tries"></div>
+    <p class="said" aria-live="polite" style="margin-top:1.1rem"></p>
+    <p class="quiet" style="margin-top:.6rem;font-size:.9375rem">The sizes are MetaG's defaults for Roihu. Time and cores grow in the same way.</p>
+  </div>
+</section>
+
+<section class="wrap bite">
+  <h2>Every module writes a report</h2>
+  <p class="measure">A PDF with the results in brief, tables and figures, a text for the methods section of your paper, the disk space, the memory and time that were asked for and used, and the versions and references of all tools. All numbers are there as TSV files, and all figures as PDF and PNG.</p>
+  <figure style="margin-top:1.5rem"><div class="pages"><img src="../img/report-reads.webp" alt="A page of the report on the reads: a table of the libraries, a bar for each, and a grid of passed and failed quality checks" loading="lazy"><img src="../img/report-contigs.webp" alt="A page of the report on the assembly: curves and a histogram of the lengths of the contigs" loading="lazy"><img src="../img/report-assemble.webp" alt="Another page of it: the share of reads that map back, and the number of bins from each binner" loading="lazy"></div>
+  <figcaption>Pages from real reports of MetaG, on one million read pairs each of three cow rumen samples from the European Nucleotide Archive (PRJEB21508).</figcaption></figure>
+</section>
+
+<section class="wrap bite">
+  <h2>Also part of it</h2>
+  <ul class="does">
+    <li><h3>Containers only</h3><p>Each tool comes from an image with a fixed version, named in one file. Nothing is installed on the cluster, and the same image runs next year.</p></li>
+    <li><h3>Databases near the job</h3><p>Large databases can be copied to the fast disk or the memory of the node first. If there isn't enough space, the job goes on with the original.</p></li>
+    <li><h3>Checksums of results</h3><p>When a job is done, its results get their MD5 sums. After moving a project, <code>md5sum -c</code> shows whether everything arrived.</p></li>
+    <li><h3>A log of every try</h3><p>What a failed attempt said is kept, and its last lines are in SLURM's log as well.</p></li>
+    <li><h3>Tests that say what they prove</h3><p>Each repository has a list of its tests: what was tried with real tools, what with stand-ins, and what not yet.</p></li>
+    <li><h3>One place for the version</h3><p>The first entry of the CHANGELOG is the version. Logs and reports show it, and so does Snakekeeper.</p></li>
+  </ul>
+</section>
+
+<section class="wrap bite" id="who-has-what">
+  <h2>Which pipeline has what</h2>
+  <p class="measure">The standard is strict about the first three lines, and the rest is being added everywhere. As of December 2026:</p>
+  <div class="scroll"><table class="matrix"><thead><tr><td></td><th scope="col"><a href="../pipelines/metag/">MetaG</a></th><th scope="col"><a href="../pipelines/qc/">QC</a></th><th scope="col"><a href="../pipelines/wgs/">WGS</a></th><th scope="col"><a href="../pipelines/metafungi/">MetaFungi</a></th><th scope="col"><a href="../pipelines/rnaseq/">RNAseq</a></th><th scope="col"><a href="../pipelines/mirna/">miRNA</a></th></tr></thead><tbody><tr><th scope="row">Shared layout: modules, tools, configuration files</th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="part">on a branch</td><td class="part">on a branch</td></tr><tr><th scope="row">Every tool in a container</th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td></tr><tr><th scope="row">More memory and time for a job that failed</th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="part">on a branch</td><td class="part">on a branch</td></tr><tr><th scope="row">A report for each module</th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="part">one for all</td><td class="part">one for all</td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td></tr><tr><th scope="row">Checksums of all results</th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td></tr><tr><th scope="row">Documentation beyond the README</th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td></tr><tr><th scope="row">Can be pulled, set up and started with Snakekeeper</th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td></tr></tbody></table></div>
+</section>
+
+<section class="wrap halves bite">
+  <div class="prose">
+    <h2>Does my pipeline fit?</h2>
+    <p>Bring your own workflow into the format if you'd like it to profit from the rest. These are the parts that Snakekeeper looks for:</p>
+    <ul><li><code>workflow/Snakefile</code> with a rule <code>all</code></li><li>the modules in <code>workflow/rules/&lt;module&gt;/</code></li><li>a script <code>run_….sh</code> that starts it</li><li>the configuration files in <code>config/</code></li><li>a <code>CHANGELOG</code></li></ul>
+    <p>Snakekeeper has a command that checks a folder and names what is missing:</p>
+<pre><code>python3 -m snakekeeper --check-pipeline ../My-Pipeline</code></pre>
+  </div>
+  <div class="prose">
+    <h2>Where the format comes from</h2>
+    <p>The module layout, the scheme of the rule names and some helper code are shared with <a href="https://github.com/3d-omics/mg_quant"><code>mg_quant</code></a>, a workflow of the 3D'omics project under the MIT licence. MetaG, where the format was worked out further, began as a fork of
+    <a href="https://github.com/3d-omics/mg_assembly"><code>mg_assembly</code></a> from the same project. We thank their authors. <a href="../pipelines/metag/">MetaG's page</a> has the history.</p>
+  </div>
+</section>
+
+</main>
+<footer class="site">
+  <div class="wrap feet">
+    <div><a class="brand" href="../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
+    <nav aria-label="Parts"><a href="../snakebite/">The standard</a><a href="../pipelines/">Pipelines</a><a href="../snakekeeper/">Snakekeeper</a><a href="../snakenest/">Snakenest</a></nav>
+    <nav aria-label="More"><a href="../start/">Get started</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../news/">News</a></nav>
+    <nav aria-label="People"><a href="../about/">About</a><a href="../about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="../about/#this-site">This website</a></nav>
+  </div>
+</footer>
+</body>
+</html>

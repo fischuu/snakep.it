@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · Snakepit slides</title>
+<meta name="description" content="{{description}}">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/deck.css">
+<script src="/js/deck.js" defer></script>
+</head>
+<body class="{{part}}">
+<main id="deck" aria-label="{{title}}" data-site="{{site}}">
+{{slides}}
+</main>
+<aside id="notes" aria-label="Notes for the speaker" hidden></aside>
+<div id="bar" hidden>
+  <a class="home" href="/slides/" title="All slides">{{mark}}<span>All slides</span></a>
+  <button type="button" id="prev" aria-label="The slide before">←</button>
+  <div id="cells" role="group" aria-label="Slides"></div>
+  <button type="button" id="next" aria-label="Next slide">→</button>
+  <span id="count"></span>
+  <span class="more"><button type="button" id="show-notes" aria-pressed="false">Notes</button><button type="button" id="full">Full screen</button><a class="pdf" href="/slides/snakepit-{{id}}.pdf">PDF</a><a class="out" href="/slides/{{id}}/" target="_blank" rel="noopener">Open in a window</a></span>
+</div>
+<p id="say" class="sr" aria-live="polite"></p>
+</body>
+</html>

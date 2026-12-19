@@ -1,0 +1,154 @@
+<!--
+title: Snakenest
+about: Raw data, datasets and results in plain folders that can be checked, copied and understood in five years.
+minutes: 15
+part: nest
+-->
+<section class="slide dark opening">
+  <div><h1>Snakenest</h1><p class="sub">Raw data, datasets and results, so that you still know in five years what is what</p><p class="who">www.snakep.it</p></div>
+  {{mark}}
+  <aside class="notes"><p>All data in the pictures are made up: eight cows and six forest plots.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Three questions after three years</h2>
+  <ul class="cards grow" style="align-content:center">
+    <li><h3>Which files?</h3><p>The paper says "eight animals". The folder has eleven, and one is called <code>cow04_new</code>.</p></li>
+    <li><h3>Still all right?</h3><p>A disk was moved twice. Did every file arrive, and did anybody check?</p></li>
+    <li><h3>Is there another copy?</h3><p>Someone made one. They work elsewhere now.</p></li>
+  </ul>
+  <aside class="notes"><p>Usually the data aren't lost. What is lost is the knowledge about them. Snakenest keeps the two together.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Four levels, all of them folders</h2>
+  <ul class="levels grow" style="align-content:center">
+    <li><code>runs/</code><h3>Sequencer runs</h3><p>As your own sequencer wrote them, if you have one</p></li>
+    <li><code>raw/</code><h3>Raw data</h3><p>Reads as they were delivered, closed for writing</p></li>
+    <li><code>datasets/</code><h3>Datasets</h3><p>Samples chosen for a question: the input of pipelines</p></li>
+    <li><code>results/</code><h3>Results</h3><p>What is worth keeping, with pipeline, version and dataset</p></li>
+  </ul>
+  <p class="foot">Each level names the one it was made of, and the ones that were made of it.</p>
+  <aside class="notes"><p>The important step is the one in the middle: pipelines never get raw data directly, except for the quality check. They get a dataset with a name that can be written into a paper.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>There is no database</h2>
+  <div class="cols wide-left grow" style="align-items:center">
+<pre><code><span class="n">raw/2026-12_rumen_cows/</span>
+  data/                  <span class="c">as delivered</span>
+  metadata.yaml          <span class="c">title, people, licence</span>
+  samples.tsv            <span class="c">one row per sample</span>
+  libraries.tsv          <span class="c">which files are whose</span>
+  manifest-sha256.txt    <span class="c">checksums</span>
+  copies.yaml            <span class="c">where, and last check</span>
+  history.tsv            <span class="c">who did what, and when</span>
+  ro-crate-metadata.json <span class="c">for archives</span></code></pre>
+    <ul class="list"><li>You can read all of it with any editor</li><li>A copy of the folder is complete</li><li>BagIt and RO-Crate are standards that archives know</li></ul>
+  </div>
+  <aside class="notes"><p>Databases need somebody who looks after them. Folders don't. There is also a catalogue of the whole nest, but it is made new from the folders each time.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>A delivery comes in</h2>
+  <ol class="num grow" style="align-content:center">
+    <li><div><b>Find the samples.</b> Guessed from the names of the files, and corrected by you</div></li>
+    <li><div><b>Compare the checksums of the provider.</b> If one is wrong, nothing is registered, and you know which file it is</div></li>
+    <li><div><b>Describe it.</b> Title, people and access are needed, the rest is recommended</div></li>
+    <li><div><b>Copy, read again, compare.</b> A transfer that was cut off goes on where it was</div></li>
+  </ol>
+  <p class="foot">Runs with samples of several projects can be split by project.</p>
+  <aside class="notes"><p>The best day to find out that a file is missing is the day of the delivery.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Are the data any good?</h2>
+  <div class="shot"><img src="/img/slide-quality.webp" alt="A table with a verdict for each sample, the numbers behind it, and the reasons"></div>
+  <p class="foot">Snakebite-QC says pass, warn or fail, and why. The verdict stays with the raw data. You decide: nothing is left out by itself.</p>
+  <aside class="notes"><p>Cow 7 has a truncated file. Cow 4 has low quality and few reads. Both show up again when somebody chooses samples for a dataset, also next year.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Choose samples for a question</h2>
+  <div class="cols wide-left grow" style="align-items:center">
+    <div class="shot"><img src="/img/slide-dataset.webp" alt="Making a dataset: six of eight cows are chosen, with the verdicts next to them"></div>
+    <ul class="list"><li>From one or several deliveries</li><li>By name, by verdict, or by any column</li><li>With other names, if you like</li><li>Once made, a dataset doesn't change. For other samples, make a new version</li></ul>
+  </div>
+  <aside class="notes"><p>That it can't change is the point. "methane_trial_v1" means the same six cows for ever.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Datasets need no space</h2>
+  <div class="grow mid">
+  <svg viewBox="0 0 1136 400" width="1136" height="400" role="img" aria-label="Six raw files in two deliveries. Two datasets link to some of them, and one file is in both" font-family="Plex Sans, sans-serif">
+    <g font-size="22" fill="#4b5c66"><text x="0" y="24">raw/rumen_cows</text><text x="0" y="234">raw/forest_soil</text><text x="760" y="24">datasets/methane_v1</text><text x="760" y="234">datasets/rumen_vs_soil</text></g>
+    <g stroke="#8f5200" stroke-width="3" fill="none"><path d="M260 63C520 63 500 63 760 63"/><path d="M260 111C520 111 500 111 760 111"/><path d="M260 111C520 111 500 273 760 273"/><path d="M260 273C520 273 500 321 760 321"/><path d="M260 321C520 321 500 369 760 369"/></g>
+    <g font-size="21" font-family="Plex Mono, monospace"><g fill="#c08a3c"><rect x="0" y="42" width="260" height="42" rx="7"/><rect x="0" y="90" width="260" height="42" rx="7"/><rect x="0" y="138" width="260" height="42" rx="7"/><rect x="0" y="252" width="260" height="42" rx="7"/><rect x="0" y="300" width="260" height="42" rx="7"/></g>
+    <g fill="#14232c"><text x="16" y="70">cow01.fastq.gz</text><text x="16" y="118">cow02.fastq.gz</text><text x="16" y="166">cow07.fastq.gz</text><text x="16" y="280">plot01.fastq.gz</text><text x="16" y="328">plot02.fastq.gz</text></g>
+    <g fill="#fff" stroke="#8f5200" stroke-width="3" stroke-dasharray="8 5"><rect x="760" y="42" width="300" height="42" rx="7"/><rect x="760" y="90" width="300" height="42" rx="7"/><rect x="760" y="252" width="300" height="42" rx="7"/><rect x="760" y="300" width="300" height="42" rx="7"/><rect x="760" y="348" width="300" height="42" rx="7"/></g>
+    <g fill="#14232c"><text x="776" y="70">control_1.fastq.gz</text><text x="776" y="118">treated_1.fastq.gz</text><text x="776" y="280">cow02.fastq.gz</text><text x="776" y="328">plot01.fastq.gz</text><text x="776" y="376">plot02.fastq.gz</text></g></g>
+  </svg></div>
+  <p class="foot">The files of a dataset are links to the raw data. For every program they look like ordinary files.</p>
+  <aside class="notes"><p>They are hard links. The second cow is in both datasets and still takes its space only once. Hard links work only within one disk, so the nest belongs on the disk where the data are used.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Copies that somebody checks</h2>
+  <div class="shot"><img src="/img/nest-copies.webp" alt="Three copies of a delivery, all good, with the date of the last check" style="width:100%"></div>
+  <p class="foot">To another disk, a server, a network drive, Allas, Azure, or anything that rclone knows. It reminds you of missing copies, and of those that nobody has checked for 180 days.</p>
+  <aside class="notes"><p>If the space is needed, the files can leave the nest once there are enough good copies. The description stays, so they can be found and brought back.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>Into a project, and back</h2>
+  <ol class="num grow" style="align-content:center">
+    <li><div><b>Take a dataset from Snakenest.</b> A button in Snakekeeper copies it into the project, compares it, and fills in the sample sheet</div></li>
+    <li><div><b>Run the pipeline.</b> The dataset remembers which project has it</div></li>
+    <li><div><b>Store results.</b> Another button brings the folders that you choose back, with pipeline, version and dataset filled in</div></li>
+  </ol>
+  <p class="foot">Both tools also work alone. Without Snakekeeper, "Use in a project" copies a dataset to any folder that you can reach.</p>
+  <aside class="notes"><p>The two find each other by themselves if they run on the same computer.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>FAIR, and not for everybody</h2>
+  <div class="cols grow mid">
+    <ul class="list"><li>Each page says what others would need to find, understand and reuse the data</li><li>Organisms have scientific names and NCBI taxa</li><li>Samples can be described in columns that archives like ENA know</li></ul>
+    <ul class="list"><li>Four levels: open, internal, confidential, personal</li><li>A dataset is never more open than its raw data</li><li>Each place for copies has a limit, so confidential data can't go to a place for internal ones</li></ul>
+  </div>
+  <p class="foot">The level is a label. Who can really read the files depends on the rights on the server, and nothing is encrypted.</p>
+  <aside class="notes"><p>It is no replacement for a data protection officer. Ask them before personal data go into a cloud.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>And if Snakenest is gone one day?</h2>
+  <div class="grow mid">
+<pre><code><span class="c"># are the files all right?</span>
+cd nest/raw/2026-12_rumen_cows &amp;&amp; md5sum -c manifest-md5.txt
+
+<span class="c"># take a dataset</span>
+cp -r nest/datasets/methane_v1 /where/you/want/it
+
+<span class="c"># make a dataset by hand</span>
+mkdir -p nest/datasets/new/data
+ln nest/raw/2026-12_rumen_cows/data/cow01* nest/datasets/new/data/</code></pre>
+  </div>
+  <p class="foot">Every nest has a README that explains this. Folders that were made by hand can be taken in later.</p>
+  <aside class="notes"><p>This is the test that each feature has to pass: can it be done without the program, with commands that will still be there in twenty years?</p></aside>
+</section>
+
+<section class="slide">
+  <h2>New, and to be tried with care</h2>
+  <div class="cols grow mid">
+    <div><h3 style="margin-bottom:20px">Tried</h3><ul class="list"><li>macOS and Linux, also over SSH</li><li>Two people in one nest</li><li>Object storage, with a server on a laptop</li><li>A whole run of Snakebite-QC on simulated reads</li></ul></div>
+    <div><h3 style="margin-bottom:20px">Not yet</h3><ul class="list"><li>The real Allas and Azure</li><li>A mounted network drive</li><li>The folder of a real sequencer</li><li>Quality checks of real data</li></ul></div>
+  </div>
+  <p class="foot">Begin with a small folder, and keep the copies that you have until you trust it.</p>
+  <aside class="notes"><p>Version 0.3, from December 2026. Whoever has one of the things on the right is very welcome to try them with us.</p></aside>
+</section>
+
+<section class="slide dark opening">
+  <div><h1>Start a nest</h1><p class="sub">With the next delivery. Old data can follow when there is time</p><pre style="margin-top:34px;background:var(--slate-2)"><code>python3 -m snakenest</code></pre><div class="ends"><a href="/snakenest/">More about Snakenest</a><a href="/about/#contact">Ask for access</a></div></div>
+  {{mark}}
+  <aside class="notes"><p>The code isn't public yet. Whoever writes to us gets access.</p></aside>
+</section>

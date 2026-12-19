@@ -1,0 +1,150 @@
+# The roadmap. `part` is bite (Snakebite), keep (Snakekeeper), nest (Snakenest) or pit (Snakepit).
+# When something is done, move its [[column.item]] to the column "there". The front page shows the first four of "now" and "next".
+
+[[column]]
+id = "there"
+title = "Already there"
+note = "You can use these, or ask for access where the code isn't public yet."
+
+[[column.item]]
+part = "bite"
+title = "One format for all pipelines"
+text = "The same modules, names, configuration files and retries. Worked out in MetaG, and followed by QC, WGS and MetaFungi; RNAseq and miRNA have it on a branch."
+[[column.item]]
+part = "bite"
+title = "MetaG 0.6"
+text = "Runs on CSC's Roihu. With a PDF report for each module, checksums of all results, and a handbook of more than 450 pages."
+[[column.item]]
+part = "bite"
+title = "QC and WGS"
+text = "Two new pipelines: a verdict on new deliveries, and variants from whole genomes. Both ran from start to end with simulated data."
+[[column.item]]
+part = "keep"
+title = "Watching runs"
+text = "Every job with its memory, time and CPU use, why it failed, its logs, and suggestions for the next run."
+[[column.item]]
+part = "keep"
+title = "Pulling, setting up, starting, updating"
+text = "From a list of pipelines to a running project without a terminal, on several clusters, and on servers without Slurm."
+[[column.item]]
+part = "nest"
+title = "Raw data, datasets and results in plain folders"
+text = "With checksums, samples and metadata next to the files, copies in other places, and no database."
+[[column.item]]
+part = "nest"
+title = "Runs of your own sequencer, and quality verdicts"
+text = "What a sequencer writes is kept too, linked to the reads made of it. Verdicts of QC show up next to each sample."
+
+
+[[column]]
+id = "now"
+title = "In the works"
+note = "Being done at the moment."
+
+[[column.item]]
+part = "bite"
+title = "QC on real deliveries"
+text = "The first runs on Roihu. They will show whether the limits for PASS, WARN and FAIL are right for each kind of data."
+[[column.item]]
+part = "bite"
+title = "WGS with real animals"
+text = "So far, all its variants were planted ones. Next come real genomes on a cluster."
+[[column.item]]
+part = "nest"
+title = "Snakenest on real storage"
+text = "Allas, Azure and a mounted network drive, and the folder of a real sequencer. Until now, all of them were tried with stand-ins."
+[[column.item]]
+part = "bite"
+title = "A soil database for MetaFungi"
+text = "Bacteria, archaea, fungi, protists, plants and soil animals in one database for Kraken 2, so that fungal reads aren't given to the wrong kingdom."
+[[column.item]]
+part = "bite"
+title = "The rest of MetaG's handbook"
+text = "Real output of the tools that need the largest databases, from a complete run on a cluster."
+
+
+[[column]]
+id = "next"
+title = "Next"
+note = "Planned, but not started or not finished."
+
+[[column.item]]
+part = "bite"
+title = "RNAseq and miRNA in the shared format"
+text = "The branches become the main version. Then both join Snakekeeper's list."
+[[column.item]]
+part = "pit"
+title = "A clear licence in every repository"
+text = "Most of them have no licence file yet, so it isn't clear enough what you may do with them."
+[[column.item]]
+part = "pit"
+title = "Opening the private repositories"
+text = "Snakekeeper, Snakenest, QC, WGS and MetaFungi are still private. They open one by one, once they have proven themselves with real data."
+[[column.item]]
+part = "bite"
+title = "Every part of the standard in every pipeline"
+text = "Checksums of results and a report for each module are still missing in some, see the <a href=\"/snakebite/#who-has-what\">comparison</a>."
+[[column.item]]
+part = "bite"
+title = "A version of MetaG to cite"
+text = "So that papers can name exactly what they used."
+
+
+[[column]]
+id = "later"
+title = "Later"
+note = "Wishes and ideas. Tell us which of them you need."
+
+[[column.item]]
+part = "bite"
+title = "More pipelines in the format"
+text = "Long reads (Long_metaG, ONTQC), metatranscriptomes (metaT) and genotyping by sequencing (GBS)."
+[[column.item]]
+part = "keep"
+title = "Snakekeeper for teams"
+text = "Today everybody runs their own. A shared one would show the runs of a whole group."
+[[column.item]]
+part = "bite"
+title = "QC that starts by itself"
+text = "It would notice a new delivery and check it, without anybody thinking of it."
+[[column.item]]
+part = "pit"
+title = "A course on the Snakebite pipelines"
+text = "With slides and exercises, after an introduction to Snakemake itself."
+
+
+[[milestone]]
+date = "2023-02"
+part = "pit"
+title = "Snakepit goes online"
+text = "with four pipelines."
+[[milestone]]
+date = "2024-05"
+part = "bite"
+title = "MetaG begins"
+text = "for the Holoruminant project."
+[[milestone]]
+date = "2026-09"
+part = "bite"
+title = "One format."
+text = "RNAseq and miRNA are rewritten to follow MetaG."
+[[milestone]]
+date = "2026-11"
+part = "bite"
+title = "MetaG 0.6.0."
+text = "Re-implemented, with module reports, the handbook, and settings for Roihu."
+[[milestone]]
+date = "2026-12"
+part = "bite"
+title = "QC and WGS"
+text = "have their first versions."
+[[milestone]]
+date = "2026-12"
+part = "keep"
+title = "Snakekeeper 0.9."
+text = "In one week, a monitor becomes the tool that also sets up and starts runs."
+[[milestone]]
+date = "2026-12"
+part = "nest"
+title = "Snakenest 0.3."
+text = "Data get a home of their own."

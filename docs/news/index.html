@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News · Snakepit</title>
+<meta name="description" content="What has changed in Snakebite, Snakekeeper and Snakenest.">
+<link rel="canonical" href="http://snakep.it/news/">
+<meta property="og:title" content="News · Snakepit">
+<meta property="og:description" content="What has changed in Snakebite, Snakekeeper and Snakenest.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/IBMPlexSansCondensed-Bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Main"><a href="../snakebite/">The standard</a><a href="../pipelines/">Pipelines</a><a href="../snakekeeper/">Snakekeeper</a><a href="../snakenest/">Snakenest</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../about/">About</a><a class="cta" href="../start/">Get started</a></nav>
+  </div>
+</header>
+<main id="main">
+<header class="wrap page-head pit">
+  <h1>News</h1>
+</header>
+<div class="wrap"><article class="post" id="new-website"><time>19 December 2026</time><div><h2>A new website</h2><p>Snakepit has grown from a list of pipelines into three things that belong together, and the website now shows them: the <a href="../snakebite/">standard</a> that all Snakebite pipelines follow,
+<a href="../snakekeeper/">Snakekeeper</a>, which runs and watches them, and <a href="../snakenest/">Snakenest</a>, which keeps the data. There are <a href="../slides/">slides</a> for each of them, and a
+<a href="../roadmap/">roadmap</a> that says what works, what is being done, and what isn't there yet.</p></div></article><article class="post" id="snakenest"><time>19 December 2026</time><div><h2>Snakenest, a home for the data</h2><p>Raw data, datasets and results in ordinary folders, with checksums, samples and metadata next to the files, and without a database. Version 0.3.0 also keeps the runs of your own sequencer and the
+verdicts of Snakebite-QC. Snakekeeper takes datasets from it with one click.</p></div></article><article class="post" id="wgs"><time>19 December 2026</time><div><h2>Snakebite-WGS: variants from whole genomes</h2><p>A new implementation of the old WGS pipeline in the shared format. DeepVariant with GLnexus is the default, GATK is there for the 1000 Bull Genomes, and structural variants and checks of the cohort
+are part of it. It found the right answers with simulated animals; real ones come next. <a href="../pipelines/wgs/">More about WGS</a></p></div></article><article class="post" id="snakekeeper"><time>18 December 2026</time><div><h2>The monitor becomes Snakekeeper</h2><p>What began a week ago as a page to watch runs can now pull pipelines to a cluster, set up projects with forms, start and stop runs, and update the pipeline of a project. So it got a new name.
+<a href="../snakekeeper/">More about Snakekeeper</a></p></div></article><article class="post" id="qc"><time>11 December 2026</time><div><h2>Snakebite-QC: is this delivery any good?</h2><p>A new pipeline that checks short reads on the day they arrive and gives every library and sample a verdict: PASS, WARN or FAIL. <a href="../pipelines/qc/">More about QC</a></p></div></article><article class="post" id="metag-0-6"><time>12 November 2026</time><div><h2>MetaG 0.6.0</h2><p>The first release after the re-implementation. New since the last release: a PDF report for each module, the eukaryote module, a retry logic that gives a failed job more memory and time, settings for
+CSC's Roihu, and the handbook. <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/releases">Releases on GitHub</a></p></div></article><article class="post" id="self-provided-assemblies"><time>26 January 2026</time><div><h2>MetaG: self-provided assemblies</h2><p>We have added a new Python script to the pipeline for consistent and standardized contig naming for self-provided assemblies. The script automatically renames contigs in FASTA files to the format
+<code>&lt;assembly&gt;:bin_NA@contig_########</code>.</p></div></article><article class="post" id="eggnog-7"><time>16 January 2026</time><div><h2>eggNOG 7 added to the MetaG pipeline</h2><p>We've added eggNOG 7 annotation to the MetaG pipeline. The new rules run eggNOG 7 on genes predicted with Prodigal, generating functional annotations for all assemblies automatically.</p>
+<p>The <code>contig_annotate__eggnog7__run</code> rule uses a containerized version of eggNOG 7 and handles all resource allocation and logging. The <code>contig_annotate__eggnog7</code> rule then expands this to all
+assemblies in the project, producing compressed <code>.tsv.gz</code> annotation files for each assembly. This integration is based on the eggnog7_annotator repository on GitHub.</p></div></article><article class="post" id="first-website"><time>20 February 2023</time><div><h2>Website started</h2><p>Today we placed the foundation for the Snakebite hub, called Snakepit. Although there are already plenty of Snakemake pipelines available, there is no central place where the community could go and download
+ready-made, fully configured pipelines that have a very verbose output.</p>
+<p>The whole project is open to everybody, and any contribution to it is very warmly welcomed.</p></div></article></div>
+
+</main>
+<footer class="site">
+  <div class="wrap feet">
+    <div><a class="brand" href="../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
+    <nav aria-label="Parts"><a href="../snakebite/">The standard</a><a href="../pipelines/">Pipelines</a><a href="../snakekeeper/">Snakekeeper</a><a href="../snakenest/">Snakenest</a></nav>
+    <nav aria-label="More"><a href="../start/">Get started</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../news/">News</a></nav>
+    <nav aria-label="People"><a href="../about/">About</a><a href="../about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="../about/#this-site">This website</a></nav>
+  </div>
+</footer>
+</body>
+</html>

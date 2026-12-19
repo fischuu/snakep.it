@@ -1,0 +1,30 @@
+<!--
+title: Pipelines
+description: All Snakebite pipelines: what they are for, how far they are, which version is the newest, and where to get them.
+-->
+<header class="wrap page-head bite">
+  <h1>Pipelines</h1>
+  <p class="lead">Pick the question that you have. Each page says what goes in, what comes out, how well the pipeline is tested and how to get it.</p>
+</header>
+
+<section class="wrap">
+  <h2>In the shared format</h2>
+  {{pipelines}}
+  <div class="prose quiet" style="margin-top:1.2rem"><p>"In use" means that people get their results with it. "First runs" and "Tested on simulated data" mean what they say: it works, but look twice at what comes out, and tell us.</p></div>
+</section>
+
+<section class="wrap split bite">
+  <div class="prose">
+    <h2>How they fit together</h2>
+    <p><a href="/pipelines/qc/">QC</a> comes first, whatever the data are. It tells you on the day of the delivery whether something is wrong, while the provider can still do something about it.</p>
+    <p>Then comes the pipeline for your kind of data: <a href="/pipelines/metag/">MetaG</a> for shotgun metagenomes, <a href="/pipelines/wgs/">WGS</a> for whole genomes, <a href="/pipelines/rnaseq/">RNAseq</a> for gene expression, <a href="/pipelines/mirna/">miRNA</a> for small RNAs.</p>
+    <p><a href="/pipelines/metafungi/">MetaFungi</a> comes after MetaG. It reads a finished project and takes a closer look at the fungi in it.</p>
+  </div>
+  <div class="note"><p><strong>All end with tables and reports.</strong></p><p>Statistics on your research question, such as differential expression, are a step of their own. The pipelines give you clean count tables to start from, not the paper.</p></div>
+</section>
+
+<section class="wrap">
+  <h2>Older pipelines</h2>
+  <p class="measure">They still work as they always did, each with its own layout. <a href="/snakebite/">The standard</a> is what they will move to.</p>
+  {{older}}
+</section>

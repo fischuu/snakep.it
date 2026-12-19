@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snakebite-WGS · Snakepit</title>
+<meta name="description" content="SNPs, indels and structural variants of all samples together, with their effect on the genes, and with checks that find poor, swapped, related and contaminated samples.">
+<link rel="canonical" href="http://snakep.it/pipelines/wgs/">
+<meta property="og:title" content="Snakebite-WGS · Snakepit">
+<meta property="og:description" content="SNPs, indels and structural variants of all samples together, with their effect on the genes, and with checks that find poor, swapped, related and contaminated samples.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../fonts/IBMPlexSansCondensed-Bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="../../css/style.css">
+<script src="../../js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="../../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Main"><a href="../../snakebite/">The standard</a><a href="../../pipelines/" aria-current="page">Pipelines</a><a href="../../snakekeeper/">Snakekeeper</a><a href="../../snakenest/">Snakenest</a><a href="../../slides/">Slides</a><a href="../../roadmap/">Roadmap</a><a href="../../about/">About</a><a class="cta" href="../../start/">Get started</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<header class="wrap page-head bite">
+  <p class="crumb"><a href="../../pipelines/">Pipelines</a></p>
+  <h1>Snakebite-WGS</h1>
+  <p class="lead">SNPs, indels and structural variants of all samples together, with their effect on the genes, and with checks that find poor, swapped, related and contaminated samples.</p>
+</header>
+<div class="wrap split">
+  <div class="prose"><p>Made for cattle, and usable for any diploid species that has a reference genome.</p>
+<ul>
+<li><strong>Two ways to call:</strong> DeepVariant with GLnexus is the default. GATK is there for projects that ask for it, such as the 1000 Bull Genomes, and both can run side by side with a comparison.</li>
+<li><strong>Structural variants that can be compared:</strong> Manta and Delly search in each sample, and GraphTyper genotypes every site in all of them.</li>
+<li><strong>Checks before conclusions:</strong> depth, sex, relationships, errors in trios, inbreeding and contamination come together in one table. Nothing is removed without you.</li>
+<li><strong>Made for genomes that aren't human:</strong> you name the sex chromosomes (X and Y, Z and W, or none), and genomes with thousands of small contigs work.</li>
+</ul></div>
+  <dl class="facts"><div><dt>State</dt><dd><span class="state state-simulated">Tested on simulated data</span></dd></div><div><dt>Version</dt><dd>0.4.1 <span class="quiet">(19 December 2026)</span></dd></div><div><dt>Input</dt><dd>Paired short reads of whole genomes, and a reference genome</dd></div><div><dt>Code</dt><dd><span class="quiet">Not public yet</span></dd></div><div><dt>In Snakekeeper</dt><dd>Yes</dd></div></dl>
+</div>
+<section class="wrap"><h2>Modules</h2>
+<p class="measure">Each module runs on its own, and brings the earlier ones along that it needs.</p>
+<div class="scroll"><table class="mods"><tbody><tr><th scope="row"><code>reads</code></th><td>Links the raw reads and checks them with FastQC</td></tr><tr><th scope="row"><code>reference</code></th><td>Indexes the genome, checks the names of the chromosomes in all reference files, cuts the genome into parts</td></tr><tr><th scope="row"><code>preprocess</code></th><td>Removes adapters and poor reads with fastp</td></tr><tr><th scope="row"><code>align</code></th><td>Maps with bwa-mem2, joins lanes, marks duplicates, writes CRAM</td></tr><tr><th scope="row"><code>qc</code></th><td>Depth, sex by coverage, a verdict for each sample</td></tr><tr><th scope="row"><code>call</code></th><td>DeepVariant with GLnexus, or GATK, or both</td></tr><tr><th scope="row"><code>variants</code></th><td>Normalises, marks, names and counts the variants</td></tr><tr><th scope="row"><code>sv</code></th><td>Structural variants with Manta, Delly, Truvari and GraphTyper</td></tr><tr><th scope="row"><code>annotate</code></th><td>Consequences for the genes, with VEP</td></tr><tr><th scope="row"><code>cohort</code></th><td>Relationships, principal components, runs of homozygosity, contamination</td></tr><tr><th scope="row"><code>validate</code></th><td>Optional: accuracy against known variants or a SNP chip</td></tr></tbody></table></div></section>
+<section class="wrap"><h2>From the input to the reports</h2><figure class="chart"><a href="../../img/flow-wgs.svg"><img src="../../img/flow-wgs.svg" alt="Flow diagram of WGS: reads are trimmed and aligned, then small variants and structural variants are called, annotated and checked, and each module makes a report" loading="lazy"></a><figcaption>The yellow steps are optional. Open the picture to see it in full size.</figcaption></figure></section>
+<section class="wrap split"><div class="prose"><h2>How well is it tested?</h2><p>Three projects with simulated animals ran from start to end with the real tools, and all 32 comparisons with the variants that had been planted came out right. It has not been run with real animals or on a cluster yet.</p></div>
+<div class="prose"><h2>Get it</h2><p>The repository isn't public yet. <a href="../../about/#contact">Write to us</a> if you'd like to try it early. Its predecessor,
+<a href="https://github.com/fischuu/Pipeline-WGS-VariantCalling">Pipeline-WGS-VariantCalling</a>, is public and follows the guidelines of the 1000 Bull Genomes.</p></div></section>
+<section class="wrap"><h2>Tools inside</h2><dl class="tools"><div><dt>Reads and alignment</dt><dd>FastQC, fastp, bwa-mem2, SAMtools, mosdepth, MultiQC</dd></div><div><dt>Small variants</dt><dd>DeepVariant, GLnexus, GATK, BCFtools</dd></div><div><dt>Structural variants</dt><dd>Manta, Delly, Truvari, GraphTyper</dd></div><div><dt>Interpretation and checks</dt><dd>VEP, PLINK 2, RTG Tools</dd></div></dl>
+<p class="measure quiet">All of them run in containers. Please cite the tools that you use; the reports list them.</p></section>
+<section class="wrap prose"><h2>Where it comes from</h2><p>A new implementation of Pipeline-WGS-VariantCalling, with other tools in most steps. Layout, resource escalation and report code come from MetaG, and so does MetaG's history, see <a href="../../pipelines/metag/">there</a>.</p></section>
+
+</main>
+<footer class="site">
+  <div class="wrap feet">
+    <div><a class="brand" href="../../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
+    <nav aria-label="Parts"><a href="../../snakebite/">The standard</a><a href="../../pipelines/">Pipelines</a><a href="../../snakekeeper/">Snakekeeper</a><a href="../../snakenest/">Snakenest</a></nav>
+    <nav aria-label="More"><a href="../../start/">Get started</a><a href="../../slides/">Slides</a><a href="../../roadmap/">Roadmap</a><a href="../../news/">News</a></nav>
+    <nav aria-label="People"><a href="../../about/">About</a><a href="../../about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="../../about/#this-site">This website</a></nav>
+  </div>
+</footer>
+</body>
+</html>

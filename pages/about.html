@@ -1,0 +1,46 @@
+<!--
+title: About
+description: Who makes Snakepit, how to get in touch, whom we thank, and how this website is made.
+-->
+<header class="wrap page-head pit">
+  <h1>About Snakepit</h1>
+  <p class="lead">Snakepit is the home of pipelines and tools that were made for daily work at the Natural Resources Institute Finland (Luke), and that others can use as well.</p>
+</header>
+
+<section class="wrap split pit">
+  <div class="prose">
+    <h2>Why it exists</h2>
+    <p>There are many Snakemake workflows, and most do one thing well for the group that wrote them. Snakepit began in February 2023 as a place for pipelines that come fully configured, say clearly what they do, and can be picked up by somebody who didn't write them.</p>
+    <p>Three years later, the pipelines have a <a href="/snakebite/">common format</a>, and two tools have joined them, because running a pipeline is only half of the work. The other half is knowing <a href="/snakekeeper/">what happens on the cluster</a> and <a href="/snakenest/">where the data are</a>.</p>
+    <h3>Who makes it</h3>
+    <p>Daniel Fischer, bioinformatician at Luke, with wishes, tests and bug reports from colleagues and partners in research projects. On the web: <a href="https://github.com/fischuu">GitHub</a>, <a href="https://www.linkedin.com/in/fischuu/">LinkedIn</a>, <a href="https://www.danielfischer.name">danielfischer.name</a>.</p>
+    <h3>You are welcome to join</h3>
+    <p>Use the pipelines, tell us what doesn't work, send a pull request, or bring a pipeline of your own into the format. This project is open to everyone.</p>
+  </div>
+  <div class="panel" id="contact"><h2>Contact</h2>
+    <p><strong>A problem with a pipeline:</strong> open an issue at its <a href="https://github.com/fischuu?tab=repositories">repository on GitHub</a>, with the log and the version.</p>
+    <p><strong>A question, or access to a private repository:</strong> <a href="mailto:daniel.fischer@luke.fi">daniel.fischer@luke.fi</a></p>
+    <p><strong>To chat:</strong> <a href="https://snakep-it.slack.com">snakep-it.slack.com</a></p>
+  </div>
+</section>
+
+<section class="wrap halves pit">
+  <div class="prose">
+    <h2>Credits</h2>
+    <p>The pipelines stand on the work of the people who wrote <a href="https://snakemake.github.io">Snakemake</a> and the tools inside. The reports list the tools with their references. Please cite those that you used.</p>
+    <p>The format of the pipelines and the beginnings of MetaG come from the 3D'omics project: <a href="https://github.com/3d-omics/mg_assembly"><code>mg_assembly</code></a>, written mainly by Jorge Langa, with contributions from Raphael Eisenhofer and Amalia Toffano, and <a href="https://github.com/3d-omics/mg_quant"><code>mg_quant</code></a>, by Jorge Langa and Antton Alberdi.
+    What exactly was taken over is on <a href="/pipelines/metag/">MetaG's page</a>.</p>
+    <p>AI assistance (Claude Code) was used to write parts of the current code, and for this website.</p>
+  </div>
+  <div class="prose">
+    <h2>Licences</h2>
+    <p>The old version of this website said that all pipelines are under the GPL-2.0. That is true for Snakebite-GBS and Snakebite-LabQC, which have the licence in their repository. Most others don't have a licence file yet, MetaG included. Adding them is on the <a href="/roadmap/">roadmap</a>. Until then, please ask before you build something on the code.</p>
+    <p>The tools that the pipelines run have licences of their own. Some, and some databases, are free for academic use only.</p>
+  </div>
+</section>
+
+<section class="wrap prose" id="this-site">
+  <h2>This website</h2>
+  <p>It consists of plain files, without a content management system, cookies, trackers or anything loaded from elsewhere. The sources and the slides are in the <a href="https://github.com/fischuu/snakep.it">repository</a>. The typeface is IBM Plex, under the SIL Open Font License.</p>
+  <p>All screenshots show made-up data on a small test cluster. The pages of reports come from a real analysis of public data.</p>
+</section>

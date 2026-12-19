@@ -1,0 +1,66 @@
+# News, the newest first. `id` is the address of a post (news/#id). Texts are HTML.
+
+[[post]]
+id = "new-website"
+date = "19 December 2026"
+title = "A new website"
+text = """<p>Snakepit has grown from a list of pipelines into three things that belong together, and the website now shows them: the <a href="/snakebite/">standard</a> that all Snakebite pipelines follow,
+<a href="/snakekeeper/">Snakekeeper</a>, which runs and watches them, and <a href="/snakenest/">Snakenest</a>, which keeps the data. There are <a href="/slides/">slides</a> for each of them, and a
+<a href="/roadmap/">roadmap</a> that says what works, what is being done, and what isn't there yet.</p>"""
+
+[[post]]
+id = "snakenest"
+date = "19 December 2026"
+title = "Snakenest, a home for the data"
+text = """<p>Raw data, datasets and results in ordinary folders, with checksums, samples and metadata next to the files, and without a database. Version 0.3.0 also keeps the runs of your own sequencer and the
+verdicts of Snakebite-QC. Snakekeeper takes datasets from it with one click.</p>"""
+
+[[post]]
+id = "wgs"
+date = "19 December 2026"
+title = "Snakebite-WGS: variants from whole genomes"
+text = """<p>A new implementation of the old WGS pipeline in the shared format. DeepVariant with GLnexus is the default, GATK is there for the 1000 Bull Genomes, and structural variants and checks of the cohort
+are part of it. It found the right answers with simulated animals; real ones come next. <a href="/pipelines/wgs/">More about WGS</a></p>"""
+
+[[post]]
+id = "snakekeeper"
+date = "18 December 2026"
+title = "The monitor becomes Snakekeeper"
+text = """<p>What began a week ago as a page to watch runs can now pull pipelines to a cluster, set up projects with forms, start and stop runs, and update the pipeline of a project. So it got a new name.
+<a href="/snakekeeper/">More about Snakekeeper</a></p>"""
+
+[[post]]
+id = "qc"
+date = "11 December 2026"
+title = "Snakebite-QC: is this delivery any good?"
+text = """<p>A new pipeline that checks short reads on the day they arrive and gives every library and sample a verdict: PASS, WARN or FAIL. <a href="/pipelines/qc/">More about QC</a></p>"""
+
+[[post]]
+id = "metag-0-6"
+date = "12 November 2026"
+title = "MetaG 0.6.0"
+text = """<p>The first release after the re-implementation. New since the last release: a PDF report for each module, the eukaryote module, a retry logic that gives a failed job more memory and time, settings for
+CSC's Roihu, and the handbook. <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/releases">Releases on GitHub</a></p>"""
+
+[[post]]
+id = "self-provided-assemblies"
+date = "26 January 2026"
+title = "MetaG: self-provided assemblies"
+text = """<p>We have added a new Python script to the pipeline for consistent and standardized contig naming for self-provided assemblies. The script automatically renames contigs in FASTA files to the format
+<code>&lt;assembly&gt;:bin_NA@contig_########</code>.</p>"""
+
+[[post]]
+id = "eggnog-7"
+date = "16 January 2026"
+title = "eggNOG 7 added to the MetaG pipeline"
+text = """<p>We've added eggNOG 7 annotation to the MetaG pipeline. The new rules run eggNOG 7 on genes predicted with Prodigal, generating functional annotations for all assemblies automatically.</p>
+<p>The <code>contig_annotate__eggnog7__run</code> rule uses a containerized version of eggNOG 7 and handles all resource allocation and logging. The <code>contig_annotate__eggnog7</code> rule then expands this to all
+assemblies in the project, producing compressed <code>.tsv.gz</code> annotation files for each assembly. This integration is based on the eggnog7_annotator repository on GitHub.</p>"""
+
+[[post]]
+id = "first-website"
+date = "20 February 2023"
+title = "Website started"
+text = """<p>Today we placed the foundation for the Snakebite hub, called Snakepit. Although there are already plenty of Snakemake pipelines available, there is no central place where the community could go and download
+ready-made, fully configured pipelines that have a very verbose output.</p>
+<p>The whole project is open to everybody, and any contribution to it is very warmly welcomed.</p>"""

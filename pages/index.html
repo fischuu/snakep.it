@@ -1,0 +1,73 @@
+<!--
+title: Snakepit: pipelines that all work the same way
+description: The home of the Snakebite pipelines for sequencing data, of Snakekeeper, which runs and watches them, and of Snakenest, which keeps the data.
+-->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Pipelines that all work the same way</h1>
+      <p class="lead">Snakepit is the home of <strong class="b">Snakebite</strong>, a family of Snakemake pipelines for sequencing data that share one format. Two tools belong to it:
+      <strong class="k">Snakekeeper</strong> sets the pipelines up, starts them and watches every job. <strong class="n">Snakenest</strong> keeps raw data, datasets and results.</p>
+      <div class="buttons"><a class="button" href="/start/">Get started</a><a class="button line" href="/slides/intro/">See the slides</a></div>
+    </div>
+    {{snake}}
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Three parts, each useful alone</h2>
+  <ul class="three">
+    <li class="bite"><h3>Snakebite</h3><p>The pipelines, and the standard behind them. Learn one, and you know how to configure, run and read all of them. Every tool comes in a container, a job that runs out of memory gets more,
+      and each module writes a report.</p><p class="quiet">MetaG is public and in use. QC, WGS and MetaFungi are new. RNAseq and miRNA are moving to the format.</p><p class="more"><a href="/snakebite/">The Snakebite standard</a></p></li>
+    <li class="keep"><h3>Snakekeeper</h3><p>A web page on your own computer that talks to the cluster over SSH. Pull a pipeline, fill in forms instead of files, look at a dry run, start it, and see why a job failed.
+      It watches any other Snakemake run too.</p><p class="quiet">Version {{v-snakekeeper}}, in use on CSC's Roihu. The code isn't public yet.</p><p class="more"><a href="/snakekeeper/">More about Snakekeeper</a></p></li>
+    <li class="nest"><h3>Snakenest</h3><p>Keeps what comes from the sequencer, the datasets made of it, and what the pipelines made of those. In plain folders with checksums and metadata, so that it works without Snakenest as well.</p>
+      <p class="quiet">Version {{v-snakenest}}, new in December 2026. The code isn't public yet.</p><p class="more"><a href="/snakenest/">More about Snakenest</a></p></li>
+  </ul>
+</section>
+
+<section class="wrap">
+  <h2>From a delivery to a result that can be traced back</h2>
+  <p class="measure">This is how the three work together. You can also use only one of them: the pipelines run from the command line, and the two tools don't need each other.</p>
+  <ol class="lanes">
+    <li class="lane nest" style="grid-row:1" aria-hidden="true">Snakenest</li><li class="lane keep" style="grid-row:2" aria-hidden="true">Snakekeeper</li><li class="lane bite" style="grid-row:3" aria-hidden="true">Snakebite</li>
+    <li class="step nest" data-who="Snakenest" style="grid-area:1/2"><b><span>1</span>Take it in</b>The files are copied and compared with the provider's checksums.</li>
+    <li class="step bite" data-who="Snakebite-QC" style="grid-area:3/3"><b><span>2</span>Is it good?</b>QC gives each sample a verdict: pass, warn or fail.</li>
+    <li class="step nest" data-who="Snakenest" style="grid-area:1/4"><b><span>3</span>Make a dataset</b>Choose samples, with their verdicts in view. Links need no space.</li>
+    <li class="step keep" data-who="Snakekeeper" style="grid-area:2/5"><b><span>4</span>Set up</b>The dataset fills the sample sheet. Forms do the rest.</li>
+    <li class="step bite" data-who="A Snakebite pipeline" style="grid-area:3/6"><b><span>5</span>Run</b>Module by module on the cluster, each with a report.</li>
+    <li class="step keep" data-who="Snakekeeper" style="grid-area:2/7"><b><span>6</span>Watch</b>Every job, why it failed, and what the next run should ask for.</li>
+    <li class="step nest" data-who="Snakenest" style="grid-area:1/8"><b><span>7</span>Keep</b>Results are stored with the pipeline's version and the dataset.</li>
+  </ol>
+</section>
+
+<section class="wrap halves pic keep">
+  <div class="prose">
+    <h2>See where a project stands</h2>
+    <p>Each module of the pipeline is a line. What is done, running, queued or still to do adds up over all runs of the project, so a run that stopped on Friday and one that goes on since Monday make one picture.</p>
+    <p>The picture shows a demonstration on a small test cluster: the names are MetaG's, the jobs only use memory and time.</p>
+    <p><a href="/snakekeeper/">What else Snakekeeper does</a></p>
+  </div>
+  <figure class="shot"><a href="/img/keeper-progress.webp"><img src="/img/keeper-progress.webp" alt="Snakekeeper's page of a project: a bar with finished, running, queued and waiting jobs, and below it a line for each module with its state" loading="lazy"></a></figure>
+</section>
+
+<section class="wrap">
+  <h2>The pipelines</h2>
+  {{pipelines}}
+  <p class="under"><a href="/pipelines/">All pipelines, also the older ones</a></p>
+</section>
+
+<section class="wrap">
+  <h2>Introductions as slides</h2>
+  <p class="measure">Four short talks to click through, or to give yourself. They have notes for the speaker, and there is a PDF of each.</p>
+  {{decks}}
+</section>
+
+<section class="wrap">
+  <h2>What comes next</h2>
+  <div class="halves" style="margin-top:1.5rem">
+    <div class="short"><h3>In the works</h3>{{road-now}}</div>
+    <div class="short"><h3>After that</h3>{{road-next}}</div>
+  </div>
+  <p class="under"><a href="/roadmap/">The whole roadmap, with what is already there</a></p>
+</section>
