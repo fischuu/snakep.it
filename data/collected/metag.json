@@ -1,0 +1,666 @@
+{
+ "id": "metag",
+ "repo": "Snakebite-Holoruminant-MetaG",
+ "branch": "main",
+ "version": "0.6.13",
+ "date": "2026-12-18",
+ "name": "MetaG",
+ "question": "Who lives in this sample, and what can they do?",
+ "summary": "Shotgun metagenomes from the reads to annotated genomes of single species, with read-based profiles, assembly, binning, annotation and quantification.",
+ "data": [
+  "shotgun metagenome"
+ ],
+ "topics": [
+  "community",
+  "function",
+  "genomes"
+ ],
+ "after": [],
+ "about": [
+  "MetaG looks at a metagenome in three ways, and you can stop after any of them. It is also the reference for the format of all Snakebite pipelines.",
+  "Host reads are removed first, one host genome after the other, so you can see how much each of them took."
+ ],
+ "highlights": {
+  "From the reads": "which organisms and functions are in the sample, with ten tools that can run one by one.",
+  "From the contigs": "assembly with metaSPAdes or MEGAHIT, for one sample or several together, then genes and their functions. You can also bring your own assemblies, for example from long reads.",
+  "From the genomes": "three binners, refined by MAGScoT and dereplicated by dRep, then quality, taxonomy and annotation of each genome."
+ },
+ "not_for": [
+  "Long reads alone. Assemble them elsewhere, and bring the assemblies.",
+  "Amplicons such as 16S. All steps expect shotgun reads.",
+  "Statistics between groups. The tables of counts and abundances are made for that, but the test is yours."
+ ],
+ "status": {
+  "state": "in use",
+  "tested": [
+   "It runs on Roihu, the national supercomputer at CSC in Finland. Release 0.6.0 came after a successful test run there.",
+   "Several tools were also run on three public cow rumen samples ([PRJEB21508](https://www.ebi.ac.uk/ena/browser/view/PRJEB21508)). The results are stored as tests in the repository."
+  ]
+ },
+ "input": [
+  "Paired short reads, one or several libraries for each sample",
+  "The genomes of the hosts whose reads are to be removed, as FASTA. Without a host, this step is left out"
+ ],
+ "needs": [
+  "The databases of the tools that you want to use. All of them together take about 3 TB, so get only those of the modules that you need."
+ ],
+ "links": {
+  "Handbook (PDF, more than 450 pages)": "book/Snakebite-MetaG-book.pdf"
+ },
+ "origin": [
+  "MetaG didn't start from scratch. Its development for the Holoruminant project began in 2024 from a fork of [`mg_assembly`](https://github.com/3d-omics/mg_assembly), a workflow of the 3D'omics project written mainly by Jorge Langa, with contributions from Raphael Eisenhofer and Amalia Toffano.",
+  "That code was re-implemented between August and November 2026, with AI assistance and knowing the earlier code. The overall flow, and the choice and order of the tools for assembly, binning and dereplication, still follow `mg_assembly`. If MetaG is useful to you, please credit `mg_assembly` too. The README [has the details](https://github.com/fischuu/Snakebite-Holoruminant-MetaG#provenance-and-acknowledgements)."
+ ],
+ "chart": "From the reads through preprocessing to read annotation, assembly, contig annotation, annotation of the genomes and quantification",
+ "samples": [
+  "sample_id",
+  "library_id",
+  "forward_filename",
+  "reverse_filename",
+  "forward_adapter",
+  "reverse_adapter",
+  "assembly_ids"
+ ],
+ "modules": [
+  {
+   "name": "reads",
+   "question": "Are the raw reads all right?",
+   "does": "Links the reads under uniform names, and checks them with FastQC.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "FastQC",
+     "version": "0.12.1",
+     "purpose": "Quality control of the raw reads",
+     "reference": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reads/<library>_1_fastqc.html",
+     "is": "The quality of each file"
+    }
+   ],
+   "targets": [
+    "reads__fastqc",
+    "reads__link"
+   ],
+   "steps": 1,
+   "report": true
+  },
+  {
+   "name": "reference",
+   "question": "Are the host genomes ready?",
+   "does": "Recompresses and indexes the host genomes.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "bgzip (HTSlib)",
+     "version": "1.20",
+     "purpose": "Recompressing host genomes",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.18",
+     "purpose": "Indexing host genomes",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reference/hosts/",
+     "is": "The genomes, with their indexes"
+    }
+   ],
+   "targets": [
+    "reference__hosts"
+   ],
+   "steps": 1,
+   "report": true
+  },
+  {
+   "name": "preprocess",
+   "question": "How many reads are left, and how many belonged to the host?",
+   "does": "Trims the reads with fastp. Then it maps them to one host after the other, and only pairs that fit nowhere go on.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "fastp",
+     "version": "0.23.4",
+     "purpose": "Trimming and filtering reads",
+     "reference": "https://doi.org/10.1093/bioinformatics/bty560"
+    },
+    {
+     "name": "Bowtie2",
+     "version": "2.5.1",
+     "purpose": "Mapping reads to host genomes",
+     "reference": "https://doi.org/10.1038/nmeth.1923"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.18",
+     "purpose": "Sorting, statistics, extracting non-host reads",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "FastQC",
+     "version": "0.12.1",
+     "purpose": "Quality control after each step",
+     "reference": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/preprocess/bowtie2/decontaminated_reads/",
+     "is": "The clean reads that all later modules use"
+    },
+    {
+     "path": "results/preprocess/fastp/<library>_fastp.html",
+     "is": "What the trimming took away"
+    }
+   ],
+   "targets": [
+    "preprocess__bowtie2",
+    "preprocess__fastp",
+    "preprocess__fastqc",
+    "preprocess__samtools"
+   ],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "read_annotate",
+   "question": "What is in the reads, without any assembly?",
+   "does": "Profiles of organisms and functions straight from the reads. The tools don't depend on each other, so choose those that suit your question.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Kraken2",
+     "version": "2.1.3",
+     "purpose": "Taxonomic classification of reads",
+     "reference": "https://doi.org/10.1186/s13059-019-1891-0"
+    },
+    {
+     "name": "Krona",
+     "version": "2.8.1",
+     "purpose": "Interactive taxonomy charts",
+     "reference": "https://doi.org/10.1186/1471-2105-12-385"
+    },
+    {
+     "name": "Nonpareil",
+     "version": "3.4.1",
+     "purpose": "Sequencing coverage and diversity",
+     "reference": "https://doi.org/10.1128/mSystems.00039-18"
+    },
+    {
+     "name": "SingleM",
+     "version": "0.18.0",
+     "purpose": "Marker-gene taxonomic profile and microbial fraction",
+     "reference": "https://doi.org/10.1038/s41587-025-02738-1"
+    },
+    {
+     "name": "sylph",
+     "version": "0.8.1",
+     "purpose": "Genome-based taxonomic profile",
+     "reference": "https://doi.org/10.1038/s41587-024-02412-y"
+    },
+    {
+     "name": "MetaPhlAn",
+     "version": "4.1.1",
+     "purpose": "Marker-gene taxonomic profile",
+     "reference": "https://doi.org/10.1038/s41587-023-01688-w"
+    },
+    {
+     "name": "HUMAnN",
+     "version": "3.9",
+     "purpose": "Functional profile of reads",
+     "reference": "https://doi.org/10.7554/eLife.65088"
+    },
+    {
+     "name": "phyloFlash",
+     "version": "3.4.2",
+     "purpose": "SSU rRNA reconstruction and taxonomy",
+     "reference": "https://doi.org/10.1128/mSystems.00920-20"
+    },
+    {
+     "name": "DIAMOND",
+     "version": "2.1.8",
+     "purpose": "Protein-level annotation of reads",
+     "reference": "https://doi.org/10.1038/s41592-021-01101-x"
+    },
+    {
+     "name": "NCycDB",
+     "version": "DIAMOND 2.1.8",
+     "purpose": "Nitrogen-cycle genes in reads",
+     "reference": "https://doi.org/10.1093/bioinformatics/bty741"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/read_annotate/metaphlan/metaphlan_profiled.tsv",
+     "is": "Organisms in all samples, by marker genes",
+     "first": true
+    },
+    {
+     "path": "results/read_annotate/kraken2/<database>/<library>.report",
+     "is": "Organisms by k-mers, once for each Kraken 2 database"
+    },
+    {
+     "path": "results/read_annotate/krona/<database>/<library>.html",
+     "is": "The same as a chart to click through"
+    },
+    {
+     "path": "results/read_annotate/singlem/microbial_fraction.tsv",
+     "is": "The share of bacteria and archaea in all reads"
+    },
+    {
+     "path": "results/read_annotate/humann/humann_genefamilies.tsv",
+     "is": "Gene families in all samples"
+    },
+    {
+     "path": "results/read_annotate/nonpareil/nonpareil.tsv",
+     "is": "Whether the sequencing was deep enough for the diversity of the sample"
+    }
+   ],
+   "targets": [
+    "read_annotate__diamond",
+    "read_annotate__humann",
+    "read_annotate__kraken2",
+    "read_annotate__krona",
+    "read_annotate__metaphlan",
+    "read_annotate__ncyc",
+    "read_annotate__nonpareil",
+    "read_annotate__phyloflash",
+    "read_annotate__singlem",
+    "read_annotate__sylph"
+   ],
+   "steps": 19,
+   "report": true
+  },
+  {
+   "name": "assemble",
+   "question": "Which genomes can be put together?",
+   "does": "Assembles each sample, or samples that you group. Three binners sort the contigs into genomes, MAGScoT picks the best bins, and dRep keeps one of each genome.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "MEGAHIT",
+     "version": "1.2.9",
+     "purpose": "Assembly",
+     "reference": "https://doi.org/10.1093/bioinformatics/btv033"
+    },
+    {
+     "name": "metaSPAdes",
+     "version": "3.15.5",
+     "purpose": "Assembly",
+     "reference": "https://doi.org/10.1101/gr.213959.116"
+    },
+    {
+     "name": "Bowtie2",
+     "version": "2.5.1",
+     "purpose": "Mapping reads to the assemblies",
+     "reference": "https://doi.org/10.1038/nmeth.1923"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.18",
+     "purpose": "Sorting and indexing alignments",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "MetaBAT2",
+     "version": "2.15",
+     "purpose": "Binning",
+     "reference": "https://doi.org/10.7717/peerj.7359"
+    },
+    {
+     "name": "MaxBin2",
+     "version": "2.2.7",
+     "purpose": "Binning",
+     "reference": "https://doi.org/10.1093/bioinformatics/btv638"
+    },
+    {
+     "name": "CONCOCT",
+     "version": "1.1.0",
+     "purpose": "Binning",
+     "reference": "https://doi.org/10.1038/nmeth.3103"
+    },
+    {
+     "name": "Prodigal",
+     "version": "2.6.3",
+     "purpose": "Genes for the marker search of MAGScoT",
+     "reference": "https://doi.org/10.1186/1471-2105-11-119"
+    },
+    {
+     "name": "HMMER",
+     "version": "3.3.2",
+     "purpose": "Marker search of MAGScoT",
+     "reference": "https://doi.org/10.1371/journal.pcbi.1002195"
+    },
+    {
+     "name": "MAGScoT",
+     "version": "",
+     "purpose": "Refining the bins",
+     "reference": "https://doi.org/10.1093/bioinformatics/btac694"
+    },
+    {
+     "name": "dRep",
+     "version": "3.4.3",
+     "purpose": "Dereplicating the bins",
+     "reference": "https://doi.org/10.1038/ismej.2017.126"
+    },
+    {
+     "name": "CheckM",
+     "version": "1.2.2",
+     "purpose": "Genome quality inside dRep",
+     "reference": "https://doi.org/10.1101/gr.186072.114"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/assemble/drep/dereplicated_genomes/",
+     "is": "One FASTA file for each genome, the catalogue for all that follows",
+     "first": true
+    },
+    {
+     "path": "results/assemble/<assembler>/<assembly>.fa.gz",
+     "is": "All contigs of an assembly"
+    }
+   ],
+   "targets": [
+    "assemble__bowtie2",
+    "assemble__concoct",
+    "assemble__drep",
+    "assemble__magscot",
+    "assemble__maxbin2",
+    "assemble__megahit",
+    "assemble__metabat2",
+    "assemble__metaspades"
+   ],
+   "steps": 16,
+   "report": true
+  },
+  {
+   "name": "quantify",
+   "question": "How much of each genome is in each sample?",
+   "does": "Maps all libraries to the catalogue, and counts with CoverM.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Bowtie2",
+     "version": "2.5.1",
+     "purpose": "Mapping reads to the genome catalogue",
+     "reference": "https://doi.org/10.1038/nmeth.1923"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.18",
+     "purpose": "Sorting and statistics",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "CoverM",
+     "version": "0.6.1",
+     "purpose": "Abundance of genomes and contigs",
+     "reference": "https://doi.org/10.1093/bioinformatics/btaf147"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/quantify/coverm/genome.<method>.tsv",
+     "is": "Genomes by samples, the table for your statistics",
+     "first": true
+    },
+    {
+     "path": "results/quantify/coverm/contig.<method>.tsv",
+     "is": "The same for single contigs"
+    }
+   ],
+   "targets": [
+    "quantify__bowtie2",
+    "quantify__coverm",
+    "quantify__samtools"
+   ],
+   "steps": 7,
+   "report": true
+  },
+  {
+   "name": "mag_annotate",
+   "question": "Who are these genomes, how complete are they, and what can they do?",
+   "does": "Quality, taxonomy, genes and metabolism of the genomes in the catalogue.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "CheckM2",
+     "version": "1.0.2",
+     "purpose": "Completeness and contamination of genomes",
+     "reference": "https://doi.org/10.1038/s41592-023-01940-w"
+    },
+    {
+     "name": "GTDB-Tk",
+     "version": "2.4.0",
+     "purpose": "Taxonomy of genomes",
+     "reference": "https://doi.org/10.1093/bioinformatics/btac672"
+    },
+    {
+     "name": "QUAST",
+     "version": "5.2.0",
+     "purpose": "Assembly statistics of the catalogue",
+     "reference": "https://doi.org/10.1093/bioinformatics/btt086"
+    },
+    {
+     "name": "DRAM",
+     "version": "1.5.0",
+     "purpose": "Annotation and metabolic summary",
+     "reference": "https://doi.org/10.1093/nar/gkaa621"
+    },
+    {
+     "name": "CAMPER",
+     "version": "1.0.13",
+     "purpose": "Polyphenol metabolism genes",
+     "reference": "https://doi.org/10.1038/s41564-024-01691-0"
+    },
+    {
+     "name": "Bakta",
+     "version": "1.9.3",
+     "purpose": "Genome annotation",
+     "reference": "https://doi.org/10.1099/mgen.0.000685"
+    },
+    {
+     "name": "eggNOG-mapper",
+     "version": "2.1.12",
+     "purpose": "Orthology search",
+     "reference": "https://doi.org/10.1093/molbev/msab293"
+    },
+    {
+     "name": "PhyloPhlAn",
+     "version": "3.1.1",
+     "purpose": "Phylogenetic placement",
+     "reference": "https://doi.org/10.1038/s41467-020-16366-7"
+    },
+    {
+     "name": "Proteinortho",
+     "version": "6.3.1",
+     "purpose": "Orthologous groups",
+     "reference": "https://doi.org/10.1186/1471-2105-12-124"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/mag_annotate/gtdbtk/gtdbtk.summary.tsv",
+     "is": "The taxonomy of each genome",
+     "first": true
+    },
+    {
+     "path": "results/mag_annotate/checkm2/quality_report.tsv",
+     "is": "Completeness and contamination of each genome",
+     "first": true
+    },
+    {
+     "path": "results/mag_annotate/dram/product.html",
+     "is": "Metabolic pathways as a chart to click through"
+    },
+    {
+     "path": "results/mag_annotate/bakta/bakta.tsv",
+     "is": "All genes with their annotation"
+    }
+   ],
+   "targets": [
+    "mag_annotate__bakta",
+    "mag_annotate__bakta_mags",
+    "mag_annotate__camper",
+    "mag_annotate__checkm2",
+    "mag_annotate__dram",
+    "mag_annotate__dram_mags",
+    "mag_annotate__eggnog",
+    "mag_annotate__gtdbtk",
+    "mag_annotate__phylophlan",
+    "mag_annotate__proteinortho",
+    "mag_annotate__quast"
+   ],
+   "steps": 15,
+   "report": true
+  },
+  {
+   "name": "contig_annotate",
+   "question": "Which genes are on the contigs, also on those that no genome got?",
+   "does": "Predicts the genes of all contigs, compares them with databases of functions, and counts the reads on each gene.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Prodigal",
+     "version": "2.6.3",
+     "purpose": "Gene prediction",
+     "reference": "https://doi.org/10.1186/1471-2105-11-119"
+    },
+    {
+     "name": "DIAMOND",
+     "version": "2.1.8",
+     "purpose": "Protein annotation",
+     "reference": "https://doi.org/10.1038/s41592-021-01101-x"
+    },
+    {
+     "name": "eggNOG-mapper",
+     "version": "2.1.12",
+     "purpose": "Functional annotation",
+     "reference": "https://doi.org/10.1093/molbev/msab293"
+    },
+    {
+     "name": "HMMER",
+     "version": "3.3.2",
+     "purpose": "Hydrogenase profile search",
+     "reference": "https://doi.org/10.1371/journal.pcbi.1002195"
+    },
+    {
+     "name": "CAMPER",
+     "version": "1.0.13",
+     "purpose": "Polyphenol metabolism genes",
+     "reference": "https://doi.org/10.1038/s41564-024-01691-0"
+    },
+    {
+     "name": "featureCounts",
+     "version": "subread 2.0.1",
+     "purpose": "Read counts per gene",
+     "reference": "https://doi.org/10.1093/bioinformatics/btt656"
+    },
+    {
+     "name": "NCycDB",
+     "version": "DIAMOND 2.1.8",
+     "purpose": "Nitrogen-cycle genes in proteins",
+     "reference": "https://doi.org/10.1093/bioinformatics/bty741"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/contig_annotate/eggnog/<assembly>/eggnog_output.emapper.annotations",
+     "is": "The functions of the genes",
+     "first": true
+    },
+    {
+     "path": "results/contig_annotate/featurecounts/<assembly>/",
+     "is": "Reads on each gene, one file for each library"
+    },
+    {
+     "path": "results/contig_annotate/prodigal/<assembly>/<assembly>.prodigal.fa",
+     "is": "The proteins"
+    }
+   ],
+   "targets": [
+    "contig_annotate__camper",
+    "contig_annotate__diamond",
+    "contig_annotate__eggnog",
+    "contig_annotate__eggnog7",
+    "contig_annotate__featurecounts",
+    "contig_annotate__hmmer",
+    "contig_annotate__ncyc",
+    "contig_annotate__prodigal"
+   ],
+   "steps": 12,
+   "report": true
+  },
+  {
+   "name": "eukaryote",
+   "question": "Which contigs come from fungi, protists or other eukaryotes?",
+   "does": "Three tools label each contig as eukaryotic or prokaryotic, and REMAG also bins the eukaryotic ones. The binners of `assemble` would miss them, as they look for genes of bacteria and archaea.",
+   "optional": true,
+   "tools": [
+    {
+     "name": "Tiara",
+     "version": "1.0.3",
+     "purpose": "Classifying contigs, deep learning on k-mers",
+     "reference": "https://doi.org/10.1093/bioinformatics/btab672"
+    },
+    {
+     "name": "4CAC",
+     "version": "",
+     "purpose": "Classifying contigs, with the assembly graph",
+     "reference": "https://doi.org/10.1093/nar/gkae799"
+    },
+    {
+     "name": "REMAG",
+     "version": "0.5.1",
+     "purpose": "Eukaryotic contig filter and binning",
+     "reference": "https://doi.org/10.64898/2026.03.05.709928"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/eukaryote/remag/<assembly>/bins/",
+     "is": "The eukaryotic genomes"
+    },
+    {
+     "path": "results/eukaryote/tiara/<assembly>.tsv",
+     "is": "The label of each contig, and the same for the other two tools"
+    }
+   ],
+   "targets": [
+    "eukaryote__4cac",
+    "eukaryote__remag",
+    "eukaryote__tiara"
+   ],
+   "steps": 5,
+   "report": true
+  }
+ ],
+ "docs": [
+  "01-Overview.md",
+  "02-Installation.md",
+  "03-Setup.md",
+  "04-Usage.md",
+  "05-Extra.md",
+  "06-Details.md",
+  "10-Troubleshooting.md"
+ ],
+ "run": "run_Snakebite-Holoruminant-MetaG.sh",
+ "has": {
+  "layout": "yes",
+  "containers": "yes",
+  "escalation": "yes",
+  "reports": "yes",
+  "checksums": "yes",
+  "docs": "yes",
+  "register": "yes"
+ },
+ "flowchart": "flow-metag.png"
+}

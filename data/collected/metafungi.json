@@ -1,0 +1,333 @@
+{
+ "id": "metafungi",
+ "repo": "Snakebite-MetaFungi",
+ "branch": "main",
+ "version": "0.1.15",
+ "date": "2026-11-23",
+ "name": "MetaFungi",
+ "question": "How much of this metagenome, and of its enzymes, is fungal?",
+ "summary": "Takes a finished MetaG project and asks which part of the signal comes from fungi, above all for the enzymes that break down carbohydrates (CAZymes).",
+ "data": [
+  "shotgun metagenome"
+ ],
+ "topics": [
+  "community",
+  "function",
+  "genomes"
+ ],
+ "after": [
+  "Snakebite-Holoruminant-MetaG"
+ ],
+ "about": [
+  "Most metagenome tools are made for bacteria, and fungi are easily missed or counted as something else. MetaFungi therefore answers the same question in several ways, and then compares the answers sample by sample.",
+  "It only reads the MetaG project and never writes there."
+ ],
+ "highlights": {
+  "By the reads on enzymes": "each read that hits a CAZyme is counted for the organisms that the protein comes from.",
+  "By all reads": "the whole community, with fungi down to the species.",
+  "By the contigs": "eukaryote or prokaryote, then the kingdom. Genes with introns are found by MetaEuk, where a gene finder for bacteria would cut them into pieces.",
+  "By the genomes": "eukaryotic genomes from REMAG, checked with EukCC and BUSCO."
+ },
+ "not_for": [
+  "Reads without a MetaG project. Run MetaG first, with its module `eukaryote`.",
+  "Exact shares. A short read can fit a fungal and an animal protein equally well, and groups differ in how many CAZymes they carry. Compare samples with each other instead."
+ ],
+ "status": {
+  "state": "in development",
+  "tested": [
+   "The flow of the pipeline was tested from start to end with stand-ins for the tools. Runs with real data on Roihu are going on.",
+   "A large database of soil organisms for Kraken 2 is being built for it. Treat its results as preliminary."
+  ]
+ },
+ "input": [
+  "A finished MetaG project, with the results of its module `eukaryote`"
+ ],
+ "needs": [
+  "Databases of about 800 GB. The two for Kraken 2 are the largest, one for the reads and one for the contigs."
+ ],
+ "links": null,
+ "origin": [
+  "Built on the layout and the shared parts of [MetaG](https://github.com/fischuu/Snakebite-Holoruminant-MetaG), and so MetaG's history is part of its own. It is told there."
+ ],
+ "chart": "Results of a MetaG project go through read, contig and genome routes that are compared at the end. The boxes without colour, on the left, are results of MetaG",
+ "samples": [
+  "sample_id",
+  "library_id",
+  "forward_filename",
+  "reverse_filename",
+  "forward_adapter",
+  "reverse_adapter",
+  "assembly_ids"
+ ],
+ "modules": [
+  {
+   "name": "metag",
+   "question": "Does the MetaG project have everything?",
+   "does": "Looks for all results of MetaG that this pipeline reads, and names those that are missing.",
+   "optional": false,
+   "tools": [],
+   "results": [],
+   "targets": [
+    "metag__contigs",
+    "metag__eukaryote",
+    "metag__reads"
+   ],
+   "steps": 0,
+   "report": false
+  },
+  {
+   "name": "reference",
+   "question": "Which organism does each protein of the databases come from?",
+   "does": "Joins identical proteins, and gives each the taxonomy of all entries that it came from.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "DIAMOND",
+     "version": "2.1.8",
+     "purpose": "Index of the proteins"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reference/taxaware/<database>/composition.tsv",
+     "is": "The groups of organisms in the database, the background for all shares"
+    }
+   ],
+   "targets": [
+    "reference__taxaware"
+   ],
+   "steps": 3,
+   "report": false
+  },
+  {
+   "name": "read_taxaware",
+   "question": "Who carries the enzymes, by the reads?",
+   "does": "Aligns the reads to the proteins, and decides by the best hit and all that are nearly as good.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "DIAMOND",
+     "version": "2.1.8",
+     "purpose": "Search of the reads against the proteins"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/read_taxaware/<database>/summary/taxonomy.tsv",
+     "is": "The share of each group of organisms, for each library",
+     "first": true
+    },
+    {
+     "path": "results/read_taxaware/<database>/summary/family.counts.tsv",
+     "is": "Enzyme families by libraries"
+    }
+   ],
+   "targets": [
+    "read_taxaware__diamond"
+   ],
+   "steps": 3,
+   "report": false
+  },
+  {
+   "name": "read_taxonomy",
+   "question": "Who is there, by all reads?",
+   "does": "Classifies the reads with a database that has many fungi.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Kraken 2",
+     "version": "2.1.3",
+     "purpose": "Classification of the reads"
+    },
+    {
+     "name": "Bracken",
+     "version": "3.1",
+     "purpose": "Abundances from the results of Kraken 2"
+    },
+    {
+     "name": "KMA",
+     "version": "1.4.18",
+     "purpose": "Mapping for CCMetagen, on request"
+    },
+    {
+     "name": "CCMetagen",
+     "version": "1.5.0",
+     "purpose": "A second opinion on the species, on request"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/read_taxonomy/profile/<database>/summary/taxonomy.tsv",
+     "is": "The share of each group of organisms",
+     "first": true
+    },
+    {
+     "path": "results/read_taxonomy/profile/<database>/summary/fungi_species.tsv",
+     "is": "Fungal species by libraries, and the same for the other ranks"
+    }
+   ],
+   "targets": [
+    "read_taxonomy__kraken2"
+   ],
+   "steps": 8,
+   "report": false
+  },
+  {
+   "name": "contig_classify",
+   "question": "Which contigs are fungal?",
+   "does": "Lets the three tools of MetaG's module vote on eukaryote or prokaryote, and finds the kingdom with Kraken 2.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Kraken 2",
+     "version": "2.1.3",
+     "purpose": "The kingdom of each contig"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/contig_classify/labels/<assembly>.tsv",
+     "is": "The label of each contig, with all votes"
+    }
+   ],
+   "targets": [],
+   "steps": 2,
+   "report": false
+  },
+  {
+   "name": "contig_annotate",
+   "question": "Which enzymes do the eukaryotic contigs have?",
+   "does": "Predicts genes with introns on the eukaryotic contigs, and looks for CAZymes on all.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "MetaEuk",
+     "version": "7",
+     "purpose": "Genes on eukaryotic contigs"
+    },
+    {
+     "name": "HMMER",
+     "version": "3.4",
+     "purpose": "Search with the CAZyme profiles of dbCAN"
+    },
+    {
+     "name": "DIAMOND",
+     "version": "2.1.8",
+     "purpose": "The origin of each CAZyme"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/contig_annotate/cazy/<assembly>.tsv",
+     "is": "The CAZyme genes, with their family and the group of organisms"
+    }
+   ],
+   "targets": [
+    "contig_annotate__taxaware"
+   ],
+   "steps": 7,
+   "report": false
+  },
+  {
+   "name": "quantify",
+   "question": "How many reads are behind each group and enzyme?",
+   "does": "Counts the reads that MetaG mapped to the contigs.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "SAMtools",
+     "purpose": "Reads on each contig",
+     "version": ""
+    },
+    {
+     "name": "featureCounts",
+     "version": "2.0.1",
+     "purpose": "Reads on each CAZyme gene"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/quantify/contig_groups/taxonomy.tsv",
+     "is": "Reads for each group of organisms"
+    },
+    {
+     "path": "results/quantify/cazy/summary/",
+     "is": "CAZymes by libraries, in the same form as from the reads"
+    }
+   ],
+   "targets": [
+    "quantify__cazy",
+    "quantify__contig_groups"
+   ],
+   "steps": 5,
+   "report": false
+  },
+  {
+   "name": "mag_annotate",
+   "question": "Are there good fungal genomes?",
+   "does": "Completeness and contamination of the eukaryotic genomes that REMAG found, with the labels of their contigs.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "EukCC",
+     "version": "2.1.3",
+     "purpose": "Completeness and contamination"
+    },
+    {
+     "name": "BUSCO",
+     "version": "5.7.1",
+     "purpose": "Completeness by genes of fungi"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/mag_annotate/summary/<assembly>.bins.tsv",
+     "is": "One line for each genome, and whether it is a candidate for a fungus"
+    }
+   ],
+   "targets": [],
+   "steps": 3,
+   "report": false
+  },
+  {
+   "name": "compare",
+   "question": "Do the different ways agree?",
+   "does": "Puts the shares of all ways next to each other, and compares how they change between the samples.",
+   "optional": false,
+   "tools": [],
+   "results": [
+    {
+     "path": "results/compare/proportions.tsv",
+     "is": "All shares of all libraries in one table",
+     "first": true
+    },
+    {
+     "path": "results/compare/correlations.tsv",
+     "is": "How well each two ways agree",
+     "first": true
+    }
+   ],
+   "targets": [],
+   "steps": 1,
+   "report": false
+  }
+ ],
+ "docs": [
+  "01-Overview.md",
+  "02-Installation.md",
+  "03-Setup.md",
+  "04-Usage.md",
+  "05-Outputs.md"
+ ],
+ "run": "run_Snakebite-MetaFungi.sh",
+ "has": {
+  "layout": "yes",
+  "containers": "yes",
+  "escalation": "yes",
+  "reports": "one for all",
+  "checksums": "no",
+  "docs": "yes",
+  "register": "yes"
+ },
+ "flowchart": "flow-metafungi.png"
+}

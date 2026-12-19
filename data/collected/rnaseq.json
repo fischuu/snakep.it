@@ -1,0 +1,255 @@
+{
+ "id": "rnaseq",
+ "repo": "Snakebite-RNAseq",
+ "branch": "fix/retry-escalation",
+ "version": "1.0.4",
+ "date": "2026-11-17",
+ "name": "RNAseq",
+ "question": "Which genes are active, and how strongly?",
+ "summary": "Bulk RNA-seq from the reads to gene counts, with trimming, optional decontamination, alignment with STAR, transcript assembly and quantification.",
+ "data": [
+  "RNA-seq",
+  "metatranscriptome"
+ ],
+ "topics": [
+  "expression"
+ ],
+ "after": [],
+ "about": [
+  "One of the oldest Snakebite pipelines, rewritten in 2026 to follow the shared format."
+ ],
+ "highlights": {
+  "Clean before you count": "reads can be cleaned against any number of genomes first, one after the other.",
+  "Known and new transcripts": "StringTie assembles transcripts over all samples, and featureCounts counts both the known genes and the assembled ones.",
+  "Also for metatranscriptomes": "a switch changes the alignment to suit them."
+ },
+ "not_for": [
+  "Single reads. The pipeline expects pairs.",
+  "Single cells. All steps are for bulk RNA.",
+  "Differential expression. The counts are made for that, but the test is yours."
+ ],
+ "status": {
+  "state": "moving",
+  "tested": [
+   "The version in the shared format passed dry runs, and tests of its retries on a small test cluster.",
+   "It is still under development, and possibly not stable yet."
+  ]
+ },
+ "input": [
+  "Paired reads of bulk RNA, one or several lanes for each sample",
+  "A reference genome (FASTA) and its annotation (GTF)"
+ ],
+ "needs": [
+  "Genomes to clean against, if you want this step."
+ ],
+ "links": null,
+ "origin": null,
+ "chart": null,
+ "samples": [
+  "sample_id",
+  "library_id",
+  "read1",
+  "read2"
+ ],
+ "modules": [
+  {
+   "name": "reads",
+   "question": "Are the raw reads all right?",
+   "does": "Links the reads of each lane, and checks them.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "FastQC",
+     "purpose": "Quality of the raw reads",
+     "version": ""
+    },
+    {
+     "name": "MultiQC",
+     "version": "1.9",
+     "purpose": "All reports in one page"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reads/",
+     "is": "FastQC of each file, and all of them together in MultiQC"
+    }
+   ],
+   "targets": [],
+   "steps": 2,
+   "report": false
+  },
+  {
+   "name": "reference",
+   "question": "Are genome and annotation ready?",
+   "does": "Builds the index for STAR, and on request the one for RSEM.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "STAR",
+     "version": "2.7.5a",
+     "purpose": "Index of the genome"
+    },
+    {
+     "name": "RSEM",
+     "version": "1.3.3",
+     "purpose": "Index of the transcripts, on request"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reference/star_index/genome/",
+     "is": "The index"
+    }
+   ],
+   "targets": [],
+   "steps": 2,
+   "report": false
+  },
+  {
+   "name": "preprocess",
+   "question": "How many reads are good enough?",
+   "does": "Joins the lanes of each sample, and trims with fastp.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "fastp",
+     "version": "0.20.1",
+     "purpose": "Trimming and filtering"
+    },
+    {
+     "name": "FastQC",
+     "purpose": "Quality before and after the trimming",
+     "version": ""
+    },
+    {
+     "name": "MultiQC",
+     "version": "1.9",
+     "purpose": "All reports in one page"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/preprocess/fastp/",
+     "is": "The trimmed reads, with their quality before and after"
+    }
+   ],
+   "targets": [],
+   "steps": 6,
+   "report": false
+  },
+  {
+   "name": "decontaminate",
+   "question": "How many reads come from somewhere else?",
+   "does": "Maps the reads to the genomes that you name, one after the other, and goes on with those that fit nowhere. Without such genomes, this step is left out.",
+   "optional": true,
+   "tools": [
+    {
+     "name": "STAR",
+     "version": "2.7.5a",
+     "purpose": "Mapping to the genomes"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/decontaminate/star/",
+     "is": "The reads that are left after each genome"
+    }
+   ],
+   "targets": [],
+   "steps": 2,
+   "report": false
+  },
+  {
+   "name": "align",
+   "question": "Where in the genome do the reads come from?",
+   "does": "Aligns to the genome and the transcriptome with STAR.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "STAR",
+     "version": "2.7.5a",
+     "purpose": "Alignment"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/align/star/genome/",
+     "is": "The alignment of each sample"
+    }
+   ],
+   "targets": [],
+   "steps": 0,
+   "report": false
+  },
+  {
+   "name": "assemble",
+   "question": "Are there transcripts that the annotation doesn't have?",
+   "does": "Assembles the transcripts of each sample, and merges them over all samples.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "StringTie",
+     "version": "2.1.2",
+     "purpose": "Assembly and merging of transcripts"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/assemble/stringtie/merged_STRG.gtf",
+     "is": "Known and new transcripts of all samples"
+    }
+   ],
+   "targets": [],
+   "steps": 3,
+   "report": false
+  },
+  {
+   "name": "quantify",
+   "question": "How many reads does each gene have?",
+   "does": "Counts for the known genes and for the merged transcripts. RSEM is there if you ask for it.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "featureCounts",
+     "version": "1.6.3",
+     "purpose": "Reads on each gene"
+    },
+    {
+     "name": "RSEM",
+     "version": "1.3.3",
+     "purpose": "Expression of genes and transcripts, on request"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/quantify/featurecounts/reference/<sample>_fc.txt",
+     "is": "Reads on each known gene",
+     "first": true
+    },
+    {
+     "path": "results/quantify/featurecounts/stringtie/<sample>_fc.txt",
+     "is": "The same for the merged transcripts"
+    },
+    {
+     "path": "results/quantify/rsem/<sample>.genes.results",
+     "is": "Estimates of RSEM, on request"
+    }
+   ],
+   "targets": [],
+   "steps": 3,
+   "report": false
+  }
+ ],
+ "docs": [],
+ "run": "run_Snakebite-RNAseq.sh",
+ "has": {
+  "layout": "yes",
+  "containers": "yes",
+  "escalation": "yes",
+  "reports": "one for all",
+  "checksums": "no",
+  "docs": "no",
+  "register": "no"
+ }
+}

@@ -1,6 +1,14 @@
 # News, the newest first. `id` is the address of a post (news/#id). Texts are HTML.
 
 [[post]]
+id = "find-a-pipeline"
+date = "19 December 2026"
+title = "Find the right pipeline"
+text = """<p>The <a href="/pipelines/">pipelines</a> can now be searched by the data that you have, by what you want to know, and by the tools in them. The page of each one shows its modules, with the question that each answers, its
+results, its tools and the command that starts it, and there is a <a href="/pipelines/tools/">list of all tools</a>. All this comes from a file in which each pipeline
+<a href="/snakebite/#description">describes itself</a>, a new part of the standard.</p>"""
+
+[[post]]
 id = "new-website"
 date = "19 December 2026"
 title = "A new website"

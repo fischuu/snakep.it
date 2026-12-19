@@ -1,0 +1,336 @@
+{
+ "id": "qc",
+ "repo": "Snakebite-QC",
+ "branch": "main",
+ "version": "0.1.2",
+ "date": "2026-12-19",
+ "name": "QC",
+ "question": "Is this new delivery what was ordered, and can it be used?",
+ "summary": "Checks a new delivery of sequencing data on the day it arrives, and gives every library and sample a verdict, PASS, WARN or FAIL.",
+ "data": [
+  "whole genome",
+  "GBS",
+  "RNA-seq",
+  "small RNA",
+  "shotgun metagenome",
+  "metatranscriptome",
+  "amplicon"
+ ],
+ "topics": [
+  "data quality",
+  "identity"
+ ],
+ "after": [],
+ "about": [
+  "Problems with a delivery are easy to solve in the first weeks and hard after a year. QC looks for them at once, with limits of its own for each kind of library. Many duplicates are bad news for a whole genome, and normal for RNA.",
+  "The main report begins with the verdict and a list of all findings. A short text version is ready for an e-mail to the provider."
+ ],
+ "highlights": {
+  "The delivery": "are all files there, do they match the provider's checksums, can every record be read?",
+  "The yield and the quality": "usable reads against the order, base qualities, adapters, duplicates.",
+  "The contents": "the expected organism, contamination, PhiX, rRNA.",
+  "The identity": "does the sex fit the sheet, are two lanes of a sample really the same animal, was something delivered twice?"
+ },
+ "not_for": [
+  "Long reads. Checks and limits are made for Illumina and MGI.",
+  "A final word on who a sample is. One million reads show a wrong sex or a swapped lane, but not the individual.",
+  "Cleaning the data. QC writes no reads, the pipeline for your kind of data trims them."
+ ],
+ "status": {
+  "state": "first runs",
+  "tested": [
+   "The whole pipeline ran with its real tools on a simulated delivery of 13 cows with planted errors, such as swapped lanes, a wrong sex, foreign reads, a truncated file and a wrong checksum. It found all of them.",
+   "The first runs on a cluster started in December 2026. It hasn't been proven on real deliveries yet."
+  ]
+ },
+ "input": [
+  "The folder of a delivery from an Illumina or MGI sequencer, with single or paired reads",
+  "A sample sheet. What was ordered, the provider's checksums, the sexes and the indices are optional, and each of them makes another check possible"
+ ],
+ "needs": [
+  "Genomes to screen against, such as the host, human and PhiX. Their indexes are made once and shared by all projects.",
+  "A Kraken 2 database. One of 8 GB is enough."
+ ],
+ "links": null,
+ "origin": null,
+ "chart": "A delivery is checked, subsampled, screened, mapped and identified, and all results lead to a verdict",
+ "samples": [
+  "sample_id",
+  "library_id",
+  "forward_filename",
+  "reverse_filename",
+  "forward_adapter",
+  "reverse_adapter",
+  "forward_md5",
+  "reverse_md5",
+  "assay",
+  "expected_reads",
+  "expected_gb",
+  "index",
+  "sex",
+  "group"
+ ],
+ "modules": [
+  {
+   "name": "reads",
+   "question": "Are all files there and intact?",
+   "does": "Computes the checksums, reads every record of every file once, and draws a random subsample of each library for the modules that don't need all reads.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "md5sum (GNU coreutils)",
+     "version": "9.1",
+     "purpose": "Checksums of the delivered files"
+    },
+    {
+     "name": "seqtk",
+     "version": "1.5-r133",
+     "purpose": "Random subsample of each library",
+     "reference": "https://github.com/lh3/seqtk"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reads/tables/units.tsv",
+     "is": "One line for each library, with the state of its files"
+    },
+    {
+     "path": "results/reads/tables/samples.tsv",
+     "is": "What arrived of each sample"
+    }
+   ],
+   "targets": [],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "reference",
+   "question": "Are the genomes ready?",
+   "does": "Builds the Bowtie 2 indexes in a folder that all projects share.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Bowtie2",
+     "version": "2.5.1",
+     "purpose": "Indices of the genomes",
+     "reference": "https://doi.org/10.1038/nmeth.1923"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reference/tables/genomes.tsv",
+     "is": "The genomes that were used"
+    }
+   ],
+   "targets": [],
+   "steps": 3,
+   "report": false
+  },
+  {
+   "name": "quality",
+   "question": "Are the bases good, and is there enough that is new?",
+   "does": "FastQC and fastp on all reads, and an estimate of how much more sequencing would still bring.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "FastQC",
+     "version": "0.13.0",
+     "purpose": "Quality of all reads",
+     "reference": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/"
+    },
+    {
+     "name": "fastp",
+     "version": "1.4.0",
+     "purpose": "Filters, adapters, duplication and insert sizes, without writing reads",
+     "reference": "https://doi.org/10.1093/bioinformatics/bty560"
+    },
+    {
+     "name": "preseq",
+     "version": "3.2.0",
+     "purpose": "Library complexity",
+     "reference": "https://doi.org/10.1038/nmeth.2375"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/quality/tables/fastp.tsv",
+     "is": "Yield, quality, adapters and duplicates of each library"
+    }
+   ],
+   "targets": [
+    "quality__complexity",
+    "quality__fastp",
+    "quality__fastqc"
+   ],
+   "steps": 5,
+   "report": true
+  },
+  {
+   "name": "screen",
+   "question": "Do the reads come from the organism that was ordered?",
+   "does": "Maps the subsample to all your genomes with FastQ Screen, and classifies it with Kraken 2.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "FastQ Screen",
+     "version": "0.16.0",
+     "purpose": "The share of each genome in a subsample",
+     "reference": "https://doi.org/10.12688/f1000research.15931.2"
+    },
+    {
+     "name": "Bowtie2",
+     "version": "2.5.4",
+     "purpose": "The aligner of FastQ Screen",
+     "reference": "https://doi.org/10.1038/nmeth.1923"
+    },
+    {
+     "name": "Kraken 2",
+     "version": "2.17.2",
+     "purpose": "Taxonomic classification of a subsample",
+     "reference": "https://doi.org/10.1186/s13059-019-1891-0"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/screen/tables/screen_summary.tsv",
+     "is": "The expected organism and the foreign reads in each library"
+    }
+   ],
+   "targets": [
+    "screen__fastq_screen",
+    "screen__kraken2"
+   ],
+   "steps": 3,
+   "report": true
+  },
+  {
+   "name": "mapping",
+   "question": "Do the reads fit the genome?",
+   "does": "Mapping rate, insert sizes, errors, reads on each chromosome, and the strandedness of RNA. It does nothing without a reference genome.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Bowtie2",
+     "version": "2.5.1",
+     "purpose": "Mapping a subsample to the reference genome",
+     "reference": "https://doi.org/10.1038/nmeth.1923"
+    },
+    {
+     "name": "samtools",
+     "version": "1.25",
+     "purpose": "Mapping statistics, reads per chromosome, consensus of the mitochondrion",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "RSeQC",
+     "version": "5.0.6",
+     "purpose": "Strandedness of RNA libraries",
+     "reference": "https://doi.org/10.1093/bioinformatics/bts356"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/mapping/tables/mapping.tsv",
+     "is": "The numbers for each library"
+    }
+   ],
+   "targets": [
+    "mapping__bowtie2",
+    "mapping__rseqc",
+    "mapping__samtools"
+   ],
+   "steps": 4,
+   "report": true
+  },
+  {
+   "name": "identity",
+   "question": "Is each library the sample that the sheet says?",
+   "does": "Compares the libraries with each other and with the sheet, by sex, mitochondrion, index and similarity.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Mash",
+     "version": "2.3",
+     "purpose": "Similarity of the libraries",
+     "reference": "https://doi.org/10.1186/s13059-016-0997-x"
+    },
+    {
+     "name": "samtools",
+     "version": "1.25",
+     "purpose": "Consensus of the mitochondrion",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/identity/tables/sex.tsv",
+     "is": "The sex by the reads, next to the one in the sheet"
+    },
+    {
+     "path": "results/identity/tables/duplicates.tsv",
+     "is": "Files or reads that came twice"
+    }
+   ],
+   "targets": [
+    "identity__mash"
+   ],
+   "steps": 3,
+   "report": true
+  },
+  {
+   "name": "summary",
+   "question": "Can the delivery be accepted?",
+   "does": "Compares everything with the limits of your kind of library, gives the verdict, and puts all tools into one MultiQC page.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "MultiQC",
+     "version": "1.35",
+     "purpose": "All tools in one interactive page",
+     "reference": "https://doi.org/10.1093/bioinformatics/btw354"
+    }
+   ],
+   "results": [
+    {
+     "path": "Rreports/summary.pdf",
+     "is": "The verdict, what needs attention, and all topics in brief",
+     "first": true
+    },
+    {
+     "path": "results/summary/verdict.txt",
+     "is": "The same in a few lines, for an e-mail",
+     "first": true
+    },
+    {
+     "path": "results/summary/checks.tsv",
+     "is": "Every check of every library, with its limits",
+     "first": true
+    }
+   ],
+   "targets": [
+    "summary__multiqc",
+    "summary__verdict"
+   ],
+   "steps": 2,
+   "report": true
+  }
+ ],
+ "docs": [
+  "01-Overview.md",
+  "02-Installation.md",
+  "03-Setup.md",
+  "04-Usage.md",
+  "05-Checks.md"
+ ],
+ "run": "run_Snakebite-QC.sh",
+ "has": {
+  "layout": "yes",
+  "containers": "yes",
+  "escalation": "yes",
+  "reports": "yes",
+  "checksums": "no",
+  "docs": "yes",
+  "register": "yes"
+ },
+ "flowchart": "flow-qc.svg"
+}

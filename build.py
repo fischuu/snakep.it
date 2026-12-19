@@ -12,6 +12,7 @@ import argparse
 import functools
 import html
 import http.server
+import json
 import os
 import re
 import shutil
@@ -21,6 +22,7 @@ import tempfile
 import threading
 import tomllib
 from pathlib import Path
+from urllib.parse import quote_plus
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "docs"
@@ -35,8 +37,16 @@ OLD = {"overview": "pipelines/", "project-details": "snakebite/", "contact": "ab
        "2026/01/16/eggnog-7-added-to-the-metag-pipeline": "news/", "2023/03/28/release-version-ready": "news/",
        "2023/02/20/webpage-started": "news/"}
 PARTS = {"bite": "Snakebite", "keep": "Snakekeeper", "nest": "Snakenest", "pit": "Snakepit"}
-STATES = {"use": "In use", "first": "First runs", "simulated": "Tested on simulated data", "dev": "In development", "moving": "Moving to the standard",
-          "older": "Older layout"}
+STATES = {"use": "In use", "first": "First runs", "simulated": "Tested on simulated data", "dev": "In development", "moving": "Moving to the standard", "retired": "Retired"}
+# The words of docs/pipeline.yaml, and how the website says them. The order here is the one on the website
+STATE_KEYS = {"in use": "use", "first runs": "first", "simulated data": "simulated", "in development": "dev", "moving": "moving", "retired": "retired"}
+DATA = {"shotgun metagenome": "Shotgun metagenomes", "metatranscriptome": "Metatranscriptomes", "amplicon": "Amplicons", "whole genome": "Whole genomes", "GBS": "GBS", "RNA-seq": "RNA-seq",
+        "small RNA": "Small RNA", "long reads": "Long reads"}
+TOPICS = {"data quality": "Are the data good?", "identity": "Are the samples who they should be?", "community": "Who is in there?", "function": "What can they do?", "genomes": "Which genomes are in there?",
+          "variants": "Which variants are there?", "expression": "Which genes are active?"}
+PARTS_OF_STANDARD = {"layout": "Shared layout", "containers": "Tools in containers", "escalation": "Retries with more memory", "reports": "Report for each module", "checksums": "Checksums of results",
+                     "docs": "Guides", "register": "Runs from Snakekeeper"}
+SPELLING = {"kraken2": "Kraken 2", "bowtie2": "Bowtie 2", "samtools": "SAMtools", "metabat2": "MetaBAT 2", "maxbin2": "MaxBin2", "md5sum": "md5sum", "bgzip": "bgzip"}
 MARK = ('<svg class="mark" viewBox="0 0 34 34" aria-hidden="true">'
         + "".join(f'<rect x="{x * 7 + .5}" y="{y * 7 + .5}" width="5.6" height="5.6" rx="1.4"{extra}/>' for x, y, extra in
                   [(4, 0, ' class="head"'), (3, 0, ""), (2, 0, ""), (1, 0, ""), (0, 0, ""), (0, 1, ""), (0, 2, ""), (1, 2, ""), (2, 2, ""), (3, 2, ""), (4, 2, ""),
@@ -64,7 +74,63 @@ def front_matter(text):
     return dict(line.split(": ", 1) for line in m[1].splitlines() if line.strip()), text[m.end():]
 
 
-# ---- parts of pages that come from data/ ----------------------------------------------------------------------------
+# ---- parts of pages that come from the pipelines, see collect.py ----------------------------------------------------
+
+def md(text):
+    """`code`, **bold** and [links](address) in the texts that pipelines write about themselves."""
+    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", esc(text))
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    return re.sub(r"\[((?:[^\[\]]|<[^>]+>)+)\]\((https?://[^\s)]+)\)", r'<a href="\2">\1</a>', text)
+
+
+def paragraphs(items):
+    return "".join(f"<p>{md(x)}</p>" for x in items or [])
+
+
+def bullets(items):
+    return f'<ul>{"".join(f"<li>{md(x)}</li>" for x in items)}</ul>' if items else ""
+
+
+def breakable(text):
+    """A path that breaks after a slash and not in the middle of a name."""
+    return esc(text).replace("/", "/<wbr>")
+
+
+def day(iso):
+    y, m, d = iso.split("-")
+    return f"{int(d)} {'January February March April May June July August September October November December'.split()[int(m) - 1]} {y}"
+
+
+def same(name):
+    """Pipelines write the same tool as Kraken2, kraken2 or Kraken 2."""
+    key = re.sub(r"[^a-z0-9]", "", name.lower().split("(")[0])
+    return key, SPELLING.get(key, name)
+
+
+def load_pipelines():
+    d = data("pipelines")
+    collected = ROOT / "data" / "collected"
+    for i, entry in enumerate(d["pipeline"]):
+        file = collected / f'{entry["id"]}.json'
+        if not file.is_file():
+            raise SystemExit(f"{file.relative_to(ROOT)} is missing: run collect.py {entry['id']}")
+        p = d["pipeline"][i] = json.loads(read(file)) | entry
+        p["state"] = STATE_KEYS.get(p["status"]["state"])
+        if not p["state"]:
+            raise SystemExit(f'{entry["repo"]}: docs/pipeline.yaml has the state "{p["status"]["state"]}", which nobody knows. One of: {", ".join(STATE_KEYS)}')
+        for m in p["modules"]:
+            for t in m["tools"]:
+                t["key"], t["name"] = same(t["name"])
+        for key, words in (("data", DATA), ("topics", TOPICS)):
+            for x in p[key]:
+                if x not in words:
+                    raise SystemExit(f'{entry["repo"]}: "{x}" under `{key}` in docs/pipeline.yaml is new. Give it a name in build.py, or take one of: {", ".join(words)}')
+        p["tool_count"] = len({t["key"] for m in p["modules"] for t in m["tools"] if not t.get("method")})
+    order = list(STATES)
+    d["pipeline"].sort(key=lambda p: order.index(p["state"]))
+    d["versions"] = {p["id"]: p["version"] for p in d["pipeline"]} | {k: v["version"] for k, v in json.loads(read(collected / "tools.json")).items()}
+    return d
+
 
 def badge(state):
     return f'<span class="state state-{state}">{esc(STATES[state])}</span>'
@@ -74,73 +140,181 @@ def where(p):
     """Where the code is, as a link if everybody can open it."""
     if p.get("private"):
         return '<span class="quiet">Not public yet</span>'
-    return f'<a href="https://github.com/fischuu/{p["repo"]}">GitHub</a>'
+    branch = p.get("branch", "main")
+    return f'<a href="https://github.com/fischuu/{p["repo"]}{"" if branch == "main" else "/tree/" + branch}">GitHub</a>'
 
 
-def pipeline_rows(d):
-    rows = []
+def pipelines_table(d, n=6):
+    """The front page: not all, however many there will be."""
+    rows = "".join(f'<tr><th scope="row"><a href="/pipelines/{p["id"]}/">{esc(p["name"])}</a></th><td>{md(p["question"])}</td><td>{badge(p["state"])}</td></tr>' for p in d["pipeline"][:n])
+    return f'<div class="scroll"><table class="pipes"><thead><tr><th>Pipeline</th><th>The question it answers</th><th>State</th></tr></thead><tbody>{rows}</tbody></table></div>'
+
+
+def start_with(d):
+    """Links to the catalogue, one for each kind of data that any pipeline takes."""
+    found = {x for p in d["pipeline"] + d["older"] for x in p["data"]}
+    return '<ul class="chips">' + "".join(f'<li><a href="/pipelines/?data={quote_plus(k)}">{esc(v)}</a></li>' for k, v in DATA.items() if k in found) + "</ul>"
+
+
+def strip(p, link=""):
+    """A pipeline as a snake: one group for each module, one square for each tool."""
+    groups = []
+    for m in p["modules"]:
+        cells = "".join(f'<i data-tool="{esc(t["name"])}" title="{esc(t["name"])}"></i>' for t in m["tools"] if not t.get("method")) or '<i class="none"></i>'
+        groups.append(f'<li{" class=opt" if m["optional"] else ""}><a href="{link}#{m["name"]}" title="{esc(m["question"])}"><span class="cells" aria-hidden="true">{cells}</span><span class="label">{esc(m["name"])}</span></a></li>')
+    return f'<ol class="strip" aria-label="The modules of {esc(p["name"])}">{"".join(groups)}</ol>'
+
+
+def words(*parts):
+    return esc(" ".join(str(x) for x in parts if x).lower())
+
+
+def catalogue(d):
+    out = []
     for p in d["pipeline"]:
-        rows.append(f'<tr><th scope="row"><a href="/pipelines/{p["id"]}/">{esc(p["name"])}</a></th><td>{p["question"]}</td>'
-                    f'<td>{badge(p["state"])}</td><td class="num">{esc(p["version"])}</td><td>{where(p)}</td></tr>')
-    return "\n".join(rows)
+        text = words(p["name"], p["repo"], p["question"], p["summary"], " ".join(p["data"] + p["topics"]), " ".join(p.get("about") or []), " ".join(f"{k} {v}" for k, v in (p.get("highlights") or {}).items()),
+                     " ".join(f'{m["name"]} {m["question"]} {m["does"]}' for m in p["modules"]), " ".join(t["name"] for m in p["modules"] for t in m["tools"]))
+        after = [x for x in d["pipeline"] if x["repo"] in (p.get("after") or [])]
+        facts = [f'{len(p["modules"])} modules, {p["tool_count"]} tools', f'Version {esc(p["version"])}', where(p)]
+        modules = "".join(f'<li><a href="/pipelines/{p["id"]}/#{m["name"]}"><code>{esc(m["name"])}</code></a> {md(m["question"])}{" <em>Optional</em>" if m["optional"] else ""}</li>' for m in p["modules"])
+        out.append(f'''<li class="entry" data-data="{esc("|".join(p["data"]))}" data-topics="{esc("|".join(p["topics"]))}" data-text="{text}">
+<div class="entry-head"><h3><a href="/pipelines/{p["id"]}/">{esc(p["name"])}</a></h3>{badge(p["state"])}<p class="entry-facts">{"".join(f"<span>{x}</span>" for x in facts)}</p></div>
+<p class="q">{md(p["question"])}</p>
+<p class="measure">{md(p["summary"])}{"".join(f' It comes after <a href="/pipelines/{x["id"]}/">{esc(x["name"])}</a>.' for x in after)}</p>
+{strip(p, f"/pipelines/{p['id']}/")}
+<p class="hits" hidden></p>
+<details><summary>What each module answers</summary><ul class="answers">{modules}</ul></details>
+</li>''')
+    return f'<ul class="cat">{"".join(out)}</ul>'
 
 
-def pipelines_table(d):
-    return ('<div class="scroll"><table class="pipes"><thead><tr><th>Pipeline</th><th>The question it answers</th><th>State</th><th>Version</th><th>Code</th></tr></thead>'
-            f"<tbody>{pipeline_rows(d)}</tbody></table></div>")
+def older(d):
+    return '<ul class="cat cat-old">' + "".join(
+        f'<li class="entry" data-data="{esc("|".join(p["data"]))}" data-topics="{esc("|".join(p["topics"]))}" data-text="{words(p["name"], p["what"], " ".join(p["data"] + p["topics"]))}">'
+        f'<h3>{esc(p["name"])}</h3><p>{p["what"]}</p><p class="quiet">{p["plan"]}. {where(p)}</p></li>' for p in d["older"]) + "</ul>"
 
 
-def older_table(d):
-    rows = "".join(f'<tr><th scope="row">{esc(p["name"])}</th><td>{p["what"]}</td><td>{p["plan"]}</td><td>{where(p)}</td></tr>' for p in d["older"])
-    return f'<div class="scroll"><table><thead><tr><th>Pipeline</th><th>What it does</th><th>What happens with it</th><th>Code</th></tr></thead><tbody>{rows}</tbody></table></div>'
+def finder(d):
+    """Chips for what there is, so a new kind of data gets its chip with the first pipeline for it. js/site.js makes them work."""
+    everything = d["pipeline"] + d["older"]
+    def chips(key, names):
+        count = {k: sum(k in p[key] for p in everything) for k in names}
+        return "".join(f'<button type="button" aria-pressed="false" data-key="{key}" data-value="{esc(k)}">{esc(v)} <span>{count[k]}</span></button>' for k, v in names.items() if count[k])
+    return f'''<form class="finder" role="search" hidden>
+<fieldset><legend>What do you have?</legend><div class="chips">{chips("data", DATA)}</div></fieldset>
+<fieldset><legend>What do you want to know?</legend><div class="chips">{chips("topics", TOPICS)}</div></fieldset>
+<div class="find"><label for="find">Search in pipelines, modules and tools</label><input id="find" type="search" placeholder="for example kraken, assembly or sex" autocomplete="off" spellcheck="false"></div>
+<p class="found"><span role="status"></span> <button type="button" class="reset" hidden>Show all</button></p>
+</form>'''
+
+
+def tool_index(d):
+    """Every tool in every pipeline, so that nobody has to open all of them to find one."""
+    found = {}
+    for p in d["pipeline"]:
+        for m in p["modules"]:
+            for t in m["tools"]:
+                x = found.setdefault(t["key"], {"name": t["name"], "purpose": [], "use": {}, "reference": None})
+                x["reference"] = x["reference"] or t.get("reference")
+                if t["purpose"] not in x["purpose"]:
+                    x["purpose"].append(t["purpose"])
+                x["use"].setdefault((p["id"], p["name"]), []).append((m["name"], t["version"]))
+    rows = []
+    for key, x in sorted(found.items()):
+        name = f'<a href="{esc(x["reference"])}">{esc(x["name"])}</a>' if x["reference"] else esc(x["name"])
+        use = "".join(f'<li><a href="/pipelines/{i}/#{mods[0][0]}">{esc(n)}</a> {", ".join(sorted({v for _, v in mods if v})) or "<span class=quiet>version not given</span>"} '
+                      f'<span class="quiet">in {", ".join(f"<code>{esc(m)}</code>" for m, _ in mods)}</span></li>' for (i, n), mods in x["use"].items())
+        rows.append(f'<tr data-text="{words(x["name"], key, " ".join(x["purpose"]), " ".join(n for _, n in x["use"]))}"><th scope="row">{name}</th><td>{"; ".join(md(y) for y in x["purpose"][:3])}</td><td><ul>{use}</ul></td></tr>')
+    return (f'<div class="find narrow" data-filter="tools" hidden><label for="find-tool">Search in {len(found)} tools</label><input id="find-tool" type="search" placeholder="for example binning or DIAMOND" autocomplete="off" spellcheck="false"><span role="status" class="quiet"></span></div>'
+            f'<div class="scroll"><table class="tool-index" id="tools"><thead><tr><th>Tool</th><th>What for</th><th>Where, and in which version</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'), len(found)
 
 
 def standard_matrix(d):
-    """Which pipeline has which part of the standard. The truth is in data/pipelines.toml, under `has`."""
-    parts = d["standard"]
-    head = "".join(f'<th scope="col"><a href="/pipelines/{p["id"]}/">{esc(p["name"])}</a></th>' for p in d["pipeline"])
-    rows = []
-    for key, label in parts.items():
-        cells = []
-        for p in d["pipeline"]:
-            v = p["has"].get(key, "no")
-            cells.append({"yes": '<td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td>',
-                          "no": '<td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td>'}.get(v, f'<td class="part">{esc(v)}</td>'))
-        rows.append(f'<tr><th scope="row">{label}</th>{"".join(cells)}</tr>')
-    return f'<div class="scroll"><table class="matrix"><thead><tr><td></td>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+    """Which pipeline has which part of the standard. One row for each pipeline, so it can grow."""
+    head = "".join(f'<th scope="col">{x}</th>' for x in PARTS_OF_STANDARD.values())
+    cells = {"yes": '<td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td>', "no": '<td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td>'}
+    rows = "".join(f'<tr><th scope="row"><a href="/pipelines/{p["id"]}/">{esc(p["name"])}</a>{"" if p["branch"] == "main" else " <small>on a branch</small>"}</th>'
+                   + "".join(cells.get(p["has"].get(k, "no")) or f'<td class="part">{esc(p["has"][k])}</td>' for k in PARTS_OF_STANDARD) + "</tr>" for p in d["pipeline"])
+    return f'<div class="scroll"><table class="matrix"><thead><tr><td></td>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+
+
+def get_it(p):
+    if p.get("private"):
+        return '<p>The repository isn\'t public yet. <a href="/about/#contact">Write to us</a> if you\'d like to try it early.</p>'
+    branch, link = p["branch"], f'https://github.com/fischuu/{p["repo"]}'
+    text = "" if branch == "main" else "<p>The shared format is on a branch of its own for now. The default branch still has the old layout.</p>"
+    text += f'<pre><code>git clone {"" if branch == "main" else f"-b {branch} "}\\\n  {link}.git</code></pre>'
+    guides = [(re.sub(r"^\d+-|\.md$", "", f).replace("-", " "), f) for f in p["docs"]]
+    links = [f'<a href="{link}/blob/{branch}/docs/{f}">{esc(n)}</a>' for n, f in guides]
+    links += [f'<a href="{esc(u if u.startswith("http") else f"{link}/blob/{branch}/{u}")}">{esc(n)}</a>' for n, u in (p.get("links") or {}).items()]
+    return text + (f'<p>Guides: {", ".join(links)}.</p>' if links else f'<p>Its <a href="{link}/tree/{branch}#readme">README</a> says how to start.</p>')
+
+
+def result(r):
+    return f'<li{" class=first" if r.get("first") else ""}><code>{breakable(r["path"])}</code> <span>{md(r["is"])}</span></li>'
+
+
+def module_details(p, m):
+    tools = "".join(f'<tr><th scope="row">{f"""<a href="{esc(t["reference"])}">{esc(t["name"])}</a>""" if t.get("reference") else esc(t["name"])}</th><td class="num">{esc(t["version"]) or "<span class=quiet>not given</span>"}</td><td>{md(t["purpose"])}</td></tr>' for t in m["tools"])
+    single = "".join(f"<code>{esc(t)}</code> " for t in m["targets"])
+    n = sum(not t.get("method") for t in m["tools"])
+    count = f'{n or "no"} tool{"" if n == 1 else "s"}'
+    return f'''<details class="mod" id="{m["name"]}"><summary><code>{esc(m["name"])}</code><span class="mq">{md(m["question"])}</span><span class="mc">{"Optional, " if m["optional"] else ""}{count}</span></summary>
+<div class="mod-body"><div>
+<p>{md(m["does"])}</p>
+{f'<h3>Results</h3><ul class="results">{"".join(map(result, m["results"]))}</ul>' if m["results"] else ""}
+<h3>Run it</h3><pre><code>bash {esc(p["run"])} {esc(m["name"])}</code></pre>
+{f'<p class="single">Or one part of it: {single}</p>' if single else ""}
+{f'<p class="quiet">The report is <code>Rreports/{esc(m["name"])}.pdf</code></p>' if m["report"] else ""}
+</div>
+{f'<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody>{tools}</tbody></table></div>' if tools else ""}
+</div></details>'''
 
 
 def pipeline_page(p, d):
-    modules = "".join(f'<tr><th scope="row"><code>{esc(m[0])}</code></th><td>{m[1]}</td></tr>' for m in p["modules"])
-    tools = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(', '.join(v))}</dd></div>" for k, v in p["tools"].items())
-    get = p["get"].strip()
+    first = [(m, r) for m in p["modules"] for r in m["results"] if r.get("first")]
     chart = ""
-    if p.get("chart"):
-        chart = (f'<section class="wrap"><h2>From the input to the reports</h2><figure class="chart"><a href="/img/{p["chart"]}"><img src="/img/{p["chart"]}" '
-                 f'alt="Flow diagram of {esc(p["name"])}: {esc(p["chart_alt"])}" loading="lazy"></a><figcaption>{p.get("chart_note", "Open the picture to see it in full size.")}</figcaption></figure></section>')
-    facts = [("State", badge(p["state"])), ("Version", f'{esc(p["version"])} <span class="quiet">({esc(p["date"])})</span>'), ("Input", p["input"]), ("Code", where(p)),
-             ("In Snakekeeper", "Yes" if p["has"].get("register") == "yes" else "Not yet")]
+    if p.get("flowchart"):
+        chart = (f'<section class="wrap"><h2>The whole flow</h2><figure class="chart"><a href="/img/{p["flowchart"]}"><img src="/img/{p["flowchart"]}" alt="Flow diagram of {esc(p["name"])}" loading="lazy"></a>'
+                 f'<figcaption>{md(p["chart"])}. Open the picture to see it in full size.</figcaption></figure></section>')
+    after = [x for x in d["pipeline"] if x["repo"] in (p.get("after") or [])]
+    then = [x for x in d["pipeline"] if p["repo"] in (x.get("after") or [])]
+    link = lambda xs: ", ".join(f'<a href="/pipelines/{x["id"]}/">{esc(x["name"])}</a>' for x in xs)
+    facts = [("State", badge(p["state"])), ("Version", f'{esc(p["version"])} <span class="quiet">({day(p["date"])})</span>'), ("For", ", ".join(esc(DATA[x]) for x in p["data"]))]
+    facts += [("Comes after", link(after))] if after else []
+    facts += [("Can be followed by", link(then))] if then else []
+    facts += [("Code", where(p)), ("In Snakekeeper", "Yes" if p["has"]["register"] == "yes" else "Not yet")]
+    more = "".join(f"<li><strong>{md(k)}:</strong> {md(v)}</li>" for k, v in (p.get("highlights") or {}).items())
+    out = "".join(f'<li><a href="#{m["name"]}"><code>{esc(m["name"])}</code></a><p>{md(r["is"])}</p><code class="path">{breakable(r["path"])}</code></li>' for m, r in first)
+    columns = " ".join(f"<code>{esc(x)}</code>" for x in p["samples"])
     return f"""
 <header class="wrap page-head bite">
   <p class="crumb"><a href="/pipelines/">Pipelines</a></p>
-  <h1>{esc(p["title"])}</h1>
-  <p class="lead">{p["lead"]}</p>
+  <h1>{esc(p["repo"])}</h1>
+  <p class="lead">{md(p["question"])}</p>
 </header>
 <div class="wrap split">
-  <div class="prose">{p["text"]}</div>
+  <div class="prose"><p>{md(p["summary"])}</p>{paragraphs(p.get("about"))}{f"<ul>{more}</ul>" if more else ""}</div>
   <dl class="facts">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts)}</dl>
 </div>
-<section class="wrap"><h2>Modules</h2>
-<p class="measure">Each module runs on its own, and brings the earlier ones along that it needs.</p>
-<div class="scroll"><table class="mods"><tbody>{modules}</tbody></table></div></section>
+<section class="wrap halves bite"><div class="prose"><h2>What goes in</h2>{bullets(p["input"])}
+{f"<p>You also need:</p>{bullets(p['needs'])}" if p.get("needs") else ""}
+<p class="quiet">Columns of the sample sheet: {columns}</p></div>
+<div><h2>What to look at first</h2><ul class="firsts">{out}</ul></div></section>
+<section class="wrap bite"><h2>Modules</h2>
+<p class="measure">Each square is a tool. A module runs on its own, and brings the earlier ones along that it needs. Open one to see its tools, results and commands.</p>
+{strip(p)}
+<p class="mod-all" hidden><button type="button">Open all</button></p>
+<div class="mods">{"".join(module_details(p, m) for m in p["modules"])}</div></section>
 {chart}
-<section class="wrap split"><div class="prose"><h2>How well is it tested?</h2>{p["tested"]}</div>
-<div class="prose"><h2>Get it</h2>{get}</div></section>
-<section class="wrap"><h2>Tools inside</h2><dl class="tools">{tools}</dl>
-<p class="measure quiet">All of them run in containers. Please cite the tools that you use; the reports list them.</p></section>
-{f'<section class="wrap prose"><h2>Where it comes from</h2>{p["origin"]}</section>' if p.get("origin") else ""}
+<section class="wrap halves bite"><div class="prose"><h2>How well is it tested?</h2><p>{badge(p["state"])}</p>{paragraphs(p["status"]["tested"])}</div>
+<div class="prose">{f"<h2>What it isn't for</h2>{bullets(p['not_for'])}" if p.get("not_for") else ""}</div></section>
+<section class="wrap halves bite"><div class="prose"><h2>Get it</h2>{get_it(p)}</div>
+<div class="prose">{f"<h2>Where it comes from</h2>{paragraphs(p['origin'])}" if p.get("origin") else ""}</div></section>
 """
 
+
+# ---- parts of pages that come from data/ ----------------------------------------------------------------------------
 
 def roadmap(d, only=None):
     out = []
@@ -220,8 +394,8 @@ def wrap(base, body, meta, path):
     return relative(page, depth)
 
 
-def write(path, text):
-    target = OUT / path / "index.html"
+def write(out, path, text):
+    target = out / path / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")
 
@@ -234,19 +408,16 @@ def load_decks():
     return decks
 
 
-def build():
-    pipes, road, posts, decks = data("pipelines"), data("roadmap"), data("news"), load_decks()
-    if OUT.exists():  # what other programs put there stays: the PDFs of the slides, CNAME
-        for x in OUT.iterdir():
-            if x.is_dir() and x.name != "slides":
-                shutil.rmtree(x)
-    OUT.mkdir(exist_ok=True)
-    shutil.copytree(ROOT / "static", OUT, dirs_exist_ok=True)
-    (OUT / ".nojekyll").touch()
-    version = {p["id"]: p["version"] for p in pipes["pipeline"]} | pipes["tools"]
-    fill = {"pipelines": pipelines_table(pipes), "older": older_table(pipes), "matrix": standard_matrix(pipes), "roadmap": roadmap(road), "milestones": milestones(road),
+def render(out):
+    """The whole site into the empty folder `out`."""
+    pipes, road, posts, decks = load_pipelines(), data("roadmap"), data("news"), load_decks()
+    shutil.copytree(ROOT / "static", out, dirs_exist_ok=True)
+    (out / ".nojekyll").touch()
+    tools, tool_count = tool_index(pipes)
+    fill = {"pipelines": pipelines_table(pipes), "older": older(pipes), "catalogue": catalogue(pipes), "finder": finder(pipes), "start-with": start_with(pipes), "tool-index": tools, "tool-count": str(tool_count),
+            "pipeline-count": str(len(pipes["pipeline"]) + len(pipes["older"])), "matrix": standard_matrix(pipes), "roadmap": roadmap(road), "milestones": milestones(road),
             "road-now": roadmap_short(road, "now", 4), "road-next": roadmap_short(road, "next", 4), "news": news(posts), "decks": deck_cards(decks), "snake": snake(),
-            **{f"v-{k}": esc(v) for k, v in version.items()}}
+            **{f"v-{k}": esc(v) for k, v in pipes["versions"].items()}}
 
     def filled(text):
         return re.sub(r"\{\{([a-z-]+)\}\}", lambda m: fill.get(m[1], m[0]), text)
@@ -254,15 +425,15 @@ def build():
     base, paths = read(ROOT / "theme" / "base.html"), []
     for f in sorted((ROOT / "pages").glob("*.html")):
         meta, body = front_matter(read(f))
-        path = "" if f.stem == "index" else f.stem + "/"
+        path = "" if f.stem == "index" else f.stem.replace("_", "/") + "/"  # pipelines_tools.html is pipelines/tools/
         if f.stem == "404":
-            (OUT / "404.html").write_text(wrap(base, filled(body), meta, "").replace('href="./', 'href="/').replace('="css/', '="/css/').replace('="js/', '="/js/'), encoding="utf-8")
+            (out / "404.html").write_text(wrap(base, filled(body), meta, "").replace('href="./', 'href="/').replace('="css/', '="/css/').replace('="js/', '="/js/'), encoding="utf-8")
             continue
-        write(path, wrap(base, filled(body), meta, path))
+        write(out, path, wrap(base, filled(body), meta, path))
         paths.append(path)
     for p in pipes["pipeline"]:
         path = f'pipelines/{p["id"]}/'
-        write(path, wrap(base, pipeline_page(p, pipes), {"title": p["title"], "description": re.sub("<[^>]+>", "", p["lead"])}, path))
+        write(out, path, wrap(base, pipeline_page(p, pipes), {"title": p["repo"], "description": p["summary"]}, path))
         paths.append(path)
     shell = read(ROOT / "theme" / "deck.html")
     for k in decks:
@@ -271,15 +442,28 @@ def build():
         for key, value in {"title": esc(k["meta"]["title"]), "description": esc(re.sub("<[^>]+>", "", k["meta"]["about"])), "id": k["id"], "part": k["meta"]["part"], "site": SITE + path,
                            "slides": filled(k["body"]).replace("{{mark}}", MARK), "mark": MARK}.items():
             text = text.replace("{{" + key + "}}", value)
-        write(path, relative(text, 2))
+        write(out, path, relative(text, 2))
         paths.append(path)
     for old, new in OLD.items():
         up = "../" * (old.count("/") + 1)
-        write(old, f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{SITE}{new}">'
+        write(out, old, f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{SITE}{new}">'
                    f'<meta http-equiv="refresh" content="0; url={up}{new}"><p>This page has moved: <a href="{up}{new}">{SITE}{new}</a></p></html>\n')
-    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"<url><loc>{SITE}{p}</loc></url>\n" for p in paths) + "</urlset>\n", encoding="utf-8")
-    return paths, check()
+    return paths
+
+
+def build():
+    """Into a folder of its own first, so that a mistake in a source leaves the old site as it is."""
+    with tempfile.TemporaryDirectory(prefix=".build-", dir=ROOT) as tmp:
+        new = Path(tmp) / "docs"
+        paths = render(new)
+        OUT.mkdir(exist_ok=True)
+        for x in [*OUT.iterdir()]:  # what other programs put there stays: the PDFs of the slides, CNAME
+            if x.is_dir() and x.name != "slides":
+                shutil.rmtree(x)
+        shutil.copytree(new, OUT, dirs_exist_ok=True)
+        return paths, check()
 
 
 def check():
@@ -300,13 +484,21 @@ def check():
     return bad
 
 
+def newest():
+    """When a source was changed for the last time."""
+    folders = ("pages", "decks", "data", "theme", "static")
+    return max(f.stat().st_mtime for f in [Path(__file__), *(x for folder in folders for x in [ROOT / folder, *(ROOT / folder).rglob("*")])])
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
+    built, building = 0, threading.Lock()
+
     def do_GET(self):
         if self.path.split("?")[0].endswith("/"):
-            try:
-                build()
-            except (SystemExit, Exception) as e:  # a mistake in a source: show it, and go on
-                print("Not built:", e, file=sys.stderr)
+            with Handler.building:
+                if newest() > Handler.built:
+                    Handler.built = newest()
+                    subprocess.run([sys.executable, __file__], stdout=subprocess.DEVNULL)  # of its own, so it is always the newest build.py. A mistake in a source shows in the terminal
         super().do_GET()
 
     def end_headers(self):

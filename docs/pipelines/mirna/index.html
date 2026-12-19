@@ -29,24 +29,90 @@
 <header class="wrap page-head bite">
   <p class="crumb"><a href="../../pipelines/">Pipelines</a></p>
   <h1>Snakebite-miRNA</h1>
-  <p class="lead">Small RNA sequencing from the reads to counts of microRNAs and genes, with a search for microRNAs that nobody has described yet.</p>
+  <p class="lead">Which small RNAs are there, known and new?</p>
 </header>
 <div class="wrap split">
-  <div class="prose"><p>Adapters are trimmed by the protocol that you name, reads from tRNA and PhiX are taken out and counted, and the rest is aligned to the microRNAs of miRBase for your species and to the genome. Places in the genome with
-the coverage of a microRNA, but without a known one, are reported as candidates.</p></div>
-  <dl class="facts"><div><dt>State</dt><dd><span class="state state-moving">Moving to the standard</span></dd></div><div><dt>Version</dt><dd>1.0.6 <span class="quiet">(17 November 2026)</span></dd></div><div><dt>Input</dt><dd>Reads of small RNA sequencing</dd></div><div><dt>Code</dt><dd><a href="https://github.com/fischuu/Snakebite-miRNA">GitHub</a></dd></div><div><dt>In Snakekeeper</dt><dd>Not yet</dd></div></dl>
+  <div class="prose"><p>Small RNA sequencing from the reads to counts of microRNAs and genes, with a search for microRNAs that nobody has described yet.</p><p>Adapters are trimmed by the protocol that you name, reads from tRNA and PhiX are taken out and counted, and the rest is aligned to the microRNAs of miRBase for your species and to the genome.</p><ul><li><strong>Two aligners:</strong> Bowtie and STAR run side by side, so you see whether a count depends on the choice.</li><li><strong>Known protocols:</strong> Illumina, NEXTflex, QIAGEN and Lexogen have presets, and others can be described.</li><li><strong>New microRNAs:</strong> places in the genome with the coverage of a microRNA, but without a known one, are reported as candidates.</li></ul></div>
+  <dl class="facts"><div><dt>State</dt><dd><span class="state state-moving">Moving to the standard</span></dd></div><div><dt>Version</dt><dd>1.0.6 <span class="quiet">(17 November 2026)</span></dd></div><div><dt>For</dt><dd>Small RNA</dd></div><div><dt>Code</dt><dd><a href="https://github.com/fischuu/Snakebite-miRNA/tree/fix/retry-escalation">GitHub</a></dd></div><div><dt>In Snakekeeper</dt><dd>Not yet</dd></div></dl>
 </div>
-<section class="wrap"><h2>Modules</h2>
-<p class="measure">Each module runs on its own, and brings the earlier ones along that it needs.</p>
-<div class="scroll"><table class="mods"><tbody><tr><th scope="row"><code>reads</code></th><td>Links the raw reads and checks them</td></tr><tr><th scope="row"><code>reference</code></th><td>miRBase for your species, tRNA, PhiX and the genome</td></tr><tr><th scope="row"><code>preprocess</code></th><td>Trims by the protocol of the library</td></tr><tr><th scope="row"><code>decontaminate</code></th><td>Takes out tRNA and PhiX</td></tr><tr><th scope="row"><code>align</code></th><td>Aligns to miRBase and the genome, with Bowtie and STAR</td></tr><tr><th scope="row"><code>novel_mirna</code></th><td>Candidates for new microRNAs from the coverage</td></tr><tr><th scope="row"><code>quantify</code></th><td>Counts of microRNAs and genes</td></tr></tbody></table></div></section>
+<section class="wrap halves bite"><div class="prose"><h2>What goes in</h2><ul><li>Reads of small RNA sequencing, single end, one or several lanes for each sample</li><li>The genome of the species, with its annotation (GTF)</li></ul>
+<p>You also need:</p><ul><li>The sequences of miRBase, and the tRNA of the species.</li></ul>
+<p class="quiet">Columns of the sample sheet: <code>sample_id</code> <code>library_id</code> <code>read1</code> <code>group</code> <code>de_group</code></p></div>
+<div><h2>What to look at first</h2><ul class="firsts"><li><a href="#novel_mirna"><code>novel_mirna</code></a><p>The candidates, with their places in the genome</p><code class="path">results/<wbr>novel_mirna/<wbr>bedtools/<wbr>novelLoci.bed</code></li><li><a href="#quantify"><code>quantify</code></a><p>Reads on each microRNA, with STAR</p><code class="path">results/<wbr>quantify/<wbr>star/<wbr>mirbase/<wbr></code></li><li><a href="#quantify"><code>quantify</code></a><p>The same with Bowtie</p><code class="path">results/<wbr>quantify/<wbr>bowtie/<wbr>mature_species/<wbr></code></li></ul></div></section>
+<section class="wrap bite"><h2>Modules</h2>
+<p class="measure">Each square is a tool. A module runs on its own, and brings the earlier ones along that it needs. Open one to see its tools, results and commands.</p>
+<ol class="strip" aria-label="The modules of miRNA"><li><a href="#reads" title="Are the raw reads all right?"><span class="cells" aria-hidden="true"><i data-tool="FastQC" title="FastQC"></i><i data-tool="MultiQC" title="MultiQC"></i></span><span class="label">reads</span></a></li><li><a href="#reference" title="Are all references ready?"><span class="cells" aria-hidden="true"><i data-tool="Bowtie" title="Bowtie"></i><i data-tool="STAR" title="STAR"></i></span><span class="label">reference</span></a></li><li><a href="#preprocess" title="How many reads have the adapter, and the length of a small RNA?"><span class="cells" aria-hidden="true"><i data-tool="cutadapt" title="cutadapt"></i><i data-tool="FastQC" title="FastQC"></i><i data-tool="MultiQC" title="MultiQC"></i></span><span class="label">preprocess</span></a></li><li><a href="#decontaminate" title="How many reads are tRNA or PhiX?"><span class="cells" aria-hidden="true"><i data-tool="Bowtie" title="Bowtie"></i><i data-tool="SAMtools" title="SAMtools"></i></span><span class="label">decontaminate</span></a></li><li><a href="#align" title="Which reads are known microRNAs, and where is the rest?"><span class="cells" aria-hidden="true"><i data-tool="Bowtie" title="Bowtie"></i><i data-tool="STAR" title="STAR"></i><i data-tool="SAMtools" title="SAMtools"></i></span><span class="label">align</span></a></li><li><a href="#novel_mirna" title="Are there microRNAs that miRBase doesn&#x27;t have?"><span class="cells" aria-hidden="true"><i data-tool="SAMtools" title="SAMtools"></i><i data-tool="BEDTools" title="BEDTools"></i></span><span class="label">novel_mirna</span></a></li><li><a href="#quantify" title="How many reads does each microRNA have?"><span class="cells" aria-hidden="true"><i data-tool="featureCounts" title="featureCounts"></i><i data-tool="SeqKit" title="SeqKit"></i><i data-tool="SAMtools" title="SAMtools"></i><i data-tool="BEDTools" title="BEDTools"></i></span><span class="label">quantify</span></a></li></ol>
+<p class="mod-all" hidden><button type="button">Open all</button></p>
+<div class="mods"><details class="mod" id="reads"><summary><code>reads</code><span class="mq">Are the raw reads all right?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Links the reads of each lane, and checks them.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>reads/<wbr></code> <span>FastQC of each file, and all of them together in MultiQC</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-miRNA.sh reads</code></pre>
 
-<section class="wrap split"><div class="prose"><h2>How well is it tested?</h2><p>Rewritten to the shared format in 2026, with a report for each module. The retry logic was tested on a small test cluster. Corrections of the counting are prepared for the next update.</p></div>
-<div class="prose"><h2>Get it</h2><p>The shared format is on a branch of its own for now.</p>
-<pre><code>git clone -b fix/retry-escalation \
-  https://github.com/fischuu/Snakebite-miRNA.git</code></pre></div></section>
-<section class="wrap"><h2>Tools inside</h2><dl class="tools"><div><dt>Reads</dt><dd>FastQC, MultiQC, cutadapt, SeqKit</dd></div><div><dt>Alignment</dt><dd>Bowtie, STAR, SAMtools</dd></div><div><dt>Counts and candidates</dt><dd>featureCounts, BEDTools</dd></div></dl>
-<p class="measure quiet">All of them run in containers. Please cite the tools that you use; the reports list them.</p></section>
+<p class="quiet">The report is <code>Rreports/reads.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">FastQC</th><td class="num"><span class=quiet>not given</span></td><td>Quality of the raw reads</td></tr><tr><th scope="row">MultiQC</th><td class="num"><span class=quiet>not given</span></td><td>All reports in one page</td></tr></tbody></table></div>
+</div></details><details class="mod" id="reference"><summary><code>reference</code><span class="mq">Are all references ready?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Takes your species out of miRBase, and builds the indexes for Bowtie and STAR.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>reference/<wbr>mirbase/<wbr></code> <span>The microRNAs of your species</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-miRNA.sh reference</code></pre>
 
+<p class="quiet">The report is <code>Rreports/reference.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">Bowtie</th><td class="num">1.2.2</td><td>Indexes of all references</td></tr><tr><th scope="row">STAR</th><td class="num">2.7.3a</td><td>Indexes of microRNAs and genome</td></tr></tbody></table></div>
+</div></details><details class="mod" id="preprocess"><summary><code>preprocess</code><span class="mq">How many reads have the adapter, and the length of a small RNA?</span><span class="mc">3 tools</span></summary>
+<div class="mod-body"><div>
+<p>Trims by the protocol of the library, and joins the lanes of each sample.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>preprocess/<wbr>concatenate/<wbr>&lt;sample&gt;_R1.fastq.gz</code> <span>The trimmed reads of each sample</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-miRNA.sh preprocess</code></pre>
+
+<p class="quiet">The report is <code>Rreports/preprocess.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">cutadapt</th><td class="num">2.8</td><td>Trimming of the adapters</td></tr><tr><th scope="row">FastQC</th><td class="num"><span class=quiet>not given</span></td><td>Quality after the trimming</td></tr><tr><th scope="row">MultiQC</th><td class="num"><span class=quiet>not given</span></td><td>All reports in one page</td></tr></tbody></table></div>
+</div></details><details class="mod" id="decontaminate"><summary><code>decontaminate</code><span class="mq">How many reads are tRNA or PhiX?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Takes out both, and counts them.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>decontaminate/<wbr>trna/<wbr></code> <span>Reads from tRNA, and what is left</span></li><li><code>results/<wbr>decontaminate/<wbr>phix/<wbr></code> <span>The same for PhiX</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-miRNA.sh decontaminate</code></pre>
+
+<p class="quiet">The report is <code>Rreports/decontaminate.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">Bowtie</th><td class="num">1.2.2</td><td>Mapping to tRNA and PhiX</td></tr><tr><th scope="row">SAMtools</th><td class="num">1.9</td><td>Counts</td></tr></tbody></table></div>
+</div></details><details class="mod" id="align"><summary><code>align</code><span class="mq">Which reads are known microRNAs, and where is the rest?</span><span class="mc">3 tools</span></summary>
+<div class="mod-body"><div>
+<p>Aligns to the mature microRNAs and their hairpins, of your species and of all, and to the genome.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>align/<wbr>star/<wbr>genome/<wbr>&lt;sample&gt;_reference_star.bam</code> <span>The alignment to the genome</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-miRNA.sh align</code></pre>
+
+<p class="quiet">The report is <code>Rreports/align.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">Bowtie</th><td class="num">1.2.2</td><td>Alignment</td></tr><tr><th scope="row">STAR</th><td class="num">2.7.3a</td><td>Alignment</td></tr><tr><th scope="row">SAMtools</th><td class="num">1.9</td><td>Statistics</td></tr></tbody></table></div>
+</div></details><details class="mod" id="novel_mirna"><summary><code>novel_mirna</code><span class="mq">Are there microRNAs that miRBase doesn&#x27;t have?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Looks for short peaks in the coverage of all samples, outside of what is known.</p>
+<h3>Results</h3><ul class="results"><li class=first><code>results/<wbr>novel_mirna/<wbr>bedtools/<wbr>novelLoci.bed</code> <span>The candidates, with their places in the genome</span></li><li><code>results/<wbr>novel_mirna/<wbr>bedtools/<wbr>novelLoci.fa</code> <span>Their sequences</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-miRNA.sh novel_mirna</code></pre>
+
+<p class="quiet">The report is <code>Rreports/novel_mirna.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">SAMtools</th><td class="num">1.9</td><td>Coverage along the genome</td></tr><tr><th scope="row">BEDTools</th><td class="num">2.30</td><td>Joining the places, and taking out the known ones</td></tr></tbody></table></div>
+</div></details><details class="mod" id="quantify"><summary><code>quantify</code><span class="mq">How many reads does each microRNA have?</span><span class="mc">4 tools</span></summary>
+<div class="mod-body"><div>
+<p>Counts for microRNAs, genes and the new candidates.</p>
+<h3>Results</h3><ul class="results"><li class=first><code>results/<wbr>quantify/<wbr>star/<wbr>mirbase/<wbr></code> <span>Reads on each microRNA, with STAR</span></li><li class=first><code>results/<wbr>quantify/<wbr>bowtie/<wbr>mature_species/<wbr></code> <span>The same with Bowtie</span></li><li><code>results/<wbr>quantify/<wbr>star/<wbr>genome/<wbr></code> <span>Reads on each gene</span></li><li><code>results/<wbr>quantify/<wbr>star/<wbr>novel_mirna/<wbr></code> <span>Reads on the new candidates</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-miRNA.sh quantify</code></pre>
+
+<p class="quiet">The report is <code>Rreports/quantify.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">featureCounts</th><td class="num">2.0.1</td><td>Reads on each gene</td></tr><tr><th scope="row">SeqKit</th><td class="num">2.1.0</td><td>Reads on each microRNA after Bowtie</td></tr><tr><th scope="row">SAMtools</th><td class="num">1.9</td><td>Reads on each microRNA after STAR</td></tr><tr><th scope="row">BEDTools</th><td class="num">2.30</td><td>Reads on the candidates</td></tr></tbody></table></div>
+</div></details></div></section>
+
+<section class="wrap halves bite"><div class="prose"><h2>How well is it tested?</h2><p><span class="state state-moving">Moving to the standard</span></p><p>Rewritten to the shared format in 2026. The retries were tested on a small test cluster.</p><p>Corrections of the counting are prepared for the next update.</p></div>
+<div class="prose"><h2>What it isn't for</h2><ul><li>Messenger RNA. Take RNAseq for that.</li><li>Proof of a new microRNA. The candidates come from coverage, and their folding isn&#x27;t checked.</li><li>Differential expression. The counts are made for that, but the test is yours.</li></ul></div></section>
+<section class="wrap halves bite"><div class="prose"><h2>Get it</h2><p>The shared format is on a branch of its own for now. The default branch still has the old layout.</p><pre><code>git clone -b fix/retry-escalation \
+  https://github.com/fischuu/Snakebite-miRNA.git</code></pre><p>Its <a href="https://github.com/fischuu/Snakebite-miRNA/tree/fix/retry-escalation#readme">README</a> says how to start.</p></div>
+<div class="prose"></div></section>
 
 </main>
 <footer class="site">

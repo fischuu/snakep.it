@@ -17,15 +17,16 @@ Then open http://127.0.0.1:8090/. The site is built again each time you load a p
 | What | Where |
 |---|---|
 | Text of a page | `pages/` |
-| A pipeline: version, state, tools, what it has of the standard | `data/pipelines.toml` |
-| Versions of Snakekeeper and Snakenest | `data/pipelines.toml`, at the top |
+| What is said about a pipeline | `docs/pipeline.yaml` in the repository of that pipeline, then `collect.py`, see below |
+| Which pipelines there are | `data/pipelines.toml` |
+| The kinds of data and the questions to choose from | `DATA` and `TOPICS` in `build.py` |
 | The roadmap | `data/roadmap.toml` |
 | News | `data/news.toml` |
 | Slides | `decks/`, one file for each presentation |
 | Colours and layout | `static/css/style.css` for the pages, `static/css/deck.css` for the slides |
 | Menu and footer | `theme/base.html`, and `NAV` in `build.py` |
 
-`docs/` is made by `build.py`. Don't change anything there, it is overwritten.
+`docs/` is made by `build.py`, and `data/collected/` by `collect.py`. Don't change anything there, it is overwritten.
 
 ```bash
 python3 build.py
@@ -33,9 +34,19 @@ python3 build.py
 
 This also reports links and pictures within the site that lead nowhere.
 
-### When a pipeline has a new version
+### When a pipeline, Snakekeeper or Snakenest has a new version
 
-Change `version` and `date` in `data/pipelines.toml`. If it was on the roadmap, move its entry in `data/roadmap.toml` to the column `there`.
+```bash
+python3 collect.py
+```
+
+This reads the pipelines on GitHub, also the private ones if your SSH key may, and stores what they say about themselves in `data/collected/`: the texts from `docs/pipeline.yaml`, the version from the CHANGELOG, the modules, the tools with versions and references, and the flow chart. `python3 collect.py metag` reads only one, and `python3 collect.py --local ..` takes the checkouts next to this folder, also what isn't committed there yet. It needs PyYAML (`python3 -m pip install pyyaml`).
+
+It says what is missing or doesn't fit, and warns of project numbers, paths of users and e-mail addresses. Still, look at `git diff data` before you publish, because everything in there gets public. Then run `build.py`. If the news was on the roadmap, move its entry in `data/roadmap.toml` to the column `there`.
+
+### When there is a new pipeline
+
+It needs `docs/pipeline.yaml`. The easiest way is to copy the one of [MetaG](https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/docs/pipeline.yaml) and to change everything. Then add its repository to `data/pipelines.toml`, and run `collect.py` and `build.py`. The catalogue, its own page, the list of tools, the table of the standard and the map of the site follow by themselves. A kind of data that no pipeline had before needs a name in `build.py`, which stops and says so.
 
 ### When a private repository becomes public
 

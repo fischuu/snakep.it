@@ -1,0 +1,502 @@
+{
+ "id": "wgs",
+ "repo": "Snakebite-WGS",
+ "branch": "main",
+ "version": "0.4.1",
+ "date": "2026-12-19",
+ "name": "WGS",
+ "question": "Which variants do these animals carry, and what do they do?",
+ "summary": "SNPs, indels and structural variants of all samples together, with their effect on the genes, and with checks that find poor, swapped, related and contaminated samples.",
+ "data": [
+  "whole genome"
+ ],
+ "topics": [
+  "variants",
+  "identity"
+ ],
+ "after": [],
+ "about": [
+  "Made for cattle, and usable for any species with two copies of its genome and a reference.",
+  "Filters mark a variant and don't remove it, and samples are judged but not thrown out. Both decisions stay yours."
+ ],
+ "highlights": {
+  "Two ways to call": "DeepVariant with GLnexus is the default. GATK is there for projects that ask for it, such as the 1000 Bull Genomes, and both can run side by side with a comparison.",
+  "Structural variants that can be compared": "Manta and Delly search in each sample, and GraphTyper genotypes every site in all of them.",
+  "Checks before conclusions": "depth, sex, relationships, errors in trios, inbreeding and contamination come together in one table.",
+  "Made for genomes that aren't human": "you name the sex chromosomes (X and Y, Z and W, or none), and genomes with thousands of small contigs work."
+ },
+ "not_for": [
+  "Long reads. All settings and models are for short ones.",
+  "Less than about 5x. Genotypes from so few reads are often wrong, and need imputation with a reference panel.",
+  "Pools, tumours, and species with more than two copies of their genome.",
+  "Phasing, imputation and association tests. The genotypes come in a format that many tools for this take."
+ ],
+ "status": {
+  "state": "simulated data",
+  "tested": [
+   "Three projects with simulated animals ran from start to end with the real tools, and all 32 comparisons with the variants that had been planted came out right.",
+   "It has not been run with real animals or on a cluster yet."
+  ]
+ },
+ "input": [
+  "Paired short reads of whole genomes, one or several lanes for each sample",
+  "A reference genome as FASTA"
+ ],
+ "needs": [
+  "For the effect on genes, the annotation of the genome (GFF3). Known variants and a pedigree are optional, and make more checks possible.",
+  "Memory of about 28 times the size of the genome, once, for the index of the mapper."
+ ],
+ "links": null,
+ "origin": [
+  "A new implementation of [Pipeline-WGS-VariantCalling](https://github.com/fischuu/Pipeline-WGS-VariantCalling), with other tools in most steps. Its predecessor is public, and follows the guidelines of the 1000 Bull Genomes.",
+  "Layout, resource escalation and report code come from [MetaG](https://github.com/fischuu/Snakebite-Holoruminant-MetaG), and so does MetaG's history, which is told there."
+ ],
+ "chart": "Reads are trimmed and aligned, then small variants and structural variants are called, annotated and checked, and each module makes a report. The yellow steps are optional",
+ "samples": [
+  "sample_id",
+  "library_id",
+  "forward_filename",
+  "reverse_filename",
+  "forward_adapter",
+  "reverse_adapter"
+ ],
+ "modules": [
+  {
+   "name": "reads",
+   "question": "Are the raw reads all right?",
+   "does": "Links the reads under uniform names, and checks them with FastQC.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "FastQC",
+     "version": "0.13.0",
+     "purpose": "Quality control of the raw reads",
+     "reference": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reads/",
+     "is": "The links, and the report of FastQC next to each"
+    }
+   ],
+   "targets": [
+    "reads__fastqc",
+    "reads__link"
+   ],
+   "steps": 1,
+   "report": true
+  },
+  {
+   "name": "reference",
+   "question": "Do all reference files belong together?",
+   "does": "Indexes the genome, checks that every file names the chromosomes in the same way, and cuts the genome into parts of a similar size.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "bwa-mem2",
+     "version": "2.2.1",
+     "purpose": "Index of the genome for the mapping",
+     "reference": "https://doi.org/10.1109/IPDPS.2019.00041"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.25",
+     "purpose": "Index and dictionary of the genome",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Check of the reference files, parts of the genome"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reference/genome/contigs.tsv",
+     "is": "All chromosomes and contigs, and which count as autosomes"
+    }
+   ],
+   "targets": [
+    "reference__bwa_mem2",
+    "reference__chunks",
+    "reference__genome",
+    "reference__known"
+   ],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "preprocess",
+   "question": "How much of the reads can be used?",
+   "does": "Removes adapters and reads that are too poor or too short with fastp.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "fastp",
+     "version": "1.4.0",
+     "purpose": "Adapter trimming and filtering of reads",
+     "reference": "https://doi.org/10.1093/bioinformatics/bty560"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/preprocess/fastp/",
+     "is": "The trimmed reads, and a report for each library"
+    }
+   ],
+   "targets": [
+    "preprocess__fastp"
+   ],
+   "steps": 1,
+   "report": true
+  },
+  {
+   "name": "align",
+   "question": "How well do the reads fit the genome?",
+   "does": "Maps with bwa-mem2, joins the lanes of each sample, marks duplicates and writes CRAM, which needs about half of the space of BAM.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "bwa-mem2",
+     "version": "2.2.1",
+     "purpose": "Mapping of the reads",
+     "reference": "https://doi.org/10.1109/IPDPS.2019.00041"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.25",
+     "purpose": "Merging, duplicates, statistics",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/align/cram/<sample>.cram",
+     "is": "The alignment of each sample, to open in a genome browser"
+    }
+   ],
+   "targets": [
+    "align__bwa_mem2",
+    "align__samtools"
+   ],
+   "steps": 3,
+   "report": true
+  },
+  {
+   "name": "qc",
+   "question": "Is each sample deep enough, and does its sex fit?",
+   "does": "Depth along the genome and sex by coverage, with a verdict for each sample.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "mosdepth",
+     "version": "0.3.14",
+     "purpose": "Depth along the genome",
+     "reference": "https://doi.org/10.1093/bioinformatics/btx699"
+    },
+    {
+     "name": "MultiQC",
+     "version": "1.35",
+     "purpose": "Summary of all quality reports",
+     "reference": "https://doi.org/10.1093/bioinformatics/btw354"
+    },
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "The table of all samples"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/qc/samples/samples.tsv",
+     "is": "PASS or WARN for each sample, with the reasons",
+     "first": true
+    }
+   ],
+   "targets": [
+    "qc__mosdepth",
+    "qc__multiqc",
+    "qc__samples"
+   ],
+   "steps": 3,
+   "report": true
+  },
+  {
+   "name": "call",
+   "question": "Where do the samples differ from the reference?",
+   "does": "DeepVariant for each sample and GLnexus for all together, or GATK, or both.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "DeepVariant",
+     "version": "1.10.0",
+     "purpose": "Variants of each sample, with a neural network",
+     "reference": "https://doi.org/10.1038/nbt.4235"
+    },
+    {
+     "name": "GLnexus",
+     "version": "1.4.1",
+     "purpose": "Joint genotypes of DeepVariant's calls",
+     "reference": "https://doi.org/10.1093/bioinformatics/btaa1081"
+    },
+    {
+     "name": "GATK",
+     "version": "4.6.2.0",
+     "purpose": "Variants of each sample and joint genotypes, if gatk is in callers",
+     "reference": "https://doi.org/10.1101/gr.107524.110"
+    },
+    {
+     "name": "BCFtools",
+     "version": "1.25",
+     "purpose": "Sites for VQSR",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/call/",
+     "is": "The calls before any filter, in a folder for each caller"
+    }
+   ],
+   "targets": [
+    "call__deepvariant",
+    "call__gatk",
+    "call__glnexus"
+   ],
+   "steps": 11,
+   "report": true
+  },
+  {
+   "name": "variants",
+   "question": "Which of the differences can be trusted?",
+   "does": "Writes each variant in one way, marks the doubtful ones, names the known ones and counts all of them, also by trios and by caller.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "BCFtools",
+     "version": "1.25",
+     "purpose": "Normalisation, filters and statistics",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/variants/<caller>/cohort.vcf.gz",
+     "is": "SNPs and indels of all samples",
+     "first": true
+    }
+   ],
+   "targets": [
+    "variants__filter",
+    "variants__stats"
+   ],
+   "steps": 5,
+   "report": true
+  },
+  {
+   "name": "sv",
+   "question": "Where are large pieces missing, doubled or turned around?",
+   "does": "Manta and Delly search in each sample, Truvari merges what they found, and GraphTyper genotypes every site in all samples.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Manta",
+     "version": "1.6.0",
+     "purpose": "Structural variants of each sample",
+     "reference": "https://doi.org/10.1093/bioinformatics/btv710"
+    },
+    {
+     "name": "Delly",
+     "version": "2.8.5",
+     "purpose": "Structural variants of each sample",
+     "reference": "https://doi.org/10.1093/bioinformatics/bts378"
+    },
+    {
+     "name": "Truvari",
+     "version": "5.5.0",
+     "purpose": "Merging of the calls of all samples",
+     "reference": "https://doi.org/10.1186/s13059-022-02840-6"
+    },
+    {
+     "name": "GraphTyper",
+     "version": "2.7.7",
+     "purpose": "Genotypes of the structural variants in all samples",
+     "reference": "https://doi.org/10.1038/s41467-019-13341-9"
+    },
+    {
+     "name": "BCFtools",
+     "version": "1.25",
+     "purpose": "Joining the parts, frequencies",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/sv/graphtyper/cohort.vcf.gz",
+     "is": "Structural variants of all samples",
+     "first": true
+    }
+   ],
+   "targets": [
+    "sv__delly",
+    "sv__graphtyper",
+    "sv__manta",
+    "sv__sites"
+   ],
+   "steps": 7,
+   "report": true
+  },
+  {
+   "name": "annotate",
+   "question": "What do the variants do to the genes?",
+   "does": "Consequences of small and structural variants with VEP. It runs if you give an annotation.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "VEP",
+     "version": "116.3",
+     "purpose": "Consequences of the variants for the genes",
+     "reference": "https://doi.org/10.1186/s13059-016-0974-4"
+    },
+    {
+     "name": "BCFtools",
+     "version": "1.25",
+     "purpose": "Tables of the consequences",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/annotate/vep/high_impact.tsv",
+     "is": "Variants that probably break a gene, and who carries them",
+     "first": true
+    },
+    {
+     "path": "results/annotate/vep/small.vcf.gz",
+     "is": "All small variants with their consequences"
+    }
+   ],
+   "targets": [
+    "annotate__genes",
+    "annotate__vep"
+   ],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "cohort",
+   "question": "Are the samples who they should be?",
+   "does": "Relationships, principal components, inbreeding and contamination, together with everything that is known about each sample.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "PLINK 2",
+     "version": "2.0.0-b.1.4",
+     "purpose": "Kinship, principal components, heterozygosity",
+     "reference": "https://doi.org/10.1186/s13742-015-0047-8"
+    },
+    {
+     "name": "KING-robust",
+     "version": "PLINK 2 2.0.0-b.1.4",
+     "purpose": "The method for the kinship, as in PLINK 2",
+     "method": true,
+     "reference": "https://doi.org/10.1093/bioinformatics/btq559"
+    },
+    {
+     "name": "BCFtools",
+     "version": "1.25",
+     "purpose": "Runs of homozygosity, choice of the SNPs",
+     "reference": "https://doi.org/10.1093/bioinformatics/btw044"
+    },
+    {
+     "name": "CHARR",
+     "version": "BCFtools 1.25",
+     "purpose": "The method for the contamination, calculated with BCFtools and awk",
+     "method": true,
+     "reference": "https://doi.org/10.1016/j.ajhg.2023.10.011"
+    },
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "The table of all samples"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/cohort/samples/samples.tsv",
+     "is": "One line for each sample, with notes on what doesn't fit",
+     "first": true
+    },
+    {
+     "path": "results/cohort/samples/relationships.tsv",
+     "is": "Related pairs, by the genotypes and by the pedigree"
+    },
+    {
+     "path": "results/cohort/plink2/autosomes.pgen",
+     "is": "The SNPs in the format of PLINK 2, for other tools"
+    }
+   ],
+   "targets": [
+    "cohort__contamination",
+    "cohort__plink2",
+    "cohort__roh",
+    "cohort__samples",
+    "cohort__snps"
+   ],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "validate",
+   "question": "How accurate are the calls?",
+   "does": "Compares them with known variants of a sample, or with a SNP chip.",
+   "optional": true,
+   "tools": [
+    {
+     "name": "RTG Tools",
+     "version": "3.13",
+     "purpose": "Comparison with known variants (vcfeval)",
+     "reference": "https://doi.org/10.1101/023754"
+    },
+    {
+     "name": "BCFtools",
+     "version": "1.25",
+     "purpose": "Comparison with a SNP chip",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/validate/rtg/",
+     "is": "How many known variants were found, and how many calls were wrong"
+    }
+   ],
+   "targets": [
+    "validate__array",
+    "validate__rtg"
+   ],
+   "steps": 3,
+   "report": true
+  }
+ ],
+ "docs": [
+  "01-Overview.md",
+  "02-Installation.md",
+  "03-Setup.md",
+  "04-Usage.md",
+  "05-Callers.md",
+  "10-Troubleshooting.md"
+ ],
+ "run": "run_Snakebite-WGS.sh",
+ "has": {
+  "layout": "yes",
+  "containers": "yes",
+  "escalation": "yes",
+  "reports": "yes",
+  "checksums": "yes",
+  "docs": "yes",
+  "register": "yes"
+ },
+ "flowchart": "flow-wgs.svg"
+}

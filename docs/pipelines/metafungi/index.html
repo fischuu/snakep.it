@@ -29,30 +29,107 @@
 <header class="wrap page-head bite">
   <p class="crumb"><a href="../../pipelines/">Pipelines</a></p>
   <h1>Snakebite-MetaFungi</h1>
-  <p class="lead">Takes a finished MetaG project and asks which part of the signal comes from fungi, above all for the enzymes that break down carbohydrates (CAZymes).</p>
+  <p class="lead">How much of this metagenome, and of its enzymes, is fungal?</p>
 </header>
 <div class="wrap split">
-  <div class="prose"><p>Most metagenome tools are made for bacteria, and fungi are easily missed or counted as something else. MetaFungi therefore answers the same question along several independent routes, and then
-compares them sample by sample:</p>
-<ul>
-<li>reads that hit CAZymes, split by the organism that the protein comes from;</li>
-<li>the community from the reads, with fungi down to the species;</li>
-<li>contigs labelled as eukaryotic or prokaryotic, and their kingdom;</li>
-<li>genes on eukaryotic contigs with MetaEuk, where a gene finder for bacteria would cut them into pieces;</li>
-<li>eukaryotic genomes from REMAG, checked with EukCC and BUSCO.</li>
-</ul>
-<p>It only reads the MetaG project and never writes there.</p></div>
-  <dl class="facts"><div><dt>State</dt><dd><span class="state state-dev">In development</span></dd></div><div><dt>Version</dt><dd>0.1.15 <span class="quiet">(23 November 2026)</span></dd></div><div><dt>Input</dt><dd>A finished MetaG project with its eukaryote module</dd></div><div><dt>Code</dt><dd><span class="quiet">Not public yet</span></dd></div><div><dt>In Snakekeeper</dt><dd>Yes</dd></div></dl>
+  <div class="prose"><p>Takes a finished MetaG project and asks which part of the signal comes from fungi, above all for the enzymes that break down carbohydrates (CAZymes).</p><p>Most metagenome tools are made for bacteria, and fungi are easily missed or counted as something else. MetaFungi therefore answers the same question in several ways, and then compares the answers sample by sample.</p><p>It only reads the MetaG project and never writes there.</p><ul><li><strong>By the reads on enzymes:</strong> each read that hits a CAZyme is counted for the organisms that the protein comes from.</li><li><strong>By all reads:</strong> the whole community, with fungi down to the species.</li><li><strong>By the contigs:</strong> eukaryote or prokaryote, then the kingdom. Genes with introns are found by MetaEuk, where a gene finder for bacteria would cut them into pieces.</li><li><strong>By the genomes:</strong> eukaryotic genomes from REMAG, checked with EukCC and BUSCO.</li></ul></div>
+  <dl class="facts"><div><dt>State</dt><dd><span class="state state-dev">In development</span></dd></div><div><dt>Version</dt><dd>0.1.15 <span class="quiet">(23 November 2026)</span></dd></div><div><dt>For</dt><dd>Shotgun metagenomes</dd></div><div><dt>Comes after</dt><dd><a href="../../pipelines/metag/">MetaG</a></dd></div><div><dt>Code</dt><dd><span class="quiet">Not public yet</span></dd></div><div><dt>In Snakekeeper</dt><dd>Yes</dd></div></dl>
 </div>
-<section class="wrap"><h2>Modules</h2>
-<p class="measure">Each module runs on its own, and brings the earlier ones along that it needs.</p>
-<div class="scroll"><table class="mods"><tbody><tr><th scope="row"><code>reference</code></th><td>Databases that know the taxonomy of each protein</td></tr><tr><th scope="row"><code>read_taxaware</code></th><td>Reads that hit CAZymes, by the origin of the protein</td></tr><tr><th scope="row"><code>read_taxonomy</code></th><td>The community from the reads, with Kraken 2 and Bracken</td></tr><tr><th scope="row"><code>contig_classify</code></th><td>Eukaryote or prokaryote, and the kingdom, for each contig</td></tr><tr><th scope="row"><code>contig_annotate</code></th><td>Eukaryotic genes with MetaEuk, and CAZymes on the contigs</td></tr><tr><th scope="row"><code>quantify</code></th><td>Reads and CAZymes per group of organisms</td></tr><tr><th scope="row"><code>mag_annotate</code></th><td>Quality of the eukaryotic genomes</td></tr><tr><th scope="row"><code>compare</code></th><td>All routes next to each other, per sample</td></tr></tbody></table></div></section>
-<section class="wrap"><h2>From the input to the reports</h2><figure class="chart"><a href="../../img/flow-metafungi.png"><img src="../../img/flow-metafungi.png" alt="Flow diagram of MetaFungi: results of a MetaG project go through read, contig and genome routes that are compared at the end" loading="lazy"></a><figcaption>The boxes without colour, on the left, are results of MetaG. Open the picture to see it in full size.</figcaption></figure></section>
-<section class="wrap split"><div class="prose"><h2>How well is it tested?</h2><p>The flow of the pipeline was tested from start to end with stand-ins for the tools. Runs with real data on Roihu are going on, and a large database of soil organisms for Kraken 2 is being built for it. Treat its results as preliminary.</p></div>
-<div class="prose"><h2>Get it</h2><p>The repository isn't public yet. <a href="../../about/#contact">Write to us</a> if you work on fungi in metagenomes and would like to hear more.</p></div></section>
-<section class="wrap"><h2>Tools inside</h2><dl class="tools"><div><dt>Reads</dt><dd>DIAMOND, Kraken 2, Bracken, KMA, CCMetagen</dd></div><div><dt>Contigs</dt><dd>MetaEuk, HMMER, dbCAN, SAMtools, featureCounts</dd></div><div><dt>Genomes</dt><dd>EukCC, BUSCO</dd></div></dl>
-<p class="measure quiet">All of them run in containers. Please cite the tools that you use; the reports list them.</p></section>
+<section class="wrap halves bite"><div class="prose"><h2>What goes in</h2><ul><li>A finished MetaG project, with the results of its module <code>eukaryote</code></li></ul>
+<p>You also need:</p><ul><li>Databases of about 800 GB. The two for Kraken 2 are the largest, one for the reads and one for the contigs.</li></ul>
+<p class="quiet">Columns of the sample sheet: <code>sample_id</code> <code>library_id</code> <code>forward_filename</code> <code>reverse_filename</code> <code>forward_adapter</code> <code>reverse_adapter</code> <code>assembly_ids</code></p></div>
+<div><h2>What to look at first</h2><ul class="firsts"><li><a href="#read_taxaware"><code>read_taxaware</code></a><p>The share of each group of organisms, for each library</p><code class="path">results/<wbr>read_taxaware/<wbr>&lt;database&gt;/<wbr>summary/<wbr>taxonomy.tsv</code></li><li><a href="#read_taxonomy"><code>read_taxonomy</code></a><p>The share of each group of organisms</p><code class="path">results/<wbr>read_taxonomy/<wbr>profile/<wbr>&lt;database&gt;/<wbr>summary/<wbr>taxonomy.tsv</code></li><li><a href="#compare"><code>compare</code></a><p>All shares of all libraries in one table</p><code class="path">results/<wbr>compare/<wbr>proportions.tsv</code></li><li><a href="#compare"><code>compare</code></a><p>How well each two ways agree</p><code class="path">results/<wbr>compare/<wbr>correlations.tsv</code></li></ul></div></section>
+<section class="wrap bite"><h2>Modules</h2>
+<p class="measure">Each square is a tool. A module runs on its own, and brings the earlier ones along that it needs. Open one to see its tools, results and commands.</p>
+<ol class="strip" aria-label="The modules of MetaFungi"><li><a href="#metag" title="Does the MetaG project have everything?"><span class="cells" aria-hidden="true"><i class="none"></i></span><span class="label">metag</span></a></li><li><a href="#reference" title="Which organism does each protein of the databases come from?"><span class="cells" aria-hidden="true"><i data-tool="DIAMOND" title="DIAMOND"></i></span><span class="label">reference</span></a></li><li><a href="#read_taxaware" title="Who carries the enzymes, by the reads?"><span class="cells" aria-hidden="true"><i data-tool="DIAMOND" title="DIAMOND"></i></span><span class="label">read_taxaware</span></a></li><li><a href="#read_taxonomy" title="Who is there, by all reads?"><span class="cells" aria-hidden="true"><i data-tool="Kraken 2" title="Kraken 2"></i><i data-tool="Bracken" title="Bracken"></i><i data-tool="KMA" title="KMA"></i><i data-tool="CCMetagen" title="CCMetagen"></i></span><span class="label">read_taxonomy</span></a></li><li><a href="#contig_classify" title="Which contigs are fungal?"><span class="cells" aria-hidden="true"><i data-tool="Kraken 2" title="Kraken 2"></i></span><span class="label">contig_classify</span></a></li><li><a href="#contig_annotate" title="Which enzymes do the eukaryotic contigs have?"><span class="cells" aria-hidden="true"><i data-tool="MetaEuk" title="MetaEuk"></i><i data-tool="HMMER" title="HMMER"></i><i data-tool="DIAMOND" title="DIAMOND"></i></span><span class="label">contig_annotate</span></a></li><li><a href="#quantify" title="How many reads are behind each group and enzyme?"><span class="cells" aria-hidden="true"><i data-tool="SAMtools" title="SAMtools"></i><i data-tool="featureCounts" title="featureCounts"></i></span><span class="label">quantify</span></a></li><li><a href="#mag_annotate" title="Are there good fungal genomes?"><span class="cells" aria-hidden="true"><i data-tool="EukCC" title="EukCC"></i><i data-tool="BUSCO" title="BUSCO"></i></span><span class="label">mag_annotate</span></a></li><li><a href="#compare" title="Do the different ways agree?"><span class="cells" aria-hidden="true"><i class="none"></i></span><span class="label">compare</span></a></li></ol>
+<p class="mod-all" hidden><button type="button">Open all</button></p>
+<div class="mods"><details class="mod" id="metag"><summary><code>metag</code><span class="mq">Does the MetaG project have everything?</span><span class="mc">no tools</span></summary>
+<div class="mod-body"><div>
+<p>Looks for all results of MetaG that this pipeline reads, and names those that are missing.</p>
 
+<h3>Run it</h3><pre><code>bash run_Snakebite-MetaFungi.sh metag</code></pre>
+<p class="single">Or one part of it: <code>metag__contigs</code> <code>metag__eukaryote</code> <code>metag__reads</code> </p>
+
+</div>
+
+</div></details><details class="mod" id="reference"><summary><code>reference</code><span class="mq">Which organism does each protein of the databases come from?</span><span class="mc">1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Joins identical proteins, and gives each the taxonomy of all entries that it came from.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>reference/<wbr>taxaware/<wbr>&lt;database&gt;/<wbr>composition.tsv</code> <span>The groups of organisms in the database, the background for all shares</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-MetaFungi.sh reference</code></pre>
+<p class="single">Or one part of it: <code>reference__taxaware</code> </p>
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">DIAMOND</th><td class="num">2.1.8</td><td>Index of the proteins</td></tr></tbody></table></div>
+</div></details><details class="mod" id="read_taxaware"><summary><code>read_taxaware</code><span class="mq">Who carries the enzymes, by the reads?</span><span class="mc">1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Aligns the reads to the proteins, and decides by the best hit and all that are nearly as good.</p>
+<h3>Results</h3><ul class="results"><li class=first><code>results/<wbr>read_taxaware/<wbr>&lt;database&gt;/<wbr>summary/<wbr>taxonomy.tsv</code> <span>The share of each group of organisms, for each library</span></li><li><code>results/<wbr>read_taxaware/<wbr>&lt;database&gt;/<wbr>summary/<wbr>family.counts.tsv</code> <span>Enzyme families by libraries</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-MetaFungi.sh read_taxaware</code></pre>
+<p class="single">Or one part of it: <code>read_taxaware__diamond</code> </p>
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">DIAMOND</th><td class="num">2.1.8</td><td>Search of the reads against the proteins</td></tr></tbody></table></div>
+</div></details><details class="mod" id="read_taxonomy"><summary><code>read_taxonomy</code><span class="mq">Who is there, by all reads?</span><span class="mc">4 tools</span></summary>
+<div class="mod-body"><div>
+<p>Classifies the reads with a database that has many fungi.</p>
+<h3>Results</h3><ul class="results"><li class=first><code>results/<wbr>read_taxonomy/<wbr>profile/<wbr>&lt;database&gt;/<wbr>summary/<wbr>taxonomy.tsv</code> <span>The share of each group of organisms</span></li><li><code>results/<wbr>read_taxonomy/<wbr>profile/<wbr>&lt;database&gt;/<wbr>summary/<wbr>fungi_species.tsv</code> <span>Fungal species by libraries, and the same for the other ranks</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-MetaFungi.sh read_taxonomy</code></pre>
+<p class="single">Or one part of it: <code>read_taxonomy__kraken2</code> </p>
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">Kraken 2</th><td class="num">2.1.3</td><td>Classification of the reads</td></tr><tr><th scope="row">Bracken</th><td class="num">3.1</td><td>Abundances from the results of Kraken 2</td></tr><tr><th scope="row">KMA</th><td class="num">1.4.18</td><td>Mapping for CCMetagen, on request</td></tr><tr><th scope="row">CCMetagen</th><td class="num">1.5.0</td><td>A second opinion on the species, on request</td></tr></tbody></table></div>
+</div></details><details class="mod" id="contig_classify"><summary><code>contig_classify</code><span class="mq">Which contigs are fungal?</span><span class="mc">1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Lets the three tools of MetaG&#x27;s module vote on eukaryote or prokaryote, and finds the kingdom with Kraken 2.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>contig_classify/<wbr>labels/<wbr>&lt;assembly&gt;.tsv</code> <span>The label of each contig, with all votes</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-MetaFungi.sh contig_classify</code></pre>
+
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">Kraken 2</th><td class="num">2.1.3</td><td>The kingdom of each contig</td></tr></tbody></table></div>
+</div></details><details class="mod" id="contig_annotate"><summary><code>contig_annotate</code><span class="mq">Which enzymes do the eukaryotic contigs have?</span><span class="mc">3 tools</span></summary>
+<div class="mod-body"><div>
+<p>Predicts genes with introns on the eukaryotic contigs, and looks for CAZymes on all.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>contig_annotate/<wbr>cazy/<wbr>&lt;assembly&gt;.tsv</code> <span>The CAZyme genes, with their family and the group of organisms</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-MetaFungi.sh contig_annotate</code></pre>
+<p class="single">Or one part of it: <code>contig_annotate__taxaware</code> </p>
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">MetaEuk</th><td class="num">7</td><td>Genes on eukaryotic contigs</td></tr><tr><th scope="row">HMMER</th><td class="num">3.4</td><td>Search with the CAZyme profiles of dbCAN</td></tr><tr><th scope="row">DIAMOND</th><td class="num">2.1.8</td><td>The origin of each CAZyme</td></tr></tbody></table></div>
+</div></details><details class="mod" id="quantify"><summary><code>quantify</code><span class="mq">How many reads are behind each group and enzyme?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Counts the reads that MetaG mapped to the contigs.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>quantify/<wbr>contig_groups/<wbr>taxonomy.tsv</code> <span>Reads for each group of organisms</span></li><li><code>results/<wbr>quantify/<wbr>cazy/<wbr>summary/<wbr></code> <span>CAZymes by libraries, in the same form as from the reads</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-MetaFungi.sh quantify</code></pre>
+<p class="single">Or one part of it: <code>quantify__cazy</code> <code>quantify__contig_groups</code> </p>
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">SAMtools</th><td class="num"><span class=quiet>not given</span></td><td>Reads on each contig</td></tr><tr><th scope="row">featureCounts</th><td class="num">2.0.1</td><td>Reads on each CAZyme gene</td></tr></tbody></table></div>
+</div></details><details class="mod" id="mag_annotate"><summary><code>mag_annotate</code><span class="mq">Are there good fungal genomes?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Completeness and contamination of the eukaryotic genomes that REMAG found, with the labels of their contigs.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>mag_annotate/<wbr>summary/<wbr>&lt;assembly&gt;.bins.tsv</code> <span>One line for each genome, and whether it is a candidate for a fungus</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-MetaFungi.sh mag_annotate</code></pre>
+
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">EukCC</th><td class="num">2.1.3</td><td>Completeness and contamination</td></tr><tr><th scope="row">BUSCO</th><td class="num">5.7.1</td><td>Completeness by genes of fungi</td></tr></tbody></table></div>
+</div></details><details class="mod" id="compare"><summary><code>compare</code><span class="mq">Do the different ways agree?</span><span class="mc">no tools</span></summary>
+<div class="mod-body"><div>
+<p>Puts the shares of all ways next to each other, and compares how they change between the samples.</p>
+<h3>Results</h3><ul class="results"><li class=first><code>results/<wbr>compare/<wbr>proportions.tsv</code> <span>All shares of all libraries in one table</span></li><li class=first><code>results/<wbr>compare/<wbr>correlations.tsv</code> <span>How well each two ways agree</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-MetaFungi.sh compare</code></pre>
+
+
+</div>
+
+</div></details></div></section>
+<section class="wrap"><h2>The whole flow</h2><figure class="chart"><a href="../../img/flow-metafungi.png"><img src="../../img/flow-metafungi.png" alt="Flow diagram of MetaFungi" loading="lazy"></a><figcaption>Results of a MetaG project go through read, contig and genome routes that are compared at the end. The boxes without colour, on the left, are results of MetaG. Open the picture to see it in full size.</figcaption></figure></section>
+<section class="wrap halves bite"><div class="prose"><h2>How well is it tested?</h2><p><span class="state state-dev">In development</span></p><p>The flow of the pipeline was tested from start to end with stand-ins for the tools. Runs with real data on Roihu are going on.</p><p>A large database of soil organisms for Kraken 2 is being built for it. Treat its results as preliminary.</p></div>
+<div class="prose"><h2>What it isn't for</h2><ul><li>Reads without a MetaG project. Run MetaG first, with its module <code>eukaryote</code>.</li><li>Exact shares. A short read can fit a fungal and an animal protein equally well, and groups differ in how many CAZymes they carry. Compare samples with each other instead.</li></ul></div></section>
+<section class="wrap halves bite"><div class="prose"><h2>Get it</h2><p>The repository isn't public yet. <a href="../../about/#contact">Write to us</a> if you'd like to try it early.</p></div>
+<div class="prose"><h2>Where it comes from</h2><p>Built on the layout and the shared parts of <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG">MetaG</a>, and so MetaG&#x27;s history is part of its own. It is told there.</p></div></section>
 
 </main>
 <footer class="site">

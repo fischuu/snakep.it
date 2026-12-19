@@ -1,30 +1,31 @@
 <!--
 title: Pipelines
-description: All Snakebite pipelines: what they are for, how far they are, which version is the newest, and where to get them.
+description: All Snakebite pipelines, by the data that you have and by the question that you want to answer, with their modules, tools, versions and how well they are tested.
 -->
 <header class="wrap page-head bite">
   <h1>Pipelines</h1>
-  <p class="lead">Pick the question that you have. Each page says what goes in, what comes out, how well the pipeline is tested and how to get it.</p>
+  <p class="lead">Start with what you have, or with what you want to know. Each pipeline shows its modules as a row of squares, one for each tool, and its page has everything else.</p>
 </header>
 
-<section class="wrap">
-  <h2>In the shared format</h2>
-  {{pipelines}}
-  <div class="prose quiet" style="margin-top:1.2rem"><p>"In use" means that people get their results with it. "First runs" and "Tested on simulated data" mean what they say: it works, but look twice at what comes out, and tell us.</p></div>
+<section class="wrap bite">
+  {{finder}}
+  <h2 class="sr">In the shared format</h2>
+  {{catalogue}}
+  <p class="nothing" hidden>There is no pipeline for this yet. <a href="/about/#contact">Tell us</a> what you need, or look at the <a href="/roadmap/">roadmap</a>.</p>
+</section>
+
+<section class="wrap bite" id="older">
+  <h2>Older pipelines</h2>
+  <p class="measure">They still work as they always did, each with its own layout. <a href="/snakebite/">The standard</a> is what they will move to.</p>
+  {{older}}
 </section>
 
 <section class="wrap split bite">
   <div class="prose">
     <h2>How they fit together</h2>
-    <p><a href="/pipelines/qc/">QC</a> comes first, whatever the data are. It tells you on the day of the delivery whether something is wrong, while the provider can still do something about it.</p>
-    <p>Then comes the pipeline for your kind of data: <a href="/pipelines/metag/">MetaG</a> for shotgun metagenomes, <a href="/pipelines/wgs/">WGS</a> for whole genomes, <a href="/pipelines/rnaseq/">RNAseq</a> for gene expression, <a href="/pipelines/mirna/">miRNA</a> for small RNAs.</p>
-    <p><a href="/pipelines/metafungi/">MetaFungi</a> comes after MetaG. It reads a finished project and takes a closer look at the fungi in it.</p>
+    <p><a href="/pipelines/qc/">QC</a> comes first, whatever the data are. It tells you on the day of the delivery whether something is wrong, while the provider can still do something about it. Then comes the pipeline for your kind of data.</p>
+    <p>All end with tables and reports. Statistics on your research question, such as differential expression, are a step of their own. The pipelines give you clean tables to start from, not the paper.</p>
+    <p>"In use" means that people get their results with a pipeline. "First runs" and "Tested on simulated data" mean what they say: it works, but look twice at what comes out, and tell us.</p>
   </div>
-  <div class="note"><p><strong>All end with tables and reports.</strong></p><p>Statistics on your research question, such as differential expression, are a step of their own. The pipelines give you clean count tables to start from, not the paper.</p></div>
-</section>
-
-<section class="wrap">
-  <h2>Older pipelines</h2>
-  <p class="measure">They still work as they always did, each with its own layout. <a href="/snakebite/">The standard</a> is what they will move to.</p>
-  {{older}}
+  <div class="note"><p><strong>Looking for a tool?</strong></p><p>The <a href="/pipelines/tools/">list of all {{tool-count}} tools</a> says which pipeline has it, in which version, and what it does there.</p></div>
 </section>

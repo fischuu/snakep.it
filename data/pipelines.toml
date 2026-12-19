@@ -1,367 +1,79 @@
-# The pipelines, as they appear on the website. Texts may contain HTML.
+# Which pipelines and tools the website has. What it says about them comes from the pipelines themselves: each one describes itself in its
+# docs/pipeline.yaml, and collect.py reads that and more into data/collected/. Don't change anything there, it is overwritten.
 #
-# state    use | first | simulated | dev | moving | older   (the words for them are in build.py, STATES)
-# has      the parts of the standard that the pipeline has: "yes", "no", or a few words for "partly"
+# id       the address on the website, pipelines/<id>/
+# branch   where the shared format is, if that isn't main
 # private  true as long as not everybody can open the repository; the site then says so instead of linking
 
-[tools]
-snakekeeper = "0.9.0"
-snakenest = "0.3.0"
+[[tool]]
+id = "snakekeeper"
+repo = "Snakekeeper"
 
-[standard]
-layout = "Shared layout: modules, tools, configuration files"
-containers = "Every tool in a container"
-escalation = "More memory and time for a job that failed"
-reports = "A report for each module"
-checksums = "Checksums of all results"
-docs = "Documentation beyond the README"
-register = "Can be pulled, set up and started with Snakekeeper"
-
+[[tool]]
+id = "snakenest"
+repo = "Snakenest"
 
 [[pipeline]]
 id = "metag"
-name = "MetaG"
-title = "Snakebite-Holoruminant-MetaG"
 repo = "Snakebite-Holoruminant-MetaG"
-state = "use"
-version = "0.6.13"
-date = "18 December 2026"
-question = "Who lives in this sample, and what can they do?"
-input = "Paired short reads of shotgun metagenomes"
-lead = "Shotgun metagenomes from the reads to annotated genomes of single species: read-based profiles, assembly, binning, annotation and quantification."
-text = """
-<p>MetaG is the pipeline that the others are measured against: where two Snakebite pipelines differ, MetaG decides how it's done. It looks at a
-metagenome in three ways, and you can stop after any of them.</p>
-<ul>
-<li><strong>From the reads:</strong> which organisms and functions are in the sample, with Kraken 2, SingleM, MetaPhlAn, HUMAnN, sylph and others.</li>
-<li><strong>From the contigs:</strong> assembly with metaSPAdes or MEGAHIT, for one sample or several together, then genes and their functions.
-You can also bring your own assemblies, for example from long reads.</li>
-<li><strong>From the genomes:</strong> three binners, refined by MAGScoT and dereplicated by dRep, then quality, taxonomy and annotation of each genome.</li>
-</ul>
-<p>Host reads are removed first, one host genome after the other, so you can see how much each of them took. An optional module separates
-eukaryotic from prokaryotic contigs and bins the eukaryotic ones.</p>"""
-modules = [
-  ["reads", "Links the raw reads and checks them with FastQC"],
-  ["reference", "Prepares the host genomes"],
-  ["preprocess", "Trims the reads with fastp, and removes the hosts with Bowtie 2"],
-  ["read_annotate", "Taxonomy and functions directly from the reads"],
-  ["assemble", "Assembly, three binners, refined bins and one catalogue of genomes"],
-  ["contig_annotate", "Genes on the contigs, and their functions"],
-  ["mag_annotate", "Quality, taxonomy and annotation of the genomes"],
-  ["quantify", "How much of each genome and contig is in each sample"],
-  ["eukaryote", "Optional: eukaryotic contigs with Tiara, 4CAC and REMAG, and their bins"],
-]
-chart = "flow-metag.png"
-chart_alt = "from the reads through preprocessing to read annotation, assembly, contig annotation, MAG annotation and quantification"
-tested = """
-<p>It runs on Roihu, the national supercomputer at CSC in Finland. Release 0.6.0 came after a successful test run there. Several tools were also run on three public cow
-rumen samples (<a href="https://www.ebi.ac.uk/ena/browser/view/PRJEB21508">PRJEB21508</a>); the results are stored as tests in the repository.</p>
-<p>There is a <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/book/Snakebite-MetaG-book.pdf">handbook</a> of more than 450 pages. It explains Snakemake on a cluster from
-the start, then every tool and every rule. Terminal output in it comes from real runs. Output of the tools that need the largest databases is still missing there.</p>"""
-get = """
-<pre><code>git clone https://github.com/\\
-fischuu/Snakebite-Holoruminant-MetaG</code></pre>
-<p>Then follow the guides for <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/docs/02-Installation.md">installation</a>,
-<a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/docs/03-Setup.md">setup</a> and
-<a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/docs/04-Usage.md">usage</a>. The databases are large, more than 2 TB for all of them even when compressed, so get only those of the modules that you need.</p>"""
-origin = """
-<p>MetaG didn't start from scratch. Its development for the Holoruminant project began in 2024 from a fork of
-<a href="https://github.com/3d-omics/mg_assembly"><code>mg_assembly</code></a>, a workflow of the 3D'omics project written mainly by Jorge Langa, with
-contributions from Raphael Eisenhofer and Amalia Toffano. That code was re-implemented between August and November 2026, with AI assistance and knowing the earlier code.
-The overall flow, and the choice and order of the tools for assembly, binning and dereplication, still follow <code>mg_assembly</code>. If MetaG is useful to you, please credit <code>mg_assembly</code> too.
-The README of the repository <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG#provenance-and-acknowledgements">has the details</a>.</p>"""
-[pipeline.has]
-layout = "yes"
-containers = "yes"
-escalation = "yes"
-reports = "yes"
-checksums = "yes"
-docs = "yes"
-register = "yes"
-[pipeline.tools]
-"Reads" = ["FastQC", "fastp", "Bowtie 2", "SAMtools"]
-"Profiles from reads" = ["Kraken 2", "Krona", "SingleM", "MetaPhlAn", "HUMAnN", "phyloFlash", "sylph", "Nonpareil", "DIAMOND", "NCyc"]
-"Assembly and binning" = ["metaSPAdes", "MEGAHIT", "Prodigal", "HMMER", "CONCOCT", "MaxBin2", "MetaBAT 2", "MAGScoT", "dRep"]
-"Annotation" = ["CheckM2", "GTDB-Tk", "QUAST", "DRAM", "CAMPER", "eggNOG-mapper", "eggNOG 7", "Bakta", "PhyloPhlAn", "Proteinortho"]
-"Quantification" = ["CoverM", "featureCounts"]
-"Eukaryotes (optional)" = ["Tiara", "4CAC", "REMAG"]
-
 
 [[pipeline]]
 id = "qc"
-name = "QC"
-title = "Snakebite-QC"
 repo = "Snakebite-QC"
 private = true
-state = "first"
-version = "0.1.2"
-date = "19 December 2026"
-question = "Is this new delivery what was ordered, and can it be used?"
-input = "A delivery of short reads from Illumina or MGI sequencers, single or paired"
-lead = "Checks a new delivery of sequencing data on the day it arrives, and gives every library and sample a verdict: PASS, WARN or FAIL."
-text = """
-<p>Problems with a delivery are easy to solve in the first week and hard after a year. QC looks for them at once, for whole genomes, GBS, RNA-seq, small RNA,
-metagenomes, metatranscriptomes and amplicons, each with limits of its own.</p>
-<ul>
-<li><strong>The delivery:</strong> are all files there, do they match the provider's checksums, can every record be read?</li>
-<li><strong>The yield and the quality:</strong> usable reads against the order, base qualities, adapters, duplicates.</li>
-<li><strong>The contents:</strong> the expected organism, contamination, PhiX, rRNA.</li>
-<li><strong>The identity:</strong> does the sex fit the sheet, are two lanes of a sample really the same animal, was something delivered twice?</li>
-</ul>
-<p>The main report begins with the verdict and a list of all findings. A short text version is ready for an e-mail to the provider.</p>"""
-modules = [
-  ["reads", "Checksums, a check of every record, yields, lanes and indices"],
-  ["reference", "Indexes the genomes, shared between projects"],
-  ["quality", "FastQC and fastp on all reads, duplicates and library complexity"],
-  ["screen", "FastQ Screen against your genomes, and Kraken 2"],
-  ["mapping", "Mapping rate, insert sizes, errors, strandedness"],
-  ["identity", "Sex, mitochondrial haplotypes, swaps, files delivered twice"],
-  ["summary", "The verdict, MultiQC and the main report"],
-]
-chart = "flow-qc.svg"
-chart_alt = "a delivery is checked, subsampled, screened, mapped and identified, and all results lead to a verdict"
-tested = """
-<p>The whole pipeline ran with its real tools on a simulated delivery of 13 cows with planted errors: swapped lanes, a wrong sex, foreign reads, a truncated file, a wrong checksum and more.
-It found all of them. MultiQC couldn't be tried on the computer used for this, and the first runs on a cluster started in December 2026. It hasn't been proven on real deliveries yet.</p>"""
-get = """
-<p>The repository isn't public yet. <a href="/about/#contact">Write to us</a> if you'd like to try it early.</p>"""
-[pipeline.has]
-layout = "yes"
-containers = "yes"
-escalation = "yes"
-reports = "yes"
-checksums = "no"
-docs = "yes"
-register = "yes"
-[pipeline.tools]
-"Reads" = ["FastQC", "fastp", "preseq", "seqtk"]
-"Contents" = ["FastQ Screen", "Kraken 2"]
-"Mapping" = ["Bowtie 2", "SAMtools", "RSeQC"]
-"Identity" = ["Mash"]
-"Summary" = ["MultiQC"]
-
 
 [[pipeline]]
 id = "wgs"
-name = "WGS"
-title = "Snakebite-WGS"
 repo = "Snakebite-WGS"
 private = true
-state = "simulated"
-version = "0.4.1"
-date = "19 December 2026"
-question = "Which variants do these animals carry, and what do they do?"
-input = "Paired short reads of whole genomes, and a reference genome"
-lead = "SNPs, indels and structural variants of all samples together, with their effect on the genes, and with checks that find poor, swapped, related and contaminated samples."
-text = """
-<p>Made for cattle, and usable for any diploid species that has a reference genome.</p>
-<ul>
-<li><strong>Two ways to call:</strong> DeepVariant with GLnexus is the default. GATK is there for projects that ask for it, such as the 1000 Bull Genomes, and both can run side by side with a comparison.</li>
-<li><strong>Structural variants that can be compared:</strong> Manta and Delly search in each sample, and GraphTyper genotypes every site in all of them.</li>
-<li><strong>Checks before conclusions:</strong> depth, sex, relationships, errors in trios, inbreeding and contamination come together in one table. Nothing is removed without you.</li>
-<li><strong>Made for genomes that aren't human:</strong> you name the sex chromosomes (X and Y, Z and W, or none), and genomes with thousands of small contigs work.</li>
-</ul>"""
-modules = [
-  ["reads", "Links the raw reads and checks them with FastQC"],
-  ["reference", "Indexes the genome, checks the names of the chromosomes in all reference files, cuts the genome into parts"],
-  ["preprocess", "Removes adapters and poor reads with fastp"],
-  ["align", "Maps with bwa-mem2, joins lanes, marks duplicates, writes CRAM"],
-  ["qc", "Depth, sex by coverage, a verdict for each sample"],
-  ["call", "DeepVariant with GLnexus, or GATK, or both"],
-  ["variants", "Normalises, marks, names and counts the variants"],
-  ["sv", "Structural variants with Manta, Delly, Truvari and GraphTyper"],
-  ["annotate", "Consequences for the genes, with VEP"],
-  ["cohort", "Relationships, principal components, runs of homozygosity, contamination"],
-  ["validate", "Optional: accuracy against known variants or a SNP chip"],
-]
-chart = "flow-wgs.svg"
-chart_alt = "reads are trimmed and aligned, then small variants and structural variants are called, annotated and checked, and each module makes a report"
-chart_note = "The yellow steps are optional. Open the picture to see it in full size."
-tested = """
-<p>Three projects with simulated animals ran from start to end with the real tools, and all 32 comparisons with the variants that had been planted came out right. It has not been run with real animals or on a cluster yet.</p>"""
-get = """
-<p>The repository isn't public yet. <a href="/about/#contact">Write to us</a> if you'd like to try it early. Its predecessor,
-<a href="https://github.com/fischuu/Pipeline-WGS-VariantCalling">Pipeline-WGS-VariantCalling</a>, is public and follows the guidelines of the 1000 Bull Genomes.</p>"""
-origin = """
-<p>A new implementation of Pipeline-WGS-VariantCalling, with other tools in most steps. Layout, resource escalation and report code come from MetaG, and so does MetaG's history, see <a href="/pipelines/metag/">there</a>.</p>"""
-[pipeline.has]
-layout = "yes"
-containers = "yes"
-escalation = "yes"
-reports = "yes"
-checksums = "yes"
-docs = "yes"
-register = "yes"
-[pipeline.tools]
-"Reads and alignment" = ["FastQC", "fastp", "bwa-mem2", "SAMtools", "mosdepth", "MultiQC"]
-"Small variants" = ["DeepVariant", "GLnexus", "GATK", "BCFtools"]
-"Structural variants" = ["Manta", "Delly", "Truvari", "GraphTyper"]
-"Interpretation and checks" = ["VEP", "PLINK 2", "RTG Tools"]
-
 
 [[pipeline]]
 id = "metafungi"
-name = "MetaFungi"
-title = "Snakebite-MetaFungi"
 repo = "Snakebite-MetaFungi"
 private = true
-state = "dev"
-version = "0.1.15"
-date = "23 November 2026"
-question = "How much of this metagenome, and of its enzymes, is fungal?"
-input = "A finished MetaG project with its eukaryote module"
-lead = "Takes a finished MetaG project and asks which part of the signal comes from fungi, above all for the enzymes that break down carbohydrates (CAZymes)."
-text = """
-<p>Most metagenome tools are made for bacteria, and fungi are easily missed or counted as something else. MetaFungi therefore answers the same question along several independent routes, and then
-compares them sample by sample:</p>
-<ul>
-<li>reads that hit CAZymes, split by the organism that the protein comes from;</li>
-<li>the community from the reads, with fungi down to the species;</li>
-<li>contigs labelled as eukaryotic or prokaryotic, and their kingdom;</li>
-<li>genes on eukaryotic contigs with MetaEuk, where a gene finder for bacteria would cut them into pieces;</li>
-<li>eukaryotic genomes from REMAG, checked with EukCC and BUSCO.</li>
-</ul>
-<p>It only reads the MetaG project and never writes there.</p>"""
-modules = [
-  ["reference", "Databases that know the taxonomy of each protein"],
-  ["read_taxaware", "Reads that hit CAZymes, by the origin of the protein"],
-  ["read_taxonomy", "The community from the reads, with Kraken 2 and Bracken"],
-  ["contig_classify", "Eukaryote or prokaryote, and the kingdom, for each contig"],
-  ["contig_annotate", "Eukaryotic genes with MetaEuk, and CAZymes on the contigs"],
-  ["quantify", "Reads and CAZymes per group of organisms"],
-  ["mag_annotate", "Quality of the eukaryotic genomes"],
-  ["compare", "All routes next to each other, per sample"],
-]
-chart = "flow-metafungi.png"
-chart_alt = "results of a MetaG project go through read, contig and genome routes that are compared at the end"
-chart_note = "The boxes without colour, on the left, are results of MetaG. Open the picture to see it in full size."
-tested = """
-<p>The flow of the pipeline was tested from start to end with stand-ins for the tools. Runs with real data on Roihu are going on, and a large database of soil organisms for Kraken 2 is being built for it. Treat its results as preliminary.</p>"""
-get = """
-<p>The repository isn't public yet. <a href="/about/#contact">Write to us</a> if you work on fungi in metagenomes and would like to hear more.</p>"""
-[pipeline.has]
-layout = "yes"
-containers = "yes"
-escalation = "yes"
-reports = "one for all"
-checksums = "no"
-docs = "yes"
-register = "yes"
-[pipeline.tools]
-"Reads" = ["DIAMOND", "Kraken 2", "Bracken", "KMA", "CCMetagen"]
-"Contigs" = ["MetaEuk", "HMMER", "dbCAN", "SAMtools", "featureCounts"]
-"Genomes" = ["EukCC", "BUSCO"]
-
 
 [[pipeline]]
 id = "rnaseq"
-name = "RNAseq"
-title = "Snakebite-RNAseq"
 repo = "Snakebite-RNAseq"
-state = "moving"
-version = "1.0.4"
-date = "17 November 2026"
-question = "Which genes are active, and how strongly?"
-input = "Paired reads of bulk RNA-seq, one or several lanes per sample"
-lead = "Bulk RNA-seq from the reads to gene counts: trimming, optional decontamination, alignment with STAR, transcript assembly and quantification."
-text = """
-<p>One of the oldest Snakebite pipelines, rewritten in 2026 to follow the shared format. Reads can be cleaned against any number of genomes first, one after the other, and a switch changes the
-alignment to suit metatranscriptomes. StringTie assembles transcripts over all samples, and featureCounts counts. RSEM is there if you ask for it.</p>"""
-modules = [
-  ["reads", "Links the raw reads and checks them"],
-  ["reference", "Prepares genome and annotation"],
-  ["preprocess", "Joins the lanes and trims with fastp"],
-  ["decontaminate", "Optional: removes reads of other genomes, with STAR"],
-  ["align", "Aligns to genome and transcriptome with STAR"],
-  ["assemble", "Transcripts of all samples with StringTie"],
-  ["quantify", "Counts with featureCounts, on demand also RSEM"],
-  ["report", "One HTML report"],
-]
-tested = """
-<p>The version in the shared format passed dry runs and tests of its retry logic on a small test cluster. Its README says it clearly: under development, and possibly not stable yet.</p>"""
-get = """
-<p>The shared format is on a branch of its own for now. The default branch still has the layout of 2024.</p>
-<pre><code>git clone -b fix/retry-escalation \\
-  https://github.com/fischuu/Snakebite-RNAseq.git</code></pre>"""
-[pipeline.has]
-layout = "on a branch"
-containers = "yes"
-escalation = "on a branch"
-reports = "one for all"
-checksums = "no"
-docs = "no"
-register = "no"
-[pipeline.tools]
-"Reads" = ["FastQC", "MultiQC", "fastp"]
-"Alignment and transcripts" = ["STAR", "StringTie"]
-"Counts" = ["featureCounts", "RSEM"]
-
+branch = "fix/retry-escalation"
 
 [[pipeline]]
 id = "mirna"
-name = "miRNA"
-title = "Snakebite-miRNA"
 repo = "Snakebite-miRNA"
-state = "moving"
-version = "1.0.6"
-date = "17 November 2026"
-question = "Which small RNAs are there, known and new?"
-input = "Reads of small RNA sequencing"
-lead = "Small RNA sequencing from the reads to counts of microRNAs and genes, with a search for microRNAs that nobody has described yet."
-text = """
-<p>Adapters are trimmed by the protocol that you name, reads from tRNA and PhiX are taken out and counted, and the rest is aligned to the microRNAs of miRBase for your species and to the genome. Places in the genome with
-the coverage of a microRNA, but without a known one, are reported as candidates.</p>"""
-modules = [
-  ["reads", "Links the raw reads and checks them"],
-  ["reference", "miRBase for your species, tRNA, PhiX and the genome"],
-  ["preprocess", "Trims by the protocol of the library"],
-  ["decontaminate", "Takes out tRNA and PhiX"],
-  ["align", "Aligns to miRBase and the genome, with Bowtie and STAR"],
-  ["novel_mirna", "Candidates for new microRNAs from the coverage"],
-  ["quantify", "Counts of microRNAs and genes"],
-]
-tested = """
-<p>Rewritten to the shared format in 2026, with a report for each module. The retry logic was tested on a small test cluster. Corrections of the counting are prepared for the next update.</p>"""
-get = """
-<p>The shared format is on a branch of its own for now.</p>
-<pre><code>git clone -b fix/retry-escalation \\
-  https://github.com/fischuu/Snakebite-miRNA.git</code></pre>"""
-[pipeline.has]
-layout = "on a branch"
-containers = "yes"
-escalation = "on a branch"
-reports = "yes"
-checksums = "no"
-docs = "no"
-register = "no"
-[pipeline.tools]
-"Reads" = ["FastQC", "MultiQC", "cutadapt", "SeqKit"]
-"Alignment" = ["Bowtie", "STAR", "SAMtools"]
-"Counts and candidates" = ["featureCounts", "BEDTools"]
+branch = "fix/retry-escalation"
 
 
-# Pipelines that don't have the shared format. `plan` says what happens with them
+# Pipelines that don't have the shared format, and so can't describe themselves. `plan` says what happens with them.
+# `data` and `topics` take the same words as docs/pipeline.yaml, see there
 
 [[older]]
 name = "Snakebite-GBS"
+data = ["GBS"]
+topics = ["variants"]
 repo = "Snakebite-GBS"
 what = "Genotyping by sequencing, with and without a reference genome"
 plan = "Stays as it is for now, to be converted later"
 
 [[older]]
 name = "Snakebite-Long_metaG"
+data = ["shotgun metagenome", "long reads"]
+topics = ["community", "genomes"]
 repo = "Snakebite-Long_metaG"
 what = "Metagenomes from long reads, alone or together with short ones; its assemblies can go into MetaG"
 plan = "To be converted later"
 
 [[older]]
 name = "Snakebite-ONTQC"
+data = ["long reads"]
+topics = ["data quality"]
 repo = "Snakebite-ONTQC"
 what = "Quality control of Oxford Nanopore reads"
 plan = "To be converted later, next to QC for short reads"
 
 [[older]]
 name = "Snakebite-metaT"
+data = ["metatranscriptome"]
+topics = ["function", "expression"]
 repo = "Snakebite-metaT"
 private = true
 what = "Metatranscriptomes"
@@ -369,12 +81,16 @@ plan = "To be converted later"
 
 [[older]]
 name = "Snakebite-LabQC"
+data = ["whole genome"]
+topics = ["data quality"]
 repo = "Snakebite-LabQC"
 what = "Quality control of incoming data"
 plan = "Replaced by QC"
 
 [[older]]
 name = "Snakebite-Metagenomics"
+data = ["shotgun metagenome"]
+topics = ["community", "genomes"]
 repo = "Snakebite-Metagenomics"
 what = "The first metagenome pipeline of this site"
 plan = "Replaced by MetaG"

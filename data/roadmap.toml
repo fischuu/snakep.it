@@ -12,6 +12,10 @@ title = "One format for all pipelines"
 text = "The same modules, names, configuration files and retries. Worked out in MetaG, and followed by QC, WGS and MetaFungi; RNAseq and miRNA have it on a branch."
 [[column.item]]
 part = "bite"
+title = "Pipelines that describe themselves"
+text = "Each one says what it answers, what its modules are for and how well it is tested. The <a href=\"/pipelines/\">catalogue</a> on this site is made from it."
+[[column.item]]
+part = "bite"
 title = "MetaG 0.6"
 text = "Runs on CSC's Roihu. With a PDF report for each module, checksums of all results, and a handbook of more than 450 pages."
 [[column.item]]

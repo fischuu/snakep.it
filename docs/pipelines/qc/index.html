@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Snakebite-QC · Snakepit</title>
-<meta name="description" content="Checks a new delivery of sequencing data on the day it arrives, and gives every library and sample a verdict: PASS, WARN or FAIL.">
+<meta name="description" content="Checks a new delivery of sequencing data on the day it arrives, and gives every library and sample a verdict, PASS, WARN or FAIL.">
 <link rel="canonical" href="http://snakep.it/pipelines/qc/">
 <meta property="og:title" content="Snakebite-QC · Snakepit">
-<meta property="og:description" content="Checks a new delivery of sequencing data on the day it arrives, and gives every library and sample a verdict: PASS, WARN or FAIL.">
+<meta property="og:description" content="Checks a new delivery of sequencing data on the day it arrives, and gives every library and sample a verdict, PASS, WARN or FAIL.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="http://snakep.it/img/deck-intro.png">
 <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
@@ -29,30 +29,89 @@
 <header class="wrap page-head bite">
   <p class="crumb"><a href="../../pipelines/">Pipelines</a></p>
   <h1>Snakebite-QC</h1>
-  <p class="lead">Checks a new delivery of sequencing data on the day it arrives, and gives every library and sample a verdict: PASS, WARN or FAIL.</p>
+  <p class="lead">Is this new delivery what was ordered, and can it be used?</p>
 </header>
 <div class="wrap split">
-  <div class="prose"><p>Problems with a delivery are easy to solve in the first week and hard after a year. QC looks for them at once, for whole genomes, GBS, RNA-seq, small RNA,
-metagenomes, metatranscriptomes and amplicons, each with limits of its own.</p>
-<ul>
-<li><strong>The delivery:</strong> are all files there, do they match the provider's checksums, can every record be read?</li>
-<li><strong>The yield and the quality:</strong> usable reads against the order, base qualities, adapters, duplicates.</li>
-<li><strong>The contents:</strong> the expected organism, contamination, PhiX, rRNA.</li>
-<li><strong>The identity:</strong> does the sex fit the sheet, are two lanes of a sample really the same animal, was something delivered twice?</li>
-</ul>
-<p>The main report begins with the verdict and a list of all findings. A short text version is ready for an e-mail to the provider.</p></div>
-  <dl class="facts"><div><dt>State</dt><dd><span class="state state-first">First runs</span></dd></div><div><dt>Version</dt><dd>0.1.2 <span class="quiet">(19 December 2026)</span></dd></div><div><dt>Input</dt><dd>A delivery of short reads from Illumina or MGI sequencers, single or paired</dd></div><div><dt>Code</dt><dd><span class="quiet">Not public yet</span></dd></div><div><dt>In Snakekeeper</dt><dd>Yes</dd></div></dl>
+  <div class="prose"><p>Checks a new delivery of sequencing data on the day it arrives, and gives every library and sample a verdict, PASS, WARN or FAIL.</p><p>Problems with a delivery are easy to solve in the first weeks and hard after a year. QC looks for them at once, with limits of its own for each kind of library. Many duplicates are bad news for a whole genome, and normal for RNA.</p><p>The main report begins with the verdict and a list of all findings. A short text version is ready for an e-mail to the provider.</p><ul><li><strong>The delivery:</strong> are all files there, do they match the provider&#x27;s checksums, can every record be read?</li><li><strong>The yield and the quality:</strong> usable reads against the order, base qualities, adapters, duplicates.</li><li><strong>The contents:</strong> the expected organism, contamination, PhiX, rRNA.</li><li><strong>The identity:</strong> does the sex fit the sheet, are two lanes of a sample really the same animal, was something delivered twice?</li></ul></div>
+  <dl class="facts"><div><dt>State</dt><dd><span class="state state-first">First runs</span></dd></div><div><dt>Version</dt><dd>0.1.2 <span class="quiet">(19 December 2026)</span></dd></div><div><dt>For</dt><dd>Whole genomes, GBS, RNA-seq, Small RNA, Shotgun metagenomes, Metatranscriptomes, Amplicons</dd></div><div><dt>Code</dt><dd><span class="quiet">Not public yet</span></dd></div><div><dt>In Snakekeeper</dt><dd>Yes</dd></div></dl>
 </div>
-<section class="wrap"><h2>Modules</h2>
-<p class="measure">Each module runs on its own, and brings the earlier ones along that it needs.</p>
-<div class="scroll"><table class="mods"><tbody><tr><th scope="row"><code>reads</code></th><td>Checksums, a check of every record, yields, lanes and indices</td></tr><tr><th scope="row"><code>reference</code></th><td>Indexes the genomes, shared between projects</td></tr><tr><th scope="row"><code>quality</code></th><td>FastQC and fastp on all reads, duplicates and library complexity</td></tr><tr><th scope="row"><code>screen</code></th><td>FastQ Screen against your genomes, and Kraken 2</td></tr><tr><th scope="row"><code>mapping</code></th><td>Mapping rate, insert sizes, errors, strandedness</td></tr><tr><th scope="row"><code>identity</code></th><td>Sex, mitochondrial haplotypes, swaps, files delivered twice</td></tr><tr><th scope="row"><code>summary</code></th><td>The verdict, MultiQC and the main report</td></tr></tbody></table></div></section>
-<section class="wrap"><h2>From the input to the reports</h2><figure class="chart"><a href="../../img/flow-qc.svg"><img src="../../img/flow-qc.svg" alt="Flow diagram of QC: a delivery is checked, subsampled, screened, mapped and identified, and all results lead to a verdict" loading="lazy"></a><figcaption>Open the picture to see it in full size.</figcaption></figure></section>
-<section class="wrap split"><div class="prose"><h2>How well is it tested?</h2><p>The whole pipeline ran with its real tools on a simulated delivery of 13 cows with planted errors: swapped lanes, a wrong sex, foreign reads, a truncated file, a wrong checksum and more.
-It found all of them. MultiQC couldn't be tried on the computer used for this, and the first runs on a cluster started in December 2026. It hasn't been proven on real deliveries yet.</p></div>
-<div class="prose"><h2>Get it</h2><p>The repository isn't public yet. <a href="../../about/#contact">Write to us</a> if you'd like to try it early.</p></div></section>
-<section class="wrap"><h2>Tools inside</h2><dl class="tools"><div><dt>Reads</dt><dd>FastQC, fastp, preseq, seqtk</dd></div><div><dt>Contents</dt><dd>FastQ Screen, Kraken 2</dd></div><div><dt>Mapping</dt><dd>Bowtie 2, SAMtools, RSeQC</dd></div><div><dt>Identity</dt><dd>Mash</dd></div><div><dt>Summary</dt><dd>MultiQC</dd></div></dl>
-<p class="measure quiet">All of them run in containers. Please cite the tools that you use; the reports list them.</p></section>
+<section class="wrap halves bite"><div class="prose"><h2>What goes in</h2><ul><li>The folder of a delivery from an Illumina or MGI sequencer, with single or paired reads</li><li>A sample sheet. What was ordered, the provider&#x27;s checksums, the sexes and the indices are optional, and each of them makes another check possible</li></ul>
+<p>You also need:</p><ul><li>Genomes to screen against, such as the host, human and PhiX. Their indexes are made once and shared by all projects.</li><li>A Kraken 2 database. One of 8 GB is enough.</li></ul>
+<p class="quiet">Columns of the sample sheet: <code>sample_id</code> <code>library_id</code> <code>forward_filename</code> <code>reverse_filename</code> <code>forward_adapter</code> <code>reverse_adapter</code> <code>forward_md5</code> <code>reverse_md5</code> <code>assay</code> <code>expected_reads</code> <code>expected_gb</code> <code>index</code> <code>sex</code> <code>group</code></p></div>
+<div><h2>What to look at first</h2><ul class="firsts"><li><a href="#summary"><code>summary</code></a><p>The verdict, what needs attention, and all topics in brief</p><code class="path">Rreports/<wbr>summary.pdf</code></li><li><a href="#summary"><code>summary</code></a><p>The same in a few lines, for an e-mail</p><code class="path">results/<wbr>summary/<wbr>verdict.txt</code></li><li><a href="#summary"><code>summary</code></a><p>Every check of every library, with its limits</p><code class="path">results/<wbr>summary/<wbr>checks.tsv</code></li></ul></div></section>
+<section class="wrap bite"><h2>Modules</h2>
+<p class="measure">Each square is a tool. A module runs on its own, and brings the earlier ones along that it needs. Open one to see its tools, results and commands.</p>
+<ol class="strip" aria-label="The modules of QC"><li><a href="#reads" title="Are all files there and intact?"><span class="cells" aria-hidden="true"><i data-tool="md5sum" title="md5sum"></i><i data-tool="seqtk" title="seqtk"></i></span><span class="label">reads</span></a></li><li><a href="#reference" title="Are the genomes ready?"><span class="cells" aria-hidden="true"><i data-tool="Bowtie 2" title="Bowtie 2"></i></span><span class="label">reference</span></a></li><li><a href="#quality" title="Are the bases good, and is there enough that is new?"><span class="cells" aria-hidden="true"><i data-tool="FastQC" title="FastQC"></i><i data-tool="fastp" title="fastp"></i><i data-tool="preseq" title="preseq"></i></span><span class="label">quality</span></a></li><li><a href="#screen" title="Do the reads come from the organism that was ordered?"><span class="cells" aria-hidden="true"><i data-tool="FastQ Screen" title="FastQ Screen"></i><i data-tool="Bowtie 2" title="Bowtie 2"></i><i data-tool="Kraken 2" title="Kraken 2"></i></span><span class="label">screen</span></a></li><li><a href="#mapping" title="Do the reads fit the genome?"><span class="cells" aria-hidden="true"><i data-tool="Bowtie 2" title="Bowtie 2"></i><i data-tool="SAMtools" title="SAMtools"></i><i data-tool="RSeQC" title="RSeQC"></i></span><span class="label">mapping</span></a></li><li><a href="#identity" title="Is each library the sample that the sheet says?"><span class="cells" aria-hidden="true"><i data-tool="Mash" title="Mash"></i><i data-tool="SAMtools" title="SAMtools"></i></span><span class="label">identity</span></a></li><li><a href="#summary" title="Can the delivery be accepted?"><span class="cells" aria-hidden="true"><i data-tool="MultiQC" title="MultiQC"></i></span><span class="label">summary</span></a></li></ol>
+<p class="mod-all" hidden><button type="button">Open all</button></p>
+<div class="mods"><details class="mod" id="reads"><summary><code>reads</code><span class="mq">Are all files there and intact?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Computes the checksums, reads every record of every file once, and draws a random subsample of each library for the modules that don&#x27;t need all reads.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>reads/<wbr>tables/<wbr>units.tsv</code> <span>One line for each library, with the state of its files</span></li><li><code>results/<wbr>reads/<wbr>tables/<wbr>samples.tsv</code> <span>What arrived of each sample</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-QC.sh reads</code></pre>
 
+<p class="quiet">The report is <code>Rreports/reads.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">md5sum</th><td class="num">9.1</td><td>Checksums of the delivered files</td></tr><tr><th scope="row"><a href="https://github.com/lh3/seqtk">seqtk</a></th><td class="num">1.5-r133</td><td>Random subsample of each library</td></tr></tbody></table></div>
+</div></details><details class="mod" id="reference"><summary><code>reference</code><span class="mq">Are the genomes ready?</span><span class="mc">1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Builds the Bowtie 2 indexes in a folder that all projects share.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>reference/<wbr>tables/<wbr>genomes.tsv</code> <span>The genomes that were used</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-QC.sh reference</code></pre>
+
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1038/nmeth.1923">Bowtie 2</a></th><td class="num">2.5.1</td><td>Indices of the genomes</td></tr></tbody></table></div>
+</div></details><details class="mod" id="quality"><summary><code>quality</code><span class="mq">Are the bases good, and is there enough that is new?</span><span class="mc">3 tools</span></summary>
+<div class="mod-body"><div>
+<p>FastQC and fastp on all reads, and an estimate of how much more sequencing would still bring.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>quality/<wbr>tables/<wbr>fastp.tsv</code> <span>Yield, quality, adapters and duplicates of each library</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-QC.sh quality</code></pre>
+<p class="single">Or one part of it: <code>quality__complexity</code> <code>quality__fastp</code> <code>quality__fastqc</code> </p>
+<p class="quiet">The report is <code>Rreports/quality.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a></th><td class="num">0.13.0</td><td>Quality of all reads</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/bty560">fastp</a></th><td class="num">1.4.0</td><td>Filters, adapters, duplication and insert sizes, without writing reads</td></tr><tr><th scope="row"><a href="https://doi.org/10.1038/nmeth.2375">preseq</a></th><td class="num">3.2.0</td><td>Library complexity</td></tr></tbody></table></div>
+</div></details><details class="mod" id="screen"><summary><code>screen</code><span class="mq">Do the reads come from the organism that was ordered?</span><span class="mc">3 tools</span></summary>
+<div class="mod-body"><div>
+<p>Maps the subsample to all your genomes with FastQ Screen, and classifies it with Kraken 2.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>screen/<wbr>tables/<wbr>screen_summary.tsv</code> <span>The expected organism and the foreign reads in each library</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-QC.sh screen</code></pre>
+<p class="single">Or one part of it: <code>screen__fastq_screen</code> <code>screen__kraken2</code> </p>
+<p class="quiet">The report is <code>Rreports/screen.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.12688/f1000research.15931.2">FastQ Screen</a></th><td class="num">0.16.0</td><td>The share of each genome in a subsample</td></tr><tr><th scope="row"><a href="https://doi.org/10.1038/nmeth.1923">Bowtie 2</a></th><td class="num">2.5.4</td><td>The aligner of FastQ Screen</td></tr><tr><th scope="row"><a href="https://doi.org/10.1186/s13059-019-1891-0">Kraken 2</a></th><td class="num">2.17.2</td><td>Taxonomic classification of a subsample</td></tr></tbody></table></div>
+</div></details><details class="mod" id="mapping"><summary><code>mapping</code><span class="mq">Do the reads fit the genome?</span><span class="mc">3 tools</span></summary>
+<div class="mod-body"><div>
+<p>Mapping rate, insert sizes, errors, reads on each chromosome, and the strandedness of RNA. It does nothing without a reference genome.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>mapping/<wbr>tables/<wbr>mapping.tsv</code> <span>The numbers for each library</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-QC.sh mapping</code></pre>
+<p class="single">Or one part of it: <code>mapping__bowtie2</code> <code>mapping__rseqc</code> <code>mapping__samtools</code> </p>
+<p class="quiet">The report is <code>Rreports/mapping.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1038/nmeth.1923">Bowtie 2</a></th><td class="num">2.5.1</td><td>Mapping a subsample to the reference genome</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/gigascience/giab008">SAMtools</a></th><td class="num">1.25</td><td>Mapping statistics, reads per chromosome, consensus of the mitochondrion</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/bts356">RSeQC</a></th><td class="num">5.0.6</td><td>Strandedness of RNA libraries</td></tr></tbody></table></div>
+</div></details><details class="mod" id="identity"><summary><code>identity</code><span class="mq">Is each library the sample that the sheet says?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Compares the libraries with each other and with the sheet, by sex, mitochondrion, index and similarity.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>identity/<wbr>tables/<wbr>sex.tsv</code> <span>The sex by the reads, next to the one in the sheet</span></li><li><code>results/<wbr>identity/<wbr>tables/<wbr>duplicates.tsv</code> <span>Files or reads that came twice</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-QC.sh identity</code></pre>
+<p class="single">Or one part of it: <code>identity__mash</code> </p>
+<p class="quiet">The report is <code>Rreports/identity.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1186/s13059-016-0997-x">Mash</a></th><td class="num">2.3</td><td>Similarity of the libraries</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/gigascience/giab008">SAMtools</a></th><td class="num">1.25</td><td>Consensus of the mitochondrion</td></tr></tbody></table></div>
+</div></details><details class="mod" id="summary"><summary><code>summary</code><span class="mq">Can the delivery be accepted?</span><span class="mc">1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Compares everything with the limits of your kind of library, gives the verdict, and puts all tools into one MultiQC page.</p>
+<h3>Results</h3><ul class="results"><li class=first><code>Rreports/<wbr>summary.pdf</code> <span>The verdict, what needs attention, and all topics in brief</span></li><li class=first><code>results/<wbr>summary/<wbr>verdict.txt</code> <span>The same in a few lines, for an e-mail</span></li><li class=first><code>results/<wbr>summary/<wbr>checks.tsv</code> <span>Every check of every library, with its limits</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-QC.sh summary</code></pre>
+<p class="single">Or one part of it: <code>summary__multiqc</code> <code>summary__verdict</code> </p>
+<p class="quiet">The report is <code>Rreports/summary.pdf</code></p>
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btw354">MultiQC</a></th><td class="num">1.35</td><td>All tools in one interactive page</td></tr></tbody></table></div>
+</div></details></div></section>
+<section class="wrap"><h2>The whole flow</h2><figure class="chart"><a href="../../img/flow-qc.svg"><img src="../../img/flow-qc.svg" alt="Flow diagram of QC" loading="lazy"></a><figcaption>A delivery is checked, subsampled, screened, mapped and identified, and all results lead to a verdict. Open the picture to see it in full size.</figcaption></figure></section>
+<section class="wrap halves bite"><div class="prose"><h2>How well is it tested?</h2><p><span class="state state-first">First runs</span></p><p>The whole pipeline ran with its real tools on a simulated delivery of 13 cows with planted errors, such as swapped lanes, a wrong sex, foreign reads, a truncated file and a wrong checksum. It found all of them.</p><p>The first runs on a cluster started in December 2026. It hasn&#x27;t been proven on real deliveries yet.</p></div>
+<div class="prose"><h2>What it isn't for</h2><ul><li>Long reads. Checks and limits are made for Illumina and MGI.</li><li>A final word on who a sample is. One million reads show a wrong sex or a swapped lane, but not the individual.</li><li>Cleaning the data. QC writes no reads, the pipeline for your kind of data trims them.</li></ul></div></section>
+<section class="wrap halves bite"><div class="prose"><h2>Get it</h2><p>The repository isn't public yet. <a href="../../about/#contact">Write to us</a> if you'd like to try it early.</p></div>
+<div class="prose"></div></section>
 
 </main>
 <footer class="site">

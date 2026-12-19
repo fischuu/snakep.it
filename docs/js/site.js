@@ -5,7 +5,7 @@ document.documentElement.classList.add("js");
 // Opened from the disk, a link to a folder would show its list of files
 if (location.protocol === "file:") {
   for (const a of document.querySelectorAll("a[href]")) {
-    const m = a.getAttribute("href").match(/^(?!https?:|mailto:|#)([^#?]*\/)(#.*)?$/);
+    const m = a.getAttribute("href").match(/^(?!https?:|mailto:|#)([^#?]*\/)([?#].*)?$/);
     if (m) a.setAttribute("href", m[1] + "index.html" + (m[2] || ""));
   }
 }
@@ -59,6 +59,82 @@ if (esc) {
   slider.addEventListener("input", show);
   esc.hidden = false;
   show();
+}
+
+// ---- the catalogue of pipelines --------------------------------------------------------------------------------------
+const plain = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");  // so that "kraken2" also finds "Kraken 2"
+const finds = (text, tools, query) => query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => text.includes(w)) || (plain(query) !== "" && tools.some((t) => plain(t).includes(plain(query))));
+const finder = document.querySelector(".finder");
+if (finder) {
+  const input = finder.querySelector("input"), entries = [...document.querySelectorAll(".entry")], old = document.getElementById("older");
+  const state = { data: "", topics: "" }, reset = finder.querySelector(".reset"), chips = [...finder.querySelectorAll(".chips button")];
+  const show = () => {
+    const q = input.value.trim();
+    let n = 0;
+    for (const e of entries) {
+      const ok = (!state.data || e.dataset.data.split("|").includes(state.data)) && (!state.topics || e.dataset.topics.split("|").includes(state.topics)) && (!q || finds(e.dataset.text, [...e.querySelectorAll("[data-tool]")].map((i) => i.dataset.tool), q));
+      e.hidden = !ok;
+      n += ok;
+      const where = new Map(), hits = e.querySelector(".hits");
+      if (!hits) continue;
+      for (const i of e.querySelectorAll(".strip i[data-tool]")) {
+        const hit = plain(q).length > 1 && plain(i.dataset.tool).includes(plain(q));
+        i.classList.toggle("hit", hit);
+        if (hit) where.set(i.dataset.tool, [...(where.get(i.dataset.tool) || []), i.closest("a").querySelector(".label").textContent]);
+      }
+      e.classList.toggle("searching", where.size > 0);
+      hits.hidden = !where.size;
+      hits.textContent = [...where].map(([tool, modules]) => `${tool} in ${modules.join(", ")}`).join("; ");
+    }
+    for (const b of chips) b.setAttribute("aria-pressed", state[b.dataset.key] === b.dataset.value);
+    const any = !!(q || state.data || state.topics);
+    old.hidden = any && !old.querySelector(".entry:not([hidden])");
+    document.querySelector(".nothing").hidden = n > 0;
+    finder.querySelector("[role=status]").textContent = any ? `${n} of ${entries.length} pipelines` : `${entries.length} pipelines`;
+    reset.hidden = !any;
+    const ask = new URLSearchParams(Object.entries({ ...state, q }).filter((x) => x[1]));
+    try { history.replaceState(null, "", location.pathname + (any ? "?" + ask : "") + location.hash); } catch { /* not possible from the disk */ }
+  };
+  const asked = new URLSearchParams(location.search);
+  for (const b of chips) if (asked.get(b.dataset.key) === b.dataset.value) state[b.dataset.key] = b.dataset.value;
+  input.value = asked.get("q") || "";
+  finder.addEventListener("click", (e) => {
+    const b = e.target.closest(".chips button");
+    if (b) state[b.dataset.key] = state[b.dataset.key] === b.dataset.value ? "" : b.dataset.value;
+    else if (e.target === reset) { state.data = state.topics = input.value = ""; input.focus(); }
+    else return;
+    show();
+  });
+  finder.addEventListener("submit", (e) => e.preventDefault());
+  input.addEventListener("input", show);
+  finder.hidden = false;
+  show();
+}
+const toolSearch = document.querySelector("[data-filter=tools]");
+if (toolSearch) {
+  const input = toolSearch.querySelector("input"), rows = [...document.querySelectorAll(".tool-index tbody tr")], said = toolSearch.querySelector("[role=status]");
+  input.addEventListener("input", () => {
+    let n = 0;
+    for (const r of rows) { r.hidden = input.value.trim() !== "" && !finds(r.dataset.text, [r.cells[0].textContent], input.value.trim()); n += !r.hidden; }
+    said.textContent = n === rows.length ? "" : n ? `${n} found` : "No pipeline has this yet";
+  });
+  toolSearch.hidden = false;
+}
+
+// ---- the modules of a pipeline: a link to one opens it ----------------------------------------------------------------
+const mods = [...document.querySelectorAll(".mod")];
+if (mods.length) {
+  const all = document.querySelector(".mod-all"), button = all.querySelector("button");
+  const say = () => { button.textContent = mods.every((m) => m.open) ? "Close all" : "Open all"; };
+  const open = (how) => { const m = mods.find((x) => "#" + x.id === location.hash); if (m) { m.open = true; m.scrollIntoView({ behavior: how === "jump" ? "instant" : "auto" }); } };
+  all.hidden = false;
+  button.addEventListener("click", () => { const on = !mods.every((m) => m.open); for (const m of mods) m.open = on; });
+  for (const m of mods) m.addEventListener("toggle", say);
+  for (const a of document.querySelectorAll('a[href^="#"]')) a.addEventListener("click", () => setTimeout(() => open()));  // also if the address has it already
+  addEventListener("hashchange", () => open());
+  addEventListener("beforeprint", () => { for (const m of mods) m.open = true; });
+  open("jump");
+  addEventListener("load", () => open("jump"));  // once more, as fonts and pictures move things
 }
 
 // ---- the roadmap by part ---------------------------------------------------------------------------------------------

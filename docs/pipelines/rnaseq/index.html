@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Snakebite-RNAseq · Snakepit</title>
-<meta name="description" content="Bulk RNA-seq from the reads to gene counts: trimming, optional decontamination, alignment with STAR, transcript assembly and quantification.">
+<meta name="description" content="Bulk RNA-seq from the reads to gene counts, with trimming, optional decontamination, alignment with STAR, transcript assembly and quantification.">
 <link rel="canonical" href="http://snakep.it/pipelines/rnaseq/">
 <meta property="og:title" content="Snakebite-RNAseq · Snakepit">
-<meta property="og:description" content="Bulk RNA-seq from the reads to gene counts: trimming, optional decontamination, alignment with STAR, transcript assembly and quantification.">
+<meta property="og:description" content="Bulk RNA-seq from the reads to gene counts, with trimming, optional decontamination, alignment with STAR, transcript assembly and quantification.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="http://snakep.it/img/deck-intro.png">
 <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
@@ -29,24 +29,90 @@
 <header class="wrap page-head bite">
   <p class="crumb"><a href="../../pipelines/">Pipelines</a></p>
   <h1>Snakebite-RNAseq</h1>
-  <p class="lead">Bulk RNA-seq from the reads to gene counts: trimming, optional decontamination, alignment with STAR, transcript assembly and quantification.</p>
+  <p class="lead">Which genes are active, and how strongly?</p>
 </header>
 <div class="wrap split">
-  <div class="prose"><p>One of the oldest Snakebite pipelines, rewritten in 2026 to follow the shared format. Reads can be cleaned against any number of genomes first, one after the other, and a switch changes the
-alignment to suit metatranscriptomes. StringTie assembles transcripts over all samples, and featureCounts counts. RSEM is there if you ask for it.</p></div>
-  <dl class="facts"><div><dt>State</dt><dd><span class="state state-moving">Moving to the standard</span></dd></div><div><dt>Version</dt><dd>1.0.4 <span class="quiet">(17 November 2026)</span></dd></div><div><dt>Input</dt><dd>Paired reads of bulk RNA-seq, one or several lanes per sample</dd></div><div><dt>Code</dt><dd><a href="https://github.com/fischuu/Snakebite-RNAseq">GitHub</a></dd></div><div><dt>In Snakekeeper</dt><dd>Not yet</dd></div></dl>
+  <div class="prose"><p>Bulk RNA-seq from the reads to gene counts, with trimming, optional decontamination, alignment with STAR, transcript assembly and quantification.</p><p>One of the oldest Snakebite pipelines, rewritten in 2026 to follow the shared format.</p><ul><li><strong>Clean before you count:</strong> reads can be cleaned against any number of genomes first, one after the other.</li><li><strong>Known and new transcripts:</strong> StringTie assembles transcripts over all samples, and featureCounts counts both the known genes and the assembled ones.</li><li><strong>Also for metatranscriptomes:</strong> a switch changes the alignment to suit them.</li></ul></div>
+  <dl class="facts"><div><dt>State</dt><dd><span class="state state-moving">Moving to the standard</span></dd></div><div><dt>Version</dt><dd>1.0.4 <span class="quiet">(17 November 2026)</span></dd></div><div><dt>For</dt><dd>RNA-seq, Metatranscriptomes</dd></div><div><dt>Code</dt><dd><a href="https://github.com/fischuu/Snakebite-RNAseq/tree/fix/retry-escalation">GitHub</a></dd></div><div><dt>In Snakekeeper</dt><dd>Not yet</dd></div></dl>
 </div>
-<section class="wrap"><h2>Modules</h2>
-<p class="measure">Each module runs on its own, and brings the earlier ones along that it needs.</p>
-<div class="scroll"><table class="mods"><tbody><tr><th scope="row"><code>reads</code></th><td>Links the raw reads and checks them</td></tr><tr><th scope="row"><code>reference</code></th><td>Prepares genome and annotation</td></tr><tr><th scope="row"><code>preprocess</code></th><td>Joins the lanes and trims with fastp</td></tr><tr><th scope="row"><code>decontaminate</code></th><td>Optional: removes reads of other genomes, with STAR</td></tr><tr><th scope="row"><code>align</code></th><td>Aligns to genome and transcriptome with STAR</td></tr><tr><th scope="row"><code>assemble</code></th><td>Transcripts of all samples with StringTie</td></tr><tr><th scope="row"><code>quantify</code></th><td>Counts with featureCounts, on demand also RSEM</td></tr><tr><th scope="row"><code>report</code></th><td>One HTML report</td></tr></tbody></table></div></section>
+<section class="wrap halves bite"><div class="prose"><h2>What goes in</h2><ul><li>Paired reads of bulk RNA, one or several lanes for each sample</li><li>A reference genome (FASTA) and its annotation (GTF)</li></ul>
+<p>You also need:</p><ul><li>Genomes to clean against, if you want this step.</li></ul>
+<p class="quiet">Columns of the sample sheet: <code>sample_id</code> <code>library_id</code> <code>read1</code> <code>read2</code></p></div>
+<div><h2>What to look at first</h2><ul class="firsts"><li><a href="#quantify"><code>quantify</code></a><p>Reads on each known gene</p><code class="path">results/<wbr>quantify/<wbr>featurecounts/<wbr>reference/<wbr>&lt;sample&gt;_fc.txt</code></li></ul></div></section>
+<section class="wrap bite"><h2>Modules</h2>
+<p class="measure">Each square is a tool. A module runs on its own, and brings the earlier ones along that it needs. Open one to see its tools, results and commands.</p>
+<ol class="strip" aria-label="The modules of RNAseq"><li><a href="#reads" title="Are the raw reads all right?"><span class="cells" aria-hidden="true"><i data-tool="FastQC" title="FastQC"></i><i data-tool="MultiQC" title="MultiQC"></i></span><span class="label">reads</span></a></li><li><a href="#reference" title="Are genome and annotation ready?"><span class="cells" aria-hidden="true"><i data-tool="STAR" title="STAR"></i><i data-tool="RSEM" title="RSEM"></i></span><span class="label">reference</span></a></li><li><a href="#preprocess" title="How many reads are good enough?"><span class="cells" aria-hidden="true"><i data-tool="fastp" title="fastp"></i><i data-tool="FastQC" title="FastQC"></i><i data-tool="MultiQC" title="MultiQC"></i></span><span class="label">preprocess</span></a></li><li class=opt><a href="#decontaminate" title="How many reads come from somewhere else?"><span class="cells" aria-hidden="true"><i data-tool="STAR" title="STAR"></i></span><span class="label">decontaminate</span></a></li><li><a href="#align" title="Where in the genome do the reads come from?"><span class="cells" aria-hidden="true"><i data-tool="STAR" title="STAR"></i></span><span class="label">align</span></a></li><li><a href="#assemble" title="Are there transcripts that the annotation doesn&#x27;t have?"><span class="cells" aria-hidden="true"><i data-tool="StringTie" title="StringTie"></i></span><span class="label">assemble</span></a></li><li><a href="#quantify" title="How many reads does each gene have?"><span class="cells" aria-hidden="true"><i data-tool="featureCounts" title="featureCounts"></i><i data-tool="RSEM" title="RSEM"></i></span><span class="label">quantify</span></a></li></ol>
+<p class="mod-all" hidden><button type="button">Open all</button></p>
+<div class="mods"><details class="mod" id="reads"><summary><code>reads</code><span class="mq">Are the raw reads all right?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Links the reads of each lane, and checks them.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>reads/<wbr></code> <span>FastQC of each file, and all of them together in MultiQC</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-RNAseq.sh reads</code></pre>
 
-<section class="wrap split"><div class="prose"><h2>How well is it tested?</h2><p>The version in the shared format passed dry runs and tests of its retry logic on a small test cluster. Its README says it clearly: under development, and possibly not stable yet.</p></div>
-<div class="prose"><h2>Get it</h2><p>The shared format is on a branch of its own for now. The default branch still has the layout of 2024.</p>
-<pre><code>git clone -b fix/retry-escalation \
-  https://github.com/fischuu/Snakebite-RNAseq.git</code></pre></div></section>
-<section class="wrap"><h2>Tools inside</h2><dl class="tools"><div><dt>Reads</dt><dd>FastQC, MultiQC, fastp</dd></div><div><dt>Alignment and transcripts</dt><dd>STAR, StringTie</dd></div><div><dt>Counts</dt><dd>featureCounts, RSEM</dd></div></dl>
-<p class="measure quiet">All of them run in containers. Please cite the tools that you use; the reports list them.</p></section>
 
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">FastQC</th><td class="num"><span class=quiet>not given</span></td><td>Quality of the raw reads</td></tr><tr><th scope="row">MultiQC</th><td class="num">1.9</td><td>All reports in one page</td></tr></tbody></table></div>
+</div></details><details class="mod" id="reference"><summary><code>reference</code><span class="mq">Are genome and annotation ready?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Builds the index for STAR, and on request the one for RSEM.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>reference/<wbr>star_index/<wbr>genome/<wbr></code> <span>The index</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-RNAseq.sh reference</code></pre>
+
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">STAR</th><td class="num">2.7.5a</td><td>Index of the genome</td></tr><tr><th scope="row">RSEM</th><td class="num">1.3.3</td><td>Index of the transcripts, on request</td></tr></tbody></table></div>
+</div></details><details class="mod" id="preprocess"><summary><code>preprocess</code><span class="mq">How many reads are good enough?</span><span class="mc">3 tools</span></summary>
+<div class="mod-body"><div>
+<p>Joins the lanes of each sample, and trims with fastp.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>preprocess/<wbr>fastp/<wbr></code> <span>The trimmed reads, with their quality before and after</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-RNAseq.sh preprocess</code></pre>
+
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">fastp</th><td class="num">0.20.1</td><td>Trimming and filtering</td></tr><tr><th scope="row">FastQC</th><td class="num"><span class=quiet>not given</span></td><td>Quality before and after the trimming</td></tr><tr><th scope="row">MultiQC</th><td class="num">1.9</td><td>All reports in one page</td></tr></tbody></table></div>
+</div></details><details class="mod" id="decontaminate"><summary><code>decontaminate</code><span class="mq">How many reads come from somewhere else?</span><span class="mc">Optional, 1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Maps the reads to the genomes that you name, one after the other, and goes on with those that fit nowhere. Without such genomes, this step is left out.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>decontaminate/<wbr>star/<wbr></code> <span>The reads that are left after each genome</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-RNAseq.sh decontaminate</code></pre>
+
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">STAR</th><td class="num">2.7.5a</td><td>Mapping to the genomes</td></tr></tbody></table></div>
+</div></details><details class="mod" id="align"><summary><code>align</code><span class="mq">Where in the genome do the reads come from?</span><span class="mc">1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Aligns to the genome and the transcriptome with STAR.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>align/<wbr>star/<wbr>genome/<wbr></code> <span>The alignment of each sample</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-RNAseq.sh align</code></pre>
+
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">STAR</th><td class="num">2.7.5a</td><td>Alignment</td></tr></tbody></table></div>
+</div></details><details class="mod" id="assemble"><summary><code>assemble</code><span class="mq">Are there transcripts that the annotation doesn&#x27;t have?</span><span class="mc">1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Assembles the transcripts of each sample, and merges them over all samples.</p>
+<h3>Results</h3><ul class="results"><li><code>results/<wbr>assemble/<wbr>stringtie/<wbr>merged_STRG.gtf</code> <span>Known and new transcripts of all samples</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-RNAseq.sh assemble</code></pre>
+
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">StringTie</th><td class="num">2.1.2</td><td>Assembly and merging of transcripts</td></tr></tbody></table></div>
+</div></details><details class="mod" id="quantify"><summary><code>quantify</code><span class="mq">How many reads does each gene have?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Counts for the known genes and for the merged transcripts. RSEM is there if you ask for it.</p>
+<h3>Results</h3><ul class="results"><li class=first><code>results/<wbr>quantify/<wbr>featurecounts/<wbr>reference/<wbr>&lt;sample&gt;_fc.txt</code> <span>Reads on each known gene</span></li><li><code>results/<wbr>quantify/<wbr>featurecounts/<wbr>stringtie/<wbr>&lt;sample&gt;_fc.txt</code> <span>The same for the merged transcripts</span></li><li><code>results/<wbr>quantify/<wbr>rsem/<wbr>&lt;sample&gt;.genes.results</code> <span>Estimates of RSEM, on request</span></li></ul>
+<h3>Run it</h3><pre><code>bash run_Snakebite-RNAseq.sh quantify</code></pre>
+
+
+</div>
+<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row">featureCounts</th><td class="num">1.6.3</td><td>Reads on each gene</td></tr><tr><th scope="row">RSEM</th><td class="num">1.3.3</td><td>Expression of genes and transcripts, on request</td></tr></tbody></table></div>
+</div></details></div></section>
+
+<section class="wrap halves bite"><div class="prose"><h2>How well is it tested?</h2><p><span class="state state-moving">Moving to the standard</span></p><p>The version in the shared format passed dry runs, and tests of its retries on a small test cluster.</p><p>It is still under development, and possibly not stable yet.</p></div>
+<div class="prose"><h2>What it isn't for</h2><ul><li>Single reads. The pipeline expects pairs.</li><li>Single cells. All steps are for bulk RNA.</li><li>Differential expression. The counts are made for that, but the test is yours.</li></ul></div></section>
+<section class="wrap halves bite"><div class="prose"><h2>Get it</h2><p>The shared format is on a branch of its own for now. The default branch still has the old layout.</p><pre><code>git clone -b fix/retry-escalation \
+  https://github.com/fischuu/Snakebite-RNAseq.git</code></pre><p>Its <a href="https://github.com/fischuu/Snakebite-RNAseq/tree/fix/retry-escalation#readme">README</a> says how to start.</p></div>
+<div class="prose"></div></section>
 
 </main>
 <footer class="site">

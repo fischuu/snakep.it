@@ -141,14 +141,33 @@ bash run_Snakebite-Holoruminant-MetaG.sh read_annotate -np</code></pre>
 cd results/mag_annotate
 md5sum -c --quiet *.md5</code></pre>
   </div>
-  <aside class="notes"><p>Checksums are in MetaG and WGS so far. The others will get them, see the comparison on the next slide.</p></aside>
+  <aside class="notes"><p>Checksums are in MetaG and WGS so far. The others will get them, see the comparison two slides on.</p></aside>
+</section>
+
+<section class="slide">
+  <h2>A pipeline describes itself</h2>
+  <div class="cols grow mid even">
+    <ul class="list"><li>One file says what it answers, what goes in, what each module is for, what it can't do, and how well it is tested</li><li>Versions, modules and tools are read from where they are anyway, so nothing is written twice</li><li>The page of each pipeline on snakep.it is made from it</li></ul>
+<pre><code><span class="c"># docs/pipeline.yaml</span>
+<span class="b">question</span>: Who lives in this sample?
+<span class="b">data</span>: [shotgun metagenome]
+<span class="b">not_for</span>:
+  - Long reads alone. …
+<span class="b">status</span>:
+  <span class="b">state</span>: in use
+<span class="b">modules</span>:
+  <span class="b">quantify</span>:
+    <span class="b">question</span>: How much of each
+      genome is in each sample?</code></pre>
+  </div>
+  <aside class="notes"><p>This is the newest part of the standard. It is for the person who has data and looks for a pipeline, not for the one who runs it. The checker of the format looks whether every module is described and whether the paths of the results exist.</p></aside>
 </section>
 
 <section class="slide">
   <h2>Who has what</h2>
   {{matrix}}
   <p class="foot">As of December 2026. RNAseq and miRNA have the format on a branch, and join Snakekeeper's list when it is the main version.</p>
-  <aside class="notes"><p>This table is made from the same file as the one on the website. Long reads, metatranscriptomes and GBS aren't here, as they still have their old layout.</p></aside>
+  <aside class="notes"><p>This table is read from the pipelines, like the one on the website. Long reads, metatranscriptomes and GBS aren't here, as they still have their old layout.</p></aside>
 </section>
 
 <section class="slide">

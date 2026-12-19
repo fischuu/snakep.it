@@ -1,0 +1,299 @@
+{
+ "id": "mirna",
+ "repo": "Snakebite-miRNA",
+ "branch": "fix/retry-escalation",
+ "version": "1.0.6",
+ "date": "2026-11-17",
+ "name": "miRNA",
+ "question": "Which small RNAs are there, known and new?",
+ "summary": "Small RNA sequencing from the reads to counts of microRNAs and genes, with a search for microRNAs that nobody has described yet.",
+ "data": [
+  "small RNA"
+ ],
+ "topics": [
+  "expression"
+ ],
+ "after": [],
+ "about": [
+  "Adapters are trimmed by the protocol that you name, reads from tRNA and PhiX are taken out and counted, and the rest is aligned to the microRNAs of miRBase for your species and to the genome."
+ ],
+ "highlights": {
+  "Two aligners": "Bowtie and STAR run side by side, so you see whether a count depends on the choice.",
+  "Known protocols": "Illumina, NEXTflex, QIAGEN and Lexogen have presets, and others can be described.",
+  "New microRNAs": "places in the genome with the coverage of a microRNA, but without a known one, are reported as candidates."
+ },
+ "not_for": [
+  "Messenger RNA. Take RNAseq for that.",
+  "Proof of a new microRNA. The candidates come from coverage, and their folding isn't checked.",
+  "Differential expression. The counts are made for that, but the test is yours."
+ ],
+ "status": {
+  "state": "moving",
+  "tested": [
+   "Rewritten to the shared format in 2026. The retries were tested on a small test cluster.",
+   "Corrections of the counting are prepared for the next update."
+  ]
+ },
+ "input": [
+  "Reads of small RNA sequencing, single end, one or several lanes for each sample",
+  "The genome of the species, with its annotation (GTF)"
+ ],
+ "needs": [
+  "The sequences of miRBase, and the tRNA of the species."
+ ],
+ "links": null,
+ "origin": null,
+ "chart": null,
+ "samples": [
+  "sample_id",
+  "library_id",
+  "read1",
+  "group",
+  "de_group"
+ ],
+ "modules": [
+  {
+   "name": "reads",
+   "question": "Are the raw reads all right?",
+   "does": "Links the reads of each lane, and checks them.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "FastQC",
+     "purpose": "Quality of the raw reads",
+     "version": ""
+    },
+    {
+     "name": "MultiQC",
+     "purpose": "All reports in one page",
+     "version": ""
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reads/",
+     "is": "FastQC of each file, and all of them together in MultiQC"
+    }
+   ],
+   "targets": [],
+   "steps": 2,
+   "report": true
+  },
+  {
+   "name": "reference",
+   "question": "Are all references ready?",
+   "does": "Takes your species out of miRBase, and builds the indexes for Bowtie and STAR.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Bowtie",
+     "version": "1.2.2",
+     "purpose": "Indexes of all references"
+    },
+    {
+     "name": "STAR",
+     "version": "2.7.3a",
+     "purpose": "Indexes of microRNAs and genome"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reference/mirbase/",
+     "is": "The microRNAs of your species"
+    }
+   ],
+   "targets": [],
+   "steps": 13,
+   "report": true
+  },
+  {
+   "name": "preprocess",
+   "question": "How many reads have the adapter, and the length of a small RNA?",
+   "does": "Trims by the protocol of the library, and joins the lanes of each sample.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "cutadapt",
+     "version": "2.8",
+     "purpose": "Trimming of the adapters"
+    },
+    {
+     "name": "FastQC",
+     "purpose": "Quality after the trimming",
+     "version": ""
+    },
+    {
+     "name": "MultiQC",
+     "purpose": "All reports in one page",
+     "version": ""
+    }
+   ],
+   "results": [
+    {
+     "path": "results/preprocess/concatenate/<sample>_R1.fastq.gz",
+     "is": "The trimmed reads of each sample"
+    }
+   ],
+   "targets": [],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "decontaminate",
+   "question": "How many reads are tRNA or PhiX?",
+   "does": "Takes out both, and counts them.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Bowtie",
+     "version": "1.2.2",
+     "purpose": "Mapping to tRNA and PhiX"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.9",
+     "purpose": "Counts"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/decontaminate/trna/",
+     "is": "Reads from tRNA, and what is left"
+    },
+    {
+     "path": "results/decontaminate/phix/",
+     "is": "The same for PhiX"
+    }
+   ],
+   "targets": [],
+   "steps": 8,
+   "report": true
+  },
+  {
+   "name": "align",
+   "question": "Which reads are known microRNAs, and where is the rest?",
+   "does": "Aligns to the mature microRNAs and their hairpins, of your species and of all, and to the genome.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Bowtie",
+     "version": "1.2.2",
+     "purpose": "Alignment"
+    },
+    {
+     "name": "STAR",
+     "version": "2.7.3a",
+     "purpose": "Alignment"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.9",
+     "purpose": "Statistics"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/align/star/genome/<sample>_reference_star.bam",
+     "is": "The alignment to the genome"
+    }
+   ],
+   "targets": [],
+   "steps": 24,
+   "report": true
+  },
+  {
+   "name": "novel_mirna",
+   "question": "Are there microRNAs that miRBase doesn't have?",
+   "does": "Looks for short peaks in the coverage of all samples, outside of what is known.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "SAMtools",
+     "version": "1.9",
+     "purpose": "Coverage along the genome"
+    },
+    {
+     "name": "BEDTools",
+     "version": "2.30",
+     "purpose": "Joining the places, and taking out the known ones"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/novel_mirna/bedtools/novelLoci.bed",
+     "is": "The candidates, with their places in the genome",
+     "first": true
+    },
+    {
+     "path": "results/novel_mirna/bedtools/novelLoci.fa",
+     "is": "Their sequences"
+    }
+   ],
+   "targets": [],
+   "steps": 3,
+   "report": true
+  },
+  {
+   "name": "quantify",
+   "question": "How many reads does each microRNA have?",
+   "does": "Counts for microRNAs, genes and the new candidates.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "featureCounts",
+     "version": "2.0.1",
+     "purpose": "Reads on each gene"
+    },
+    {
+     "name": "SeqKit",
+     "version": "2.1.0",
+     "purpose": "Reads on each microRNA after Bowtie"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.9",
+     "purpose": "Reads on each microRNA after STAR"
+    },
+    {
+     "name": "BEDTools",
+     "version": "2.30",
+     "purpose": "Reads on the candidates"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/quantify/star/mirbase/",
+     "is": "Reads on each microRNA, with STAR",
+     "first": true
+    },
+    {
+     "path": "results/quantify/bowtie/mature_species/",
+     "is": "The same with Bowtie",
+     "first": true
+    },
+    {
+     "path": "results/quantify/star/genome/",
+     "is": "Reads on each gene"
+    },
+    {
+     "path": "results/quantify/star/novel_mirna/",
+     "is": "Reads on the new candidates"
+    }
+   ],
+   "targets": [],
+   "steps": 7,
+   "report": true
+  }
+ ],
+ "docs": [],
+ "run": "run_Snakebite-miRNA.sh",
+ "has": {
+  "layout": "yes",
+  "containers": "yes",
+  "escalation": "yes",
+  "reports": "yes",
+  "checksums": "no",
+  "docs": "no",
+  "register": "no"
+ }
+}
