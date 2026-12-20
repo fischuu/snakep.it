@@ -23,11 +23,11 @@ description: How to run your first Snakebite pipeline, by hand or with Snakekeep
 <section class="wrap halves">
   <div class="prose bite">
     <h2>By hand</h2>
-    <p>With <a href="/pipelines/metag/">MetaG</a> as the example, the others work in the same way.</p>
+    <p>With <a href="/pipelines/metag/">MetaG</a> as the example. The others work in the same way, and the page of each public <a href="/pipelines/">pipeline</a> has these steps with its own names.</p>
     <ol class="steps">
       <li><h3>Get the pipeline</h3><p>One copy is enough for all your projects.</p>
 <pre><code>git clone \
-  https://github.com/fischuu/Snakebite-Holoruminant-MetaG.git</code></pre></li>
+  https://github.com/fischuu/Snakebite-Holoruminant-MetaG</code></pre></li>
       <li><h3>Make a project</h3><p>A new folder with the configuration and the script that starts everything.</p>
 <pre><code>mkdir my_project; cd my_project
 P=../Snakebite-Holoruminant-MetaG
@@ -42,7 +42,7 @@ bash run_Snakebite-Holoruminant-MetaG.sh reads</code></pre></li>
   </div>
   <div class="prose keep">
     <h2>With Snakekeeper</h2>
-    <p>Its code isn't public yet. <a href="/about/#contact">Write to us</a>, and you get access to try it.</p>
+    <p>Its code isn't public yet. <a href="{{ask-keeper}}">Write to us</a>, and you get access to try it.</p>
     <ol class="steps">
       <li><h3>Check your login</h3><p>It must work without a password, through a key. If your cluster needs an extra step, log in once in a terminal first.</p>
 <pre><code>ssh mycluster hostname</code></pre></li>
@@ -63,5 +63,5 @@ python3 -m snakekeeper</code></pre></li>
 
 <section class="wrap prose">
   <h2>If something goes wrong</h2>
-  <p>Look into the log of the rule first, it is next to the results: <code>results/&lt;module&gt;/&lt;tool&gt;/</code>. MetaG's guide has a page on <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/docs/10-Troubleshooting.md">common problems</a>. If that doesn't help, open an issue at the repository, with the log and the version of the pipeline, or <a href="/about/#contact">ask us</a>.</p>
+  <p>Look into the log of the rule first, it is next to the results: <code>results/&lt;module&gt;/&lt;tool&gt;/</code>. MetaG's guide has a page on <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/docs/10-Troubleshooting.md">common problems</a>. If that doesn't help, open an issue at the repository, with the log and the version of the pipeline, or <a href="/about/#contact">ask us</a>. There are also answers to <a href="/faq/">common questions</a>.</p>
 </section>

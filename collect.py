@@ -5,8 +5,8 @@
     python3 collect.py metag wgs         only these
     python3 collect.py --local ..        from the checkouts in a folder, also what isn't committed there yet
 
-A pipeline describes itself in docs/pipeline.yaml. The rest is read from the files that it has anyway: the version, the modules and
-their order, the tools with versions and references, the targets, the columns of the sample sheet, and the flow chart.
+A pipeline describes itself in docs/pipeline.yaml. The rest is read from the files that it has anyway: the version, the last changes, the licence,
+the modules and their order, the tools with versions and references, the targets, the columns of the sample sheet, and the flow chart.
 
 Everything that is collected gets public with the website, also from private repositories. So look at `git diff data` before you publish.
 Needs Python 3.11 and PyYAML, and for GitHub your SSH key.
@@ -59,7 +59,7 @@ def fetch(entry, folder):
     """Only the files that are needed, as some repositories are large. But with the history, which has the dates."""
     target = folder / entry["repo"]
     run("git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", "--single-branch", "--branch", entry.get("branch", "main"), f"git@github.com:fischuu/{entry['repo']}.git", target)
-    run("git", "sparse-checkout", "set", "--no-cone", "/CHANGELOG", "/run_*.sh", "/docs/*", "/config/*", "/workflow/*", "/flowchart/*", "/*/pipelines.json", cwd=target)
+    run("git", "sparse-checkout", "set", "--no-cone", "/CHANGELOG", "/LICENSE*", "/LICENCE*", "/run_*.sh", "/docs/*", "/config/*", "/workflow/*", "/flowchart/*", "/tests/functions/*", "/*/pipelines.json", cwd=target)
     run("git", "checkout", "--quiet", cwd=target)
     return target
 
@@ -77,6 +77,27 @@ def version(repo):
                 break
             newest = x
     return f"{part[1]}.{newest}", run("git", "log", "-1", "--format=%cs", "--", "CHANGELOG", cwd=repo) or None
+
+
+def changes(repo, newest, n=3):
+    """The last entries of the CHANGELOG, each with its first sentence."""
+    part = re.search(r"(?ms)^Version\s+(\d+\.\d+)\.\*(.*?)(?=^Version\s|\Z)", read(repo / "CHANGELOG"))
+    entries = [(int(k), " ".join(text.split())) for k, text in re.findall(r"(?ms)^(\d+): (.*?)(?=^\S|\Z)", part[2])] if part and newest else []
+    if len(entries) > 1 and entries[0][0] < entries[1][0]:  # the oldest one first
+        entries.reverse()
+    start = next((i for i, e in enumerate(entries) if newest == f"{part[1]}.{e[0]}"), len(entries))
+    out = []
+    for k, text in entries[start:start + n]:
+        text = re.split(r"(?<=[a-z0-9)`][.!]) (?=[A-Z])", text)[0]
+        out.append({"version": f"{part[1]}.{k}", "text": text if len(text) <= 220 else text[:220].rsplit(" ", 1)[0].rstrip(",;:") + " …"})
+    return out
+
+
+def licence(repo):
+    """The first line of the licence file, with the version if the second line has one, or None."""
+    file = next((f for f in sorted([*repo.glob("LICENSE*"), *repo.glob("LICENCE*")]) if f.is_file()), None)
+    lines = [line.strip(" #") for line in read(file).splitlines() if line.strip()] if file else []
+    return (", ".join(lines[:2]) if len(lines) > 1 and lines[1].startswith("Version") else lines[0]) if lines else None
 
 
 def table(path):
@@ -156,7 +177,8 @@ def collect(entry, repo, register):
     number, date = version(repo)
     sheet = read(repo / "config/samples.tsv").splitlines()
     out = {
-        "id": entry["id"], "repo": entry["repo"], "branch": entry.get("branch", "main"), "version": number, "date": date,
+        "id": entry["id"], "repo": entry["repo"], "branch": entry.get("branch", "main"), "version": number, "date": date, "licence": licence(repo),
+        "changes": [] if entry.get("private") else changes(repo, number),  # those of a private repository can name people and projects
         **{k: d.get(k) for k in ("name", "question", "summary", "data", "topics", "after", "about", "highlights", "not_for", "status", "input", "needs", "links", "origin", "chart")},
         "samples": sheet[0].split("\t") if sheet else [], "modules": modules, "docs": sorted(p.name for p in (repo / "docs").glob("*.md")),
         "run": next((p.name for p in sorted(repo.glob("run_*.sh"))), f"run_{entry['repo']}.sh"),
@@ -166,6 +188,7 @@ def collect(entry, repo, register):
             "escalation": "yes" if (repo / "config/escalation.yaml").is_file() else "no",
             "reports": "yes" if reports > 1 else "one for all" if reports else "no",
             "checksums": "yes" if (repo / "workflow/scripts/result_checksums.py").is_file() else "no",
+            "tests": "yes" if (repo / "tests/functions/run.py").is_file() and len(list((repo / "tests/functions").glob("test_*.py"))) > 1 else "no",
             "docs": "yes" if len(list((repo / "docs").glob("*.md"))) > 2 else "no",
             "register": "yes" if entry["repo"] in register else "no",
         },
@@ -173,6 +196,8 @@ def collect(entry, repo, register):
     chart = next((c for c in (repo / "flowchart/flowchart.svg", repo / "flowchart/flowchart.png") if c.is_file()), None)
     if chart:
         out["flowchart"] = f"flow-{entry['id']}{chart.suffix}"
+        for old in (ROOT / "static" / "img").glob(f"flow-{entry['id']}.*"):  # it may have had another format
+            old.unlink()
         shutil.copyfile(chart, ROOT / "static" / "img" / out["flowchart"])
         if not d.get("chart"):
             problems.append("docs/pipeline.yaml has no `chart`, the text for those who can't see the flow chart")
@@ -213,6 +238,10 @@ def main():
             file.write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
             change = "new" if not old else "nothing new" if old == new else f"{old.get('version')} -> {new['version']}" if old.get("version") != new["version"] else "changed"
             print(f"{e['id']:10} {new['version']} of {new['date']}, {len(new['modules'])} modules, {sum(len(m['tools']) for m in new['modules'])} tools: {change}")
+            every = [t for m in new["modules"] for t in m["tools"] if not t.get("method")]
+            for what, missing in (("version", {t["name"] for t in every if not t["version"]}), ("reference", {t["name"] for t in every if not t.get("reference")})):
+                if missing:
+                    print(f"           {len(missing)} tools without a {what}: {', '.join(sorted(missing))}")
             for p in problems:
                 bad = True
                 print(f"           ! {p}")

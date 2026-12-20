@@ -2,17 +2,12 @@
 title: Snakekeeper
 description: A web page on your own computer that pulls Snakemake pipelines to a cluster, sets up projects, starts runs and watches every job over SSH.
 -->
-<header class="wrap page-head keep">
-  <h1>Snakekeeper</h1>
+<header class="wrap page-head head-pic keep">
+  <div><h1>Snakekeeper</h1>
   <p class="lead">Run pipelines on a cluster without living in a terminal. Snakekeeper is a web page on your own computer. It logs in with your SSH key, pulls pipelines, sets up projects, starts runs, and shows every job with what it asked for, what it used, and why it failed.</p>
-  <p class="status-line"><span>Version {{v-snakekeeper}}</span><span>Python 3.9 or newer, nothing else</span><span>In use on CSC's Roihu</span><span>Code not public yet: <a href="/about/#contact">ask for access</a></span></p>
+  <p class="status-line"><span>Version {{v-snakekeeper}}</span><span>Python 3.9 or newer, nothing else</span><span>In use on CSC's Roihu</span><span>Code not public yet: <a href="{{ask-keeper}}">ask for access</a></span></p></div>
+  <figure class="shot"><a href="/img/keeper-progress.webp"><img src="/img/keeper-progress.webp" alt="The page of a project: a bar with finished, running, queued and waiting jobs, and below it a line for each module with its state"></a><figcaption>A project with all its runs: each line is a module of the pipeline.</figcaption></figure>
 </header>
-
-<section class="wrap keep">
-  <div class="deck-frame"><iframe src="/slides/snakekeeper/index.html?embed" title="Slides: Snakekeeper" loading="lazy" allowfullscreen></iframe></div>
-  <a class="poster" href="/slides/snakekeeper/"><img src="/img/deck-snakekeeper.png" alt="Open the slides on Snakekeeper" width="1280" height="720" loading="lazy"></a>
-  <p class="under"><span class="wide">Use the arrow keys or the buttons.</span><a href="/slides/snakekeeper/">Open the slides in a window of their own</a><a href="/slides/snakepit-snakekeeper.pdf">PDF</a></p>
-</section>
 
 <section class="wrap keep">
   <h2>From a list of pipelines to a finished run</h2>
@@ -30,6 +25,8 @@ description: A web page on your own computer that pulls Snakemake pipelines to a
     </div>
   </div>
 </section>
+
+{{deck-snakekeeper}}
 
 <section class="wrap keep">
   <h2>Every job, and what it really needed</h2>

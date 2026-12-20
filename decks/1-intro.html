@@ -5,7 +5,7 @@ minutes: 10
 part: pit
 -->
 <section class="slide dark opening">
-  <div><h1>Snakepit in ten minutes</h1><p class="sub">Pipelines that all work the same way, and two tools that look after the runs and the data</p><p class="who">www.snakep.it</p></div>
+  <div><h1>Snakepit in ten minutes</h1><p class="sub">Pipelines that all work the same way, and two tools that look after the runs and the data</p><p class="who">snakep.it</p></div>
   {{snake}}
   <aside class="notes"><p>Each square of the snake is one job on a cluster. Each row is one module of a metagenome pipeline. Green jobs are done, blue ones are running. We will come back to this picture.</p></aside>
 </section>
@@ -24,7 +24,7 @@ part: pit
 <section class="slide">
   <h2>Three parts, each useful alone</h2>
   <ul class="cards grow" style="align-content:center">
-    <li class="bite"><h3>Snakebite</h3><p>Pipelines for sequencing data, in Snakemake, that share one format.</p><p class="small">MetaG, QC, WGS, MetaFungi, RNAseq, miRNA</p></li>
+    <li class="bite"><h3>Snakebite</h3><p>Pipelines for sequencing data, in Snakemake, that share one format.</p><p class="small">{{format-names}}</p></li>
     <li class="keep"><h3>Snakekeeper</h3><p>A web page on your own computer that sets up, starts and watches runs on the cluster.</p><p class="small">Over SSH, nothing to install there</p></li>
     <li class="nest"><h3>Snakenest</h3><p>Keeps raw data, datasets and results, with checksums, metadata and copies.</p><p class="small">Plain folders, no database</p></li>
   </ul>
@@ -36,13 +36,13 @@ part: pit
   <h2>One delivery, seven steps</h2>
   <ol class="lanes">
     <li class="lane nest" style="grid-row:1" aria-hidden="true">Snakenest</li><li class="lane keep" style="grid-row:2" aria-hidden="true">Snake&shy;keeper</li><li class="lane bite" style="grid-row:3" aria-hidden="true">Snakebite</li>
-    <li class="step nest" style="grid-area:1/2"><b><span>1</span> Take in</b>Compared with the provider's checksums</li>
-    <li class="step bite" style="grid-area:3/3"><b><span>2</span> Good?</b>QC says pass, warn or fail</li>
-    <li class="step nest" style="grid-area:1/4"><b><span>3</span> Choose</b>Samples become a dataset, as links</li>
-    <li class="step keep" style="grid-area:2/5"><b><span>4</span> Set up</b>The dataset fills the sample sheet</li>
-    <li class="step bite" style="grid-area:3/6"><b><span>5</span> Run</b>Module by module, each with a report</li>
-    <li class="step keep" style="grid-area:2/7"><b><span>6</span> Watch</b>Every job, and why it failed</li>
-    <li class="step nest" style="grid-area:1/8"><b><span>7</span> Keep</b>Results with version and dataset</li>
+    <li class="step nest" style="grid-area:1/2/auto/span 3"><b><span>1</span> Take in</b>Compared with the provider's checksums</li>
+    <li class="step bite" style="grid-area:3/4/auto/span 3"><b><span>2</span> Good?</b>QC says pass, warn or fail</li>
+    <li class="step nest" style="grid-area:1/6/auto/span 3"><b><span>3</span> Choose</b>Samples become a dataset, as links</li>
+    <li class="step keep" style="grid-area:2/8/auto/span 3"><b><span>4</span> Set up</b>The dataset fills the sample sheet</li>
+    <li class="step bite" style="grid-area:3/10/auto/span 3"><b><span>5</span> Run</b>Module by module, each with a report</li>
+    <li class="step keep" style="grid-area:2/12/auto/span 3"><b><span>6</span> Watch</b>Every job, and why it failed</li>
+    <li class="step nest" style="grid-area:1/14/auto/span 3"><b><span>7</span> Keep</b>Results with version and dataset</li>
   </ol>
   <aside class="notes"><p>This is the whole idea in one picture. Read it from left to right: the data come in at the top, go down to the pipelines, and come back as results that know where they are from.</p><p>In five years, a result still names the pipeline, its version, the dataset, and the raw data behind it.</p></aside>
 </section>
@@ -58,19 +58,10 @@ part: pit
 </section>
 
 <section class="slide bite">
-  <h2>Six pipelines, one format</h2>
-  <table class="grow" style="align-self:start;flex:none">
-    <tbody>
-      <tr><th>MetaG</th><td>Who lives in this sample, and what can they do?</td><td><span class="state solid">In use</span></td></tr>
-      <tr><th>QC</th><td>Is this new delivery what was ordered?</td><td><span class="state">First runs</span></td></tr>
-      <tr><th>WGS</th><td>Which variants do these animals carry?</td><td><span class="state nest">Tested on simulated data</span></td></tr>
-      <tr><th>MetaFungi</th><td>How much of this metagenome is fungal?</td><td><span class="state nest">In development</span></td></tr>
-      <tr><th>RNAseq</th><td>Which genes are active, and how strongly?</td><td><span class="state keep">Moving to the format</span></td></tr>
-      <tr><th>miRNA</th><td>Which small RNAs are there, known and new?</td><td><span class="state keep">Moving to the format</span></td></tr>
-    </tbody>
-  </table>
+  <h2>One format, {{format-count}} pipelines</h2>
+  <div class="grow mid">{{deck-pipelines}}</div>
   <p class="foot">MetaG decides how things are done. It began as a fork of <code>mg_assembly</code> from the 3D'omics project and was re-implemented in 2026.</p>
-  <aside class="notes"><p>Be open about the states. MetaG is what people use. QC, WGS and MetaFungi are new. RNAseq and miRNA have the format on a branch. Long reads, metatranscriptomes and GBS will follow.</p></aside>
+  <aside class="notes"><p>Be open about the states. {{state-summary}} Long reads, metatranscriptomes and GBS will follow.</p></aside>
 </section>
 
 <section class="slide bite">
@@ -122,17 +113,17 @@ part: pit
 </section>
 
 <section class="slide">
-  <h2>Where we are, in December 2026</h2>
-  <div class="cols grow">
-    <div><h3 style="margin-bottom:20px">It works</h3><ul class="list bite"><li>MetaG, with reports and a handbook, on CSC's Roihu</li><li class="keep">Snakekeeper: set up, start, watch, update</li><li class="nest">Snakenest: raw data, datasets, results, copies</li></ul></div>
-    <div><h3 style="margin-bottom:20px">It still has to prove itself</h3><ul class="list bite"><li>QC and WGS with real data</li><li>RNAseq and miRNA in the new format</li><li class="nest">Snakenest with Allas, Azure and a real sequencer</li><li class="pit">Licences, and code that is open to all</li></ul></div>
+  <h2>Where we are</h2>
+  <div class="cols wide-left grow mid">
+    <div><h3>It works</h3>{{deck-there}}</div>
+    <div><h3>It still has to prove itself</h3>{{deck-now}}</div>
   </div>
-  <p class="foot">The whole <a href="/roadmap/">roadmap</a> is on the website.</p>
-  <aside class="notes"><p>MetaG, RNAseq and miRNA are public. Snakekeeper, Snakenest, QC, WGS and MetaFungi are private for now. Whoever wants to try them gets access.</p></aside>
+  <p class="foot">On {{roadmap-date}}. The <a href="/roadmap/">roadmap</a> on the website also says what comes after that.</p>
+  <aside class="notes"><p>{{open-names}} are public. {{private-names}} are private for now. Whoever wants to try them gets access.</p></aside>
 </section>
 
 <section class="slide dark opening">
-  <div><h1>Try it</h1><p class="sub">Start with one module of MetaG, or let Snakekeeper watch a run that you have already</p><div class="ends"><a href="/start/">Get started</a><a href="/slides/">More slides</a></div><p class="who">www.snakep.it &nbsp; github.com/fischuu &nbsp; daniel.fischer@luke.fi</p></div>
+  <div><h1>Try it</h1><p class="sub">Start with one module of MetaG, or let Snakekeeper watch a run that you have already</p><div class="ends"><a href="/start/">Get started</a><a href="/slides/">More slides</a></div><p class="who">snakep.it &nbsp; github.com/fischuu &nbsp; {{contact}}</p></div>
   {{mark}}
   <aside class="notes"><p>There are three more presentations: on the standard, on Snakekeeper and on Snakenest.</p></aside>
 </section>

@@ -5,7 +5,7 @@ minutes: 15
 part: bite
 -->
 <section class="slide dark opening">
-  <div><h1>The Snakebite standard</h1><p class="sub">What all Snakebite pipelines have in common, and how to use it for yours</p><p class="who">www.snakep.it</p></div>
+  <div><h1>The Snakebite standard</h1><p class="sub">What all Snakebite pipelines have in common, and how to use it for yours</p><p class="who">snakep.it</p></div>
   {{mark}}
   <aside class="notes"><p>This talk is for people who run the pipelines, and for those who would like to write one. Some experience with Snakemake helps, but isn't needed.</p></aside>
 </section>
@@ -136,12 +136,12 @@ bash run_Snakebite-Holoruminant-MetaG.sh read_annotate -np</code></pre>
 <section class="slide">
   <h2>You can prove what you did</h2>
   <div class="cols grow mid even">
-    <ul class="list"><li><b>One version.</b> The first entry of the CHANGELOG. Logs and reports show it.</li><li><b>Checksums of results.</b> Made by each job when it ends.</li><li><b>Tests that say what they prove.</b> Real tools, stand-ins, or not tried yet.</li></ul>
+    <ul class="list"><li><b>One version.</b> The first entry of the CHANGELOG. Logs and reports show it.</li><li><b>Checksums of results.</b> Made by each job when it ends.</li><li><b>A test for each function.</b> It has to notice if the function does nothing.</li></ul>
 <pre><code><span class="c"># after moving a project</span>
 cd results/mag_annotate
 md5sum -c --quiet *.md5</code></pre>
   </div>
-  <aside class="notes"><p>Checksums are in MetaG and WGS so far. The others will get them, see the comparison two slides on.</p></aside>
+  <aside class="notes"><p>Checksums are in MetaG and WGS so far. The others will get them, see the comparison two slides on. The tests of the functions take seconds, so they run after every change. Whether the tools do what they should is another question, and the overview in tests/ of each pipeline says what was tried with real tools, and what not yet.</p></aside>
 </section>
 
 <section class="slide">
@@ -166,7 +166,7 @@ md5sum -c --quiet *.md5</code></pre>
 <section class="slide">
   <h2>Who has what</h2>
   {{matrix}}
-  <p class="foot">As of December 2026. RNAseq and miRNA have the format on a branch, and join Snakekeeper's list when it is the main version.</p>
+  <p class="foot">The state of {{collected}}. {{branch-note}}</p>
   <aside class="notes"><p>This table is read from the pipelines, like the one on the website. Long reads, metatranscriptomes and GBS aren't here, as they still have their old layout.</p></aside>
 </section>
 
@@ -175,7 +175,7 @@ md5sum -c --quiet *.md5</code></pre>
   <div class="cols grow mid even">
     <ol class="num"><li><div>Modules in <code>workflow/rules/&lt;module&gt;/</code></div></li><li><div>A <code>Snakefile</code> with a rule <code>all</code></div></li><li><div>The settings in <code>config/</code></div></li><li><div>A script <code>run_….sh</code></div></li><li><div>A <code>CHANGELOG</code> that starts with the version</div></li></ol>
     <div><p style="margin-bottom:20px">Snakekeeper checks it and names what is missing:</p>
-<pre style="font-size:18px"><code>python3 -m snakekeeper \
+<pre><code>python3 -m snakekeeper \
   --check-pipeline ../My-Pipeline</code></pre></div>
   </div>
   <p class="foot">Then it can be pulled, set up, started and updated from the same page as all the others.</p>
@@ -183,7 +183,7 @@ md5sum -c --quiet *.md5</code></pre>
 </section>
 
 <section class="slide dark opening">
-  <div><h1>Thank you</h1><p class="sub">The module layout, the rule names and some helper code are shared with <code>mg_quant</code> (MIT). MetaG began as a fork of <code>mg_assembly</code>. Both are from the 3D'omics project.</p><div class="ends"><a href="/snakebite/">The standard</a><a href="/pipelines/">Pipelines</a></div><p class="who">www.snakep.it</p></div>
+  <div><h1>Thank you</h1><p class="sub">The module layout, the rule names and some helper code are shared with <code>mg_quant</code> (MIT). MetaG began as a fork of <code>mg_assembly</code>. Both are from the 3D'omics project.</p><div class="ends"><a href="/snakebite/">The standard</a><a href="/pipelines/">Pipelines</a></div><p class="who">snakep.it</p></div>
   {{mark}}
   <aside class="notes"><p>mg_assembly was written mainly by Jorge Langa, with contributions from Raphael Eisenhofer and Amalia Toffano. If MetaG is useful to you, please credit mg_assembly too. The details are in MetaG's README.</p></aside>
 </section>

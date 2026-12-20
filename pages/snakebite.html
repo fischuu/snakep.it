@@ -5,13 +5,11 @@ description: One format for all Snakebite pipelines: the same modules, names, co
 <header class="wrap page-head bite">
   <h1>The Snakebite standard</h1>
   <p class="lead">A Snakebite pipeline is a Snakemake workflow that follows one format. The same names, the same configuration files, the same way to run it and to read its results. Whoever knows one of them knows how to use the next.</p>
+  <div class="panel">
+    <div class="name" aria-label="read_annotate, two underscores, kraken2, two underscores, assign"><span class="m">read_annotate</span><i>__</i><span class="t">kraken2</span><i>__</i><span class="a">assign</span></div>
+    <div class="name-key"><p><b style="color:var(--bite)">The module</b>A question that you may want to have answered before you go on, such as "what is in the reads?"</p><p><b style="color:var(--keep)">The tool</b>One program. It has a file of its own in the folder of the module.</p><p><b style="color:var(--nest)">The action</b>One job on the cluster: assign, build, run, aggregate.</p></div>
+  </div>
 </header>
-
-<section class="wrap bite">
-  <div class="deck-frame"><iframe src="/slides/standard/index.html?embed" title="Slides: the Snakebite standard" loading="lazy" allowfullscreen></iframe></div>
-  <a class="poster" href="/slides/standard/"><img src="/img/deck-standard.png" alt="Open the slides on the Snakebite standard" width="1280" height="720" loading="lazy"></a>
-  <p class="under"><span class="wide">Use the arrow keys or the buttons.</span><a href="/slides/standard/">Open the slides in a window of their own</a><a href="/slides/snakepit-standard.pdf">PDF</a></p>
-</section>
 
 <section class="wrap split bite">
   <div class="prose">
@@ -24,13 +22,9 @@ description: One format for all Snakebite pipelines: the same modules, names, co
 </section>
 
 <section class="wrap">
-  <h2>A name tells you where you are</h2>
-  <p class="measure">Every rule has a name of three parts, and you can run a pipeline at each level. Earlier steps that are missing come along by themselves.</p>
-  <div class="panel pit" style="margin-top:1.5rem;background:var(--card)">
-    <div class="name" aria-label="read_annotate, two underscores, kraken2, two underscores, assign"><span class="m">read_annotate</span><i>__</i><span class="t">kraken2</span><i>__</i><span class="a">assign</span></div>
-    <div class="name-key"><p><b style="color:var(--bite)">The module</b>A question that you may want to have answered before you go on, such as "what is in the reads?"</p><p><b style="color:var(--keep)">The tool</b>One program. It has a file of its own in the folder of the module.</p><p><b style="color:var(--nest)">The action</b>One job on the cluster: assign, build, run, aggregate.</p></div>
-  </div>
-<pre style="margin-top:1rem"><code><span class="c"># everything</span>
+  <h2>Run as much as you want</h2>
+  <p class="measure">A name tells you where you are, and you can run a pipeline at each of its levels: everything, one module, or one tool. Earlier steps that are missing come along by themselves.</p>
+<pre class="after"><code><span class="c"># everything</span>
 bash run_Snakebite-Holoruminant-MetaG.sh
 <span class="c"># one module, one tool</span>
 bash run_Snakebite-Holoruminant-MetaG.sh <span class="b">read_annotate</span>
@@ -38,6 +32,8 @@ bash run_Snakebite-Holoruminant-MetaG.sh <span class="b">read_annotate</span>__<
 <span class="c"># only show what would be done</span>
 bash run_Snakebite-Holoruminant-MetaG.sh read_annotate -np</code></pre>
 </section>
+
+{{deck-standard}}
 
 <section class="wrap halves">
   <div class="prose bite"><h2>The pipeline has its folder</h2>
@@ -73,7 +69,7 @@ Rreports/
 <section class="wrap bite">
   <h2>All settings are in config/</h2>
   <p class="measure">You never change the code of a pipeline to use it. Each kind of setting has its file, and the files are the same in all pipelines.</p>
-  <div class="scroll"><table class="mods"><thead><tr><th>File</th><th>The question it answers</th></tr></thead><tbody>
+  <div class="scroll"><table class="mods"><caption class="sr">The files in config/, and the question that each answers</caption><thead><tr><th>File</th><th>The question it answers</th></tr></thead><tbody>
     <tr><th scope="row"><code>samples.tsv</code></th><td>Which samples are there, which reads belong to them, and which are assembled or analysed together?</td></tr>
     <tr><th scope="row"><code>features.yaml</code></th><td>Where are the genomes, annotations and databases?</td></tr>
     <tr><th scope="row"><code>params.yaml</code></th><td>With which parameters does each tool run?</td></tr>
@@ -117,7 +113,7 @@ assemble__metabat2__run: large
     <li><h3>Databases near the job</h3><p>Large databases can be copied to the fast disk or the memory of the node first. If there isn't enough space, the job goes on with the original.</p></li>
     <li><h3>Checksums of results</h3><p>When a job is done, its results get their MD5 sums. After moving a project, <code>md5sum -c</code> shows whether everything arrived.</p></li>
     <li><h3>A log of every try</h3><p>What a failed attempt said is kept, and its last lines are in SLURM's log as well.</p></li>
-    <li><h3>Tests that say what they prove</h3><p>Each repository has a list of its tests: what was tried with real tools, what with stand-ins, and what not yet.</p></li>
+    <li><h3>A test for each function</h3><p>Each test has to notice if its function does nothing, and that is checked too. Next to them, a list says what was tried with real tools, what with stand-ins, and what not yet.</p></li>
     <li><h3>One place for the version</h3><p>The first entry of the CHANGELOG is the version. Logs and reports show it, and so does Snakekeeper.</p></li>
   </ul>
 </section>
@@ -148,13 +144,13 @@ assemble__metabat2__run: large
 
 <section class="wrap bite" id="who-has-what">
   <h2>Which pipeline has what</h2>
-  <p class="measure">The standard is strict about the first three columns, and the rest is being added everywhere. As of December 2026:</p>
+  <p class="measure">The standard is strict about the first three columns and the tests. The rest is being added everywhere. The state of {{collected}}:</p>
   {{matrix}}
 </section>
 
 <section class="wrap halves bite">
   <div class="prose">
-    <h2>Does my pipeline fit?</h2>
+    <h2 id="fit">Does my pipeline fit?</h2>
     <p>Bring your own workflow into the format if you'd like it to profit from the rest. These are the parts that Snakekeeper looks for:</p>
     <ul><li><code>workflow/Snakefile</code> with a rule <code>all</code></li><li>the modules in <code>workflow/rules/&lt;module&gt;/</code></li><li>a script <code>run_….sh</code> that starts it</li><li>the configuration files in <code>config/</code></li><li>a <code>CHANGELOG</code></li></ul>
     <p>Snakekeeper has a command that checks a folder and names what is missing:</p>

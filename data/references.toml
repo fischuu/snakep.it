@@ -1,0 +1,20 @@
+# Papers or home pages of tools that no pipeline gives a reference for. A reference in a pipeline wins, so an entry can go once there is one:
+# in the column `citation` of its workflow/scripts/R/report_tools.tsv, or under `reference` in its docs/pipeline.yaml.
+# The key is the name in small letters, without spaces and signs.
+
+[tools]
+busco = "https://doi.org/10.1093/molbev/msab199"
+bracken = "https://doi.org/10.7717/peerj-cs.104"
+ccmetagen = "https://doi.org/10.1186/s13059-020-02014-2"
+eukcc = "https://doi.org/10.1186/s13059-020-02155-4"
+kma = "https://doi.org/10.1186/s12859-018-2336-6"
+metaeuk = "https://doi.org/10.1186/s40168-020-00808-x"
+bedtools = "https://doi.org/10.1093/bioinformatics/btq033"
+bowtie = "https://doi.org/10.1186/gb-2009-10-3-r25"
+star = "https://doi.org/10.1093/bioinformatics/bts635"
+seqkit = "https://doi.org/10.1371/journal.pone.0163962"
+cutadapt = "https://doi.org/10.14806/ej.17.1.200"
+rsem = "https://doi.org/10.1186/1471-2105-12-323"
+stringtie = "https://doi.org/10.1038/nbt.3122"
+md5sum = "https://www.gnu.org/software/coreutils/"
+python = "https://www.python.org/"

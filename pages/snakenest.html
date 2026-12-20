@@ -2,17 +2,12 @@
 title: Snakenest
 description: Keeps raw sequencing data, datasets and results in plain folders, with checksums, metadata, copies in other places and no database.
 -->
-<header class="wrap page-head nest">
-  <h1>Snakenest</h1>
+<header class="wrap page-head head-pic nest">
+  <div><h1>Snakenest</h1>
   <p class="lead">Which files did we analyse for that paper, are they still all right, and where is the second copy? Snakenest keeps raw data, the datasets made of them and the results of the pipelines, so that these questions have an answer in five years too.</p>
-  <p class="status-line"><span>Version {{v-snakenest}}</span><span>Python 3.9 or newer, nothing else</span><span>New, so far tested with made-up data</span><span>Code not public yet: <a href="/about/#contact">ask for access</a></span></p>
+  <p class="status-line"><span>Version {{v-snakenest}}</span><span>Python 3.9 or newer, nothing else</span><span>New, so far tested with made-up data</span><span>Code not public yet: <a href="{{ask-nest}}">ask for access</a></span></p></div>
+  <figure class="shot"><a href="/img/nest-quality.webp"><img src="/img/slide-quality.webp" alt="The quality of a delivery: a table with a verdict for each cow, the numbers behind it and the reason why one failed"></a><figcaption>A delivery with the verdicts of Snakebite-QC, kept next to the raw data.</figcaption></figure>
 </header>
-
-<section class="wrap nest">
-  <div class="deck-frame"><iframe src="/slides/snakenest/index.html?embed" title="Slides: Snakenest" loading="lazy" allowfullscreen></iframe></div>
-  <a class="poster" href="/slides/snakenest/"><img src="/img/deck-snakenest.png" alt="Open the slides on Snakenest" width="1280" height="720" loading="lazy"></a>
-  <p class="under"><span class="wide">Use the arrow keys or the buttons.</span><a href="/slides/snakenest/">Open the slides in a window of their own</a><a href="/slides/snakepit-snakenest.pdf">PDF</a></p>
-</section>
 
 <section class="wrap nest">
   <h2>Four levels, all of them folders</h2>
@@ -24,6 +19,8 @@ description: Keeps raw sequencing data, datasets and results in plain folders, w
     <li><code>results/</code><div><h3>Results</h3><p>The folders of a finished project that are worth keeping, with the pipeline, its version and the dataset.</p></div></li>
   </ul>
 </section>
+
+{{deck-snakenest}}
 
 <section class="wrap halves mid nest">
   <div class="prose">
@@ -45,7 +42,6 @@ description: Keeps raw sequencing data, datasets and results in plain folders, w
 
 <section class="wrap nest">
   <h2>What it takes care of</h2>
-  <figure class="shot" style="margin-top:2rem"><a href="/img/nest-quality.webp"><img src="/img/slide-quality.webp" alt="The quality of a delivery: a table with a verdict for each cow, the numbers behind it and the reason why one failed" loading="lazy"></a><figcaption>Verdicts of Snakebite-QC, kept next to the raw data.</figcaption></figure>
   <ul class="does">
     <li><h3>Deliveries that are complete</h3><p>It compares every file with the provider's checksums. If one is missing or damaged, nothing is registered, and you know which file it is.</p></li>
     <li><h3>Samples, not file names</h3><p>It guesses the samples from the names of the files and lets you correct them. Add any columns you like, or paste them from a spreadsheet.</p></li>
@@ -89,7 +85,7 @@ python3 -m snakenest</code></pre>
 <section class="wrap nest">
   <h2>What isn't proven yet</h2>
   <div class="prose">
-    <p>Snakenest is a few days old. It has tests, and it was tried on macOS and Linux, over SSH, with two people in one nest, and with object storage that runs on a laptop. It wasn't tried yet with:</p>
+    <p>Snakenest is new: its first version is from December 2026. It has tests, and it was tried on macOS and Linux, over SSH, with two people in one nest, and with object storage that runs on a laptop. It wasn't tried yet with:</p>
     <ul><li>the real Allas, Azure, or a mounted network drive;</li><li>the folder of a real sequencer;</li><li>quality checks of real data.</li></ul>
     <p>So try each place with a small folder first, and keep the copies that you have until you trust it. The <a href="/roadmap/">roadmap</a> says what comes next.</p>
   </div>

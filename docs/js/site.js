@@ -1,5 +1,5 @@
 "use strict";
-// Nothing on the site needs this file to be read. It adds the menu on small screens, the moving snake, and two things to try.
+// Nothing on the site needs this file to be read. It adds the menu on small screens, the moving snake, the searches, buttons to copy commands, and things to try.
 document.documentElement.classList.add("js");
 
 // Opened from the disk, a link to a folder would show its list of files
@@ -15,7 +15,49 @@ if (menu) {
   const wide = matchMedia("(min-width: 62.01rem)"), show = () => { menu.hidden = wide.matches; };
   wide.addEventListener("change", show);
   show();
-  menu.addEventListener("click", () => menu.setAttribute("aria-expanded", nav.classList.toggle("open")));
+  const open = (on) => { nav.classList.toggle("open", on); menu.setAttribute("aria-expanded", String(on)); };
+  menu.addEventListener("click", () => open(!nav.classList.contains("open")));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { open(false); menu.focus(); } });
+}
+
+// ---- commands to copy, where the browser allows it: over https and on this computer ------------------------------------
+if (navigator.clipboard) {
+  for (const pre of document.querySelectorAll("pre")) {
+    const text = pre.textContent, first = text.split("\n").find((l) => l.trim() && !l.startsWith("#")) || "";
+    if (!/^(bash|cd|cp|git|mkdir|pip|python3|snakenest|ssh) /.test(first)) continue;  // not the pictures of folders
+    const box = document.createElement("div"), button = document.createElement("button");
+    box.className = "copyable";
+    button.className = "copy";
+    button.type = "button";
+    button.textContent = "Copy";
+    button.setAttribute("aria-label", "Copy the commands");
+    button.setAttribute("aria-live", "polite");
+    button.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(text.trim()); button.textContent = "Copied"; } catch { button.textContent = "Not possible here"; }
+      button.removeAttribute("aria-label");
+      button.classList.add("done");
+      setTimeout(() => { button.textContent = "Copy"; button.setAttribute("aria-label", "Copy the commands"); button.classList.remove("done"); }, 2000);
+    });
+    pre.before(box);
+    box.append(pre, button);
+  }
+}
+
+// ---- slides within a page: a click on the picture loads them, where there is room ---------------------------------------
+for (const poster of document.querySelectorAll(".poster[data-src]")) {
+  poster.addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || matchMedia("(max-width: 46rem)").matches) return;  // then it is a link
+    e.preventDefault();
+    const box = document.createElement("div"), frame = document.createElement("iframe");
+    box.className = "deck-frame";
+    frame.src = poster.dataset.src;
+    frame.title = poster.dataset.title;
+    frame.allowFullscreen = true;
+    frame.addEventListener("load", () => frame.contentWindow.focus());  // so that the arrow keys work at once
+    box.append(frame);
+    poster.parentNode.classList.add("on");
+    poster.replaceWith(box);
+  });
 }
 
 // ---- the snake of the front page -----------------------------------------------------------------------------------

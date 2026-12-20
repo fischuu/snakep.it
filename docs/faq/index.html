@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions · Snakepit</title>
+<meta name="description" content="Which pipeline to start with, what you need to run it, what happens when a job fails, how to cite it, and where to get help.">
+<link rel="canonical" href="http://snakep.it/faq/">
+<meta property="og:title" content="Questions · Snakepit">
+<meta property="og:description" content="Which pipeline to start with, what you need to run it, what happens when a job fails, how to cite it, and where to get help.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<meta property="og:url" content="http://snakep.it/faq/">
+<meta property="og:site_name" content="Snakepit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b2c37">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="Snakepit news" href="../news/feed.xml">
+<link rel="preload" href="../fonts/IBMPlexSansCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/site.js" defer></script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Main"><a href="../snakebite/">The standard</a><a href="../pipelines/">Pipelines</a><a href="../snakekeeper/">Snakekeeper</a><a href="../snakenest/">Snakenest</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../about/">About</a><a class="cta" href="../start/">Get started</a></nav>
+  </div>
+</header>
+<main id="main">
+<header class="wrap page-head pit">
+  <h1>Questions</h1>
+  <p class="lead">Short answers, with links to the long ones. If yours isn't here, <a href="../about/#contact">ask us</a>.</p>
+</header>
+
+<section class="wrap pit prose answer">
+  <h2>Choosing a pipeline</h2>
+
+  <h3 id="which">Which pipeline do I start with?</h3>
+  <p>With <a href="../pipelines/qc/">QC</a> if the data have just arrived, whatever they are. It tells you whether something is wrong while the provider can still do something about it. Then comes the pipeline for your kind of data: the <a href="../pipelines/">catalogue</a> has them by data and by question.</p>
+
+  <h3 id="need">What do I need to run one?</h3>
+  <p>A Linux cluster with SLURM or one big server, Snakemake 9, and Apptainer or Singularity. The tools come in containers, so there is nothing else to install. For metagenomes, some steps need hundreds of gigabytes of memory. <a href="../start/">Get started</a> has the steps.</p>
+
+  <h3 id="tested">How well are they tested?</h3>
+  <p>Each page of a pipeline says it, and so does the word next to its name. "In use" means that people get their results with it. "First runs" and "Tested on simulated data" mean what they say: it works, but look twice at what comes out, and tell us.</p>
+
+  <h3 id="statistics">Do I get the statistics for my paper?</h3>
+  <p>You get clean tables, figures and reports. Statistics on your research question, such as differential expression between your groups, are a step of their own that comes after the pipeline.</p>
+
+  <h2>Running it</h2>
+
+  <h3 id="part">Can I run only a part of it?</h3>
+  <p>Yes: one module, one tool, or one rule, by its name. What is needed before comes along by itself. It is also the best way to work: run a module, read its report, then decide about the next one. The <a href="../snakebite/">standard</a> shows how the names are made.</p>
+
+  <h3 id="memory">What happens when a job runs out of memory?</h3>
+  <p>It is started again with more. Each rule has a list of sizes, and only a job that fails moves on to the next one. If even the largest isn't enough, the job counts as failed, the others go on, and you give the rule a bigger size. You can <a href="../snakebite/#esc">try it out</a>.</p>
+
+  <h3 id="laptop">Can I close my laptop during a run?</h3>
+  <p>Yes, if Snakemake runs on the cluster in a <code>tmux</code> or <code>screen</code> session, or in a SLURM job. <a href="../snakekeeper/">Snakekeeper</a> starts it like that for you, and the page catches up when you are back.</p>
+
+  <h3 id="update">May I update the pipeline in the middle of a project?</h3>
+  <p>You can, but look at a dry run first, because changed code can mean that finished results are made again. Snakekeeper keeps each version in a folder of its own, so a new one can't disturb a running project, and its update shows you every change to your settings before it is saved.</p>
+
+  <h2>Your data</h2>
+
+  <h3 id="privacy">Is anything sent to somebody else?</h3>
+  <p>Not by Snakekeeper: its page is only on your own computer and talks only to your own servers, with your own SSH key. Snakenest makes copies only in the places that you enter, and each place has a limit for how confidential the data may be. The pipelines run on your cluster, and fetch their containers from the internet.</p>
+
+  <h3 id="lock-in">What if Snakenest is gone one day?</h3>
+  <p>Nothing is lost. There is no database, only folders, tables and checksums in common formats. <code>cp</code> and <code>md5sum</code> are enough to go on, and every nest has a README <a href="../snakenest/">that explains how</a>.</p>
+
+  <h2>The code</h2>
+
+  <h3 id="private">Why are some repositories private, and how do I get in?</h3>
+  <p>Some parts are new and still have to prove themselves with real data. They open one by one, see the <a href="../roadmap/">roadmap</a>. If you'd like to try one earlier, <a href="mailto:daniel.fischer@luke.fi?subject=Access%20to%20the%20private%20repositories%20of%20Snakepit">write to us</a>.</p>
+
+  <h3 id="licence">May I use and change the code?</h3>
+  <p>Please ask first. Most repositories don't have a licence file yet, and adding them is on the roadmap. <a href="../about/#licences">More about the licences</a>.</p>
+
+  <h3 id="cite">How do I cite a pipeline?</h3>
+  <p>With its name, its version, the day of that version and the address of its repository. The page of each public <a href="../pipelines/">pipeline</a> has the line to copy. Please cite the tools inside as well: the reports and the <a href="../pipelines/tools/">list of tools</a> lead to their papers.</p>
+
+  <h3 id="own">Can I bring my own pipeline into the format?</h3>
+  <p>Yes, you are welcome to. The standard lists <a href="../snakebite/#fit">what Snakekeeper looks for</a>, and Snakekeeper has a command that names what is missing.</p>
+
+  <h2>Getting help</h2>
+
+  <h3 id="help">Something went wrong. What now?</h3>
+  <p>Look into the log of the rule first, it is next to the results. MetaG's guide has a page on <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/docs/10-Troubleshooting.md">common problems</a>. If that doesn't help, open an issue at the repository, with the log and the version of the pipeline, or <a href="../about/#contact">ask us</a>.</p>
+</section>
+
+</main>
+<footer class="site">
+  <div class="wrap feet">
+    <div><a class="brand" href="../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
+    <nav aria-label="Parts"><a href="../snakebite/">The standard</a><a href="../pipelines/">Pipelines</a><a href="../snakekeeper/">Snakekeeper</a><a href="../snakenest/">Snakenest</a></nav>
+    <nav aria-label="More"><a href="../start/">Get started</a><a href="../faq/">Questions</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../news/">News</a></nav>
+    <nav aria-label="People"><a href="../about/">About</a><a href="../about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="../about/#this-site">This website</a></nav>
+  </div>
+</footer>
+</body>
+</html>

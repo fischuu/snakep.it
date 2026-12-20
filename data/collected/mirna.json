@@ -4,6 +4,21 @@
  "branch": "fix/retry-escalation",
  "version": "1.0.6",
  "date": "2026-11-17",
+ "licence": null,
+ "changes": [
+  {
+   "version": "1.0.6",
+   "text": "Fixed the resource escalation: every resource set of a rule gets one attempt now, and the last one isn't repeated."
+  },
+  {
+   "version": "1.0.5",
+   "text": "The defaults are for CSC's Roihu now, as Puhti and Mahti were retired on 15 October 2026."
+  },
+  {
+   "version": "1.0.1",
+   "text": "Complete rewrite onto the Snakebite module/escalation/docker architecture (as used by Snakebite-Holoruminant-MetaG): module-per-directory rule layout, config/ split into …"
+  }
+ ],
  "name": "miRNA",
  "question": "Which small RNAs are there, known and new?",
  "summary": "Small RNA sequencing from the reads to counts of microRNAs and genes, with a search for microRNAs that nobody has described yet.",
@@ -293,6 +308,7 @@
   "escalation": "yes",
   "reports": "yes",
   "checksums": "no",
+  "tests": "yes",
   "docs": "no",
   "register": "no"
  }

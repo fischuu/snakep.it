@@ -9,6 +9,7 @@ Needs Python 3.11 or newer and nothing else. See README.md.
 """
 
 import argparse
+import datetime
 import functools
 import html
 import http.server
@@ -22,11 +23,14 @@ import tempfile
 import threading
 import tomllib
 from pathlib import Path
-from urllib.parse import quote_plus
+from urllib.parse import quote, quote_plus
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "docs"
-SITE = "http://snakep.it/"  # for search engines, and for the links in the PDFs
+SITE = "http://snakep.it/"  # for search engines, and for the links in the PDFs. The only place to change when the site gets https
+CONTACT = "daniel.fischer@luke.fi"
+GITHUB = "https://github.com/fischuu/"
+TITLE, DESCRIPTION = 54, 160  # characters that search engines show; " · Snakepit" comes after a title
 
 NAV = [("snakebite/", "The standard"), ("pipelines/", "Pipelines"), ("snakekeeper/", "Snakekeeper"), ("snakenest/", "Snakenest"),
        ("slides/", "Slides"), ("roadmap/", "Roadmap"), ("about/", "About")]
@@ -44,7 +48,7 @@ DATA = {"shotgun metagenome": "Shotgun metagenomes", "metatranscriptome": "Metat
         "small RNA": "Small RNA", "long reads": "Long reads"}
 TOPICS = {"data quality": "Are the data good?", "identity": "Are the samples who they should be?", "community": "Who is in there?", "function": "What can they do?", "genomes": "Which genomes are in there?",
           "variants": "Which variants are there?", "expression": "Which genes are active?"}
-PARTS_OF_STANDARD = {"layout": "Shared layout", "containers": "Tools in containers", "escalation": "Retries with more memory", "reports": "Report for each module", "checksums": "Checksums of results",
+PARTS_OF_STANDARD = {"layout": "Shared layout", "containers": "Tools in containers", "escalation": "Retries with more memory", "reports": "Report for each module", "checksums": "Checksums of results", "tests": "A test for each function",
                      "docs": "Guides", "register": "Runs from Snakekeeper"}
 SPELLING = {"kraken2": "Kraken 2", "bowtie2": "Bowtie 2", "samtools": "SAMtools", "metabat2": "MetaBAT 2", "maxbin2": "MaxBin2", "md5sum": "md5sum", "bgzip": "bgzip"}
 MARK = ('<svg class="mark" viewBox="0 0 34 34" aria-hidden="true">'
@@ -101,6 +105,30 @@ def day(iso):
     return f"{int(d)} {'January February March April May June July August September October November December'.split()[int(m) - 1]} {y}"
 
 
+def listed(items):
+    """A, B and C"""
+    items = list(items)
+    return " and ".join(x for x in (", ".join(items[:-1]), items[-1]) if x) if items else ""
+
+
+def number(n):
+    return dict(enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)).get(n, str(n))
+
+
+def short(text, n):
+    """Not longer than n characters, and no word cut in two."""
+    return text if len(text) <= n else text[:n].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
+
+
+def first_half(question):
+    """Who lives in this sample? For titles and slides, where there is no room for ", and what can they do?"."""
+    return question.split(",")[0] + "?" if question.count(",") == 1 else question
+
+
+def write_to(subject):
+    return f"mailto:{CONTACT}?subject={quote(subject)}"
+
+
 def same(name):
     """Pipelines write the same tool as Kraken2, kraken2 or Kraken 2."""
     key = re.sub(r"[^a-z0-9]", "", name.lower().split("(")[0])
@@ -126,9 +154,15 @@ def load_pipelines():
                 if x not in words:
                     raise SystemExit(f'{entry["repo"]}: "{x}" under `{key}` in docs/pipeline.yaml is new. Give it a name in build.py, or take one of: {", ".join(words)}')
         p["tool_count"] = len({t["key"] for m in p["modules"] for t in m["tools"] if not t.get("method")})
+    every = [t for p in d["pipeline"] for m in p["modules"] for t in m["tools"]]
+    known = data("references")["tools"] | {t["key"]: t["reference"] for t in every if t.get("reference")}
+    for t in every:  # one that doesn't name a paper takes it from another pipeline, or from data/references.toml
+        t["reference"] = t.get("reference") or known.get(t["key"])
     order = list(STATES)
     d["pipeline"].sort(key=lambda p: order.index(p["state"]))
-    d["versions"] = {p["id"]: p["version"] for p in d["pipeline"]} | {k: v["version"] for k, v in json.loads(read(collected / "tools.json")).items()}
+    tools = json.loads(read(collected / "tools.json"))
+    d["versions"] = {p["id"]: p["version"] for p in d["pipeline"]} | {k: v["version"] for k, v in tools.items()}
+    d["newest"] = max(x["date"] for x in [*d["pipeline"], *tools.values()] if x["date"])
     return d
 
 
@@ -141,13 +175,33 @@ def where(p):
     if p.get("private"):
         return '<span class="quiet">Not public yet</span>'
     branch = p.get("branch", "main")
-    return f'<a href="https://github.com/fischuu/{p["repo"]}{"" if branch == "main" else "/tree/" + branch}">GitHub</a>'
+    return f'<a href="{GITHUB}{p["repo"]}{"" if branch == "main" else "/tree/" + branch}">GitHub</a>'
+
+
+def state_summary(d):
+    """In use: MetaG. First runs: QC. …"""
+    return " ".join(f'{esc(label)}: {listed(esc(p["name"]) for p in d["pipeline"] if p["state"] == state)}.' for state, label in STATES.items() if any(p["state"] == state for p in d["pipeline"]))
+
+
+def branch_note(d):
+    names = [esc(p["name"]) for p in d["pipeline"] if p["branch"] != "main"]
+    return f'{listed(names)} {"has" if len(names) == 1 else "have"} the format on a branch for now.' if names else ""
+
+
+def deck_pipelines(d):
+    colours = {"use": " solid", "first": "", "simulated": " nest", "dev": " nest", "moving": " keep", "retired": " pit"}
+    return "<table><tbody>" + "".join(f'<tr><th>{esc(p["name"])}</th><td>{md(first_half(p["question"]))}</td><td><span class="state{colours[p["state"]]}">{esc(STATES[p["state"]])}</span></td></tr>' for p in d["pipeline"]) + "</tbody></table>"
+
+
+def deck_where(road, column):
+    c = next(x for x in road["column"] if x["id"] == column)
+    return '<ul class="list tight">' + "".join(f'<li class="{i["part"]}">{i["title"]}</li>' for i in c["item"][:8]) + "</ul>"
 
 
 def pipelines_table(d, n=6):
     """The front page: not all, however many there will be."""
     rows = "".join(f'<tr><th scope="row"><a href="/pipelines/{p["id"]}/">{esc(p["name"])}</a></th><td>{md(p["question"])}</td><td>{badge(p["state"])}</td></tr>' for p in d["pipeline"][:n])
-    return f'<div class="scroll"><table class="pipes"><thead><tr><th>Pipeline</th><th>The question it answers</th><th>State</th></tr></thead><tbody>{rows}</tbody></table></div>'
+    return f'<div class="scroll"><table class="pipes"><caption class="sr">The pipelines, the question that each answers, and its state</caption><thead><tr><th>Pipeline</th><th>The question it answers</th><th>State</th></tr></thead><tbody>{rows}</tbody></table></div>'
 
 
 def start_with(d):
@@ -156,12 +210,19 @@ def start_with(d):
     return '<ul class="chips">' + "".join(f'<li><a href="/pipelines/?data={quote_plus(k)}">{esc(v)}</a></li>' for k, v in DATA.items() if k in found) + "</ul>"
 
 
+def count_tools(m):
+    n = sum(not t.get("method") for t in m["tools"])
+    return f'{n or "no"} tool{"" if n == 1 else "s"}'
+
+
 def strip(p, link=""):
     """A pipeline as a snake: one group for each module, one square for each tool."""
     groups = []
     for m in p["modules"]:
-        cells = "".join(f'<i data-tool="{esc(t["name"])}" title="{esc(t["name"])}"></i>' for t in m["tools"] if not t.get("method")) or '<i class="none"></i>'
-        groups.append(f'<li{" class=opt" if m["optional"] else ""}><a href="{link}#{m["name"]}" title="{esc(m["question"])}"><span class="cells" aria-hidden="true">{cells}</span><span class="label">{esc(m["name"])}</span></a></li>')
+        names = [esc(t["name"]) for t in m["tools"] if not t.get("method")]
+        cells = "".join(f'<i data-tool="{x}" title="{x}"></i>' for x in names) or '<i class="none"></i>'
+        said = f'<span class="sr">, {count_tools(m)}{": " + ", ".join(names) if names else ""}</span>'
+        groups.append(f'<li{" class=opt" if m["optional"] else ""}><a href="{link}#{m["name"]}" title="{esc(m["question"])}"><span class="cells" aria-hidden="true">{cells}</span><span class="label">{esc(m["name"])}</span>{said}</a></li>')
     return f'<ol class="strip" aria-label="The modules of {esc(p["name"])}">{"".join(groups)}</ol>'
 
 
@@ -226,7 +287,7 @@ def tool_index(d):
                       f'<span class="quiet">in {", ".join(f"<code>{esc(m)}</code>" for m, _ in mods)}</span></li>' for (i, n), mods in x["use"].items())
         rows.append(f'<tr data-text="{words(x["name"], key, " ".join(x["purpose"]), " ".join(n for _, n in x["use"]))}"><th scope="row">{name}</th><td>{"; ".join(md(y) for y in x["purpose"][:3])}</td><td><ul>{use}</ul></td></tr>')
     return (f'<div class="find narrow" data-filter="tools" hidden><label for="find-tool">Search in {len(found)} tools</label><input id="find-tool" type="search" placeholder="for example binning or DIAMOND" autocomplete="off" spellcheck="false"><span role="status" class="quiet"></span></div>'
-            f'<div class="scroll"><table class="tool-index" id="tools"><thead><tr><th>Tool</th><th>What for</th><th>Where, and in which version</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'), len(found)
+            f'<div class="scroll"><table class="tool-index" id="tools"><caption class="sr">All tools, what they are for, and the pipelines and versions</caption><thead><tr><th>Tool</th><th>What for</th><th>Where, and in which version</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'), len(found)
 
 
 def standard_matrix(d):
@@ -235,39 +296,77 @@ def standard_matrix(d):
     cells = {"yes": '<td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td>', "no": '<td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td>'}
     rows = "".join(f'<tr><th scope="row"><a href="/pipelines/{p["id"]}/">{esc(p["name"])}</a>{"" if p["branch"] == "main" else " <small>on a branch</small>"}</th>'
                    + "".join(cells.get(p["has"].get(k, "no")) or f'<td class="part">{esc(p["has"][k])}</td>' for k in PARTS_OF_STANDARD) + "</tr>" for p in d["pipeline"])
-    return f'<div class="scroll"><table class="matrix"><thead><tr><td></td>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+    return f'<div class="scroll"><table class="matrix"><caption class="sr">The parts of the standard that each pipeline has</caption><thead><tr><th scope="col"><span class="sr">Pipeline</span></th>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
 
 
 def get_it(p):
+    """From nothing to the first report. /start/ has the same steps, with more words."""
     if p.get("private"):
-        return '<p>The repository isn\'t public yet. <a href="/about/#contact">Write to us</a> if you\'d like to try it early.</p>'
-    branch, link = p["branch"], f'https://github.com/fischuu/{p["repo"]}'
-    text = "" if branch == "main" else "<p>The shared format is on a branch of its own for now. The default branch still has the old layout.</p>"
-    text += f'<pre><code>git clone {"" if branch == "main" else f"-b {branch} "}\\\n  {link}.git</code></pre>'
-    guides = [(re.sub(r"^\d+-|\.md$", "", f).replace("-", " "), f) for f in p["docs"]]
-    links = [f'<a href="{link}/blob/{branch}/docs/{f}">{esc(n)}</a>' for n, f in guides]
-    links += [f'<a href="{esc(u if u.startswith("http") else f"{link}/blob/{branch}/{u}")}">{esc(n)}</a>' for n, u in (p.get("links") or {}).items()]
-    return text + (f'<p>Guides: {", ".join(links)}.</p>' if links else f'<p>Its <a href="{link}/tree/{branch}#readme">README</a> says how to start.</p>')
+        return f'<p>The repository isn\'t public yet. <a href="{write_to("Access to " + p["repo"])}">Write to us</a> if you\'d like to try it early.</p>'
+    branch, link, run, first = p["branch"], GITHUB + p["repo"], esc(p["run"]), p["modules"][0]
+    guides = {re.sub(r"^\d+-|\.md$", "", f).replace("-", " "): f"{link}/blob/{branch}/docs/{f}" for f in p["docs"]}
+    more = guides | {n: u if u.startswith("http") else f"{link}/blob/{branch}/{u}" for n, u in (p.get("links") or {}).items()}
+    help = f'The <a href="{guides["Setup"]}">setup guide</a> goes through all of them.' if "Setup" in guides else f'The <a href="{link}/tree/{branch}#readme">README</a> says more.'
+    old = "" if branch == "main" else "<p>The shared format is on a branch of its own for now. The default branch still has the old layout.</p>"
+    report = f'<li><h3>Read the report, and go on</h3><p>It is <code>Rreports/{esc(first["name"])}.pdf</code>. If all looks well, run the next module.</p></li>' if first["report"] else ""
+    return f'''{old}<ol class="steps">
+<li><h3>Get the pipeline</h3><pre><code>git clone {"" if branch == "main" else f"-b {branch} "}\\
+  {link}</code></pre></li>
+<li><h3>Make a project</h3><pre><code>mkdir my_project; cd my_project
+P=../{esc(p["repo"])}
+cp -r $P/config .
+cp $P/{run} .</code></pre></li>
+<li><h3>Fill in config/</h3><p>The samples, the genomes and databases, the folder of the pipeline, and the paths at the top of the run script. {help}</p></li>
+<li><h3>Look first, then run</h3><pre><code>bash {run} {esc(first["name"])} -np
+bash {run} {esc(first["name"])}</code></pre></li>
+{report}</ol>''' + (f'<p>Guides: {", ".join(f"""<a href="{esc(u)}">{esc(n)}</a>""" for n, u in more.items())}.</p>' if more else "")
+
+
+def whats_new(p):
+    """From the CHANGELOG. collect.py leaves it empty for private repositories."""
+    if not p.get("changes"):
+        return ""
+    items = "".join(f'<li><strong>{esc(x["version"])}:</strong> {md(x["text"])}</li>' for x in p["changes"])
+    return f'<h2>What is new</h2><ul class="new">{items}</ul><p><a href="{GITHUB}{p["repo"]}/blob/{p["branch"]}/CHANGELOG">All changes</a></p>'
+
+
+def how_to_cite(p):
+    what = f'{esc(p["repo"])}, version {esc(p["version"])} ({day(p["date"])})'
+    text = f"<p>{what}. Not public yet, so please ask us before you cite it.</p>" if p.get("private") else f'<p class="cite">{what}. <a href="{GITHUB}{p["repo"]}">{GITHUB}{p["repo"]}</a></p><p>Name the version that you used. The logs show it.</p>'
+    return f'<h2>How to cite it</h2>{text}<p>Please cite the tools inside too. The <a href="/pipelines/tools/">list of tools</a> leads to their papers.</p>'
+
+
+def for_machines(p):
+    """The facts of a page once more, in the form that search engines read."""
+    about = {"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": p["repo"], "description": p["summary"], "version": p["version"], "dateModified": p["date"], "programmingLanguage": "Snakemake",
+             "url": f'{SITE}pipelines/{p["id"]}/', "publisher": {"@type": "Organization", "name": "Natural Resources Institute Finland (Luke)"}}
+    if not p.get("private"):
+        about["codeRepository"] = GITHUB + p["repo"]
+    return '<script type="application/ld+json">' + json.dumps(about, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
 
 def result(r):
     return f'<li{" class=first" if r.get("first") else ""}><code>{breakable(r["path"])}</code> <span>{md(r["is"])}</span></li>'
 
 
+def example_report(p, m):
+    """A link to static/examples/<id>/<module>.pdf, if there is one"""
+    file = f'examples/{p["id"]}/{m["name"]}.pdf'
+    return f' <a href="/{file}">Example (PDF)</a>' if (ROOT / "static" / file).exists() else ""
+
+
 def module_details(p, m):
     tools = "".join(f'<tr><th scope="row">{f"""<a href="{esc(t["reference"])}">{esc(t["name"])}</a>""" if t.get("reference") else esc(t["name"])}</th><td class="num">{esc(t["version"]) or "<span class=quiet>not given</span>"}</td><td>{md(t["purpose"])}</td></tr>' for t in m["tools"])
     single = "".join(f"<code>{esc(t)}</code> " for t in m["targets"])
-    n = sum(not t.get("method") for t in m["tools"])
-    count = f'{n or "no"} tool{"" if n == 1 else "s"}'
-    return f'''<details class="mod" id="{m["name"]}"><summary><code>{esc(m["name"])}</code><span class="mq">{md(m["question"])}</span><span class="mc">{"Optional, " if m["optional"] else ""}{count}</span></summary>
+    return f'''<details class="mod" id="{m["name"]}"><summary><h3><code>{esc(m["name"])}</code></h3><span class="mq">{md(m["question"])}</span><span class="mc">{"Optional, " if m["optional"] else ""}{count_tools(m)}</span></summary>
 <div class="mod-body"><div>
 <p>{md(m["does"])}</p>
-{f'<h3>Results</h3><ul class="results">{"".join(map(result, m["results"]))}</ul>' if m["results"] else ""}
-<h3>Run it</h3><pre><code>bash {esc(p["run"])} {esc(m["name"])}</code></pre>
+{f'<h4>Results</h4><ul class="results">{"".join(map(result, m["results"]))}</ul>' if m["results"] else ""}
+<h4>Run it</h4><pre><code>bash {esc(p["run"])} {esc(m["name"])}</code></pre>
 {f'<p class="single">Or one part of it: {single}</p>' if single else ""}
-{f'<p class="quiet">The report is <code>Rreports/{esc(m["name"])}.pdf</code></p>' if m["report"] else ""}
+{f'<p class="quiet">The report is <code>Rreports/{esc(m["name"])}.pdf</code>{example_report(p, m)}</p>' if m["report"] else ""}
 </div>
-{f'<div class="scroll"><table><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody>{tools}</tbody></table></div>' if tools else ""}
+{f'<div class="scroll"><table><caption class="sr">Tools of the module {esc(m["name"])}</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody>{tools}</tbody></table></div>' if tools else ""}
 </div></details>'''
 
 
@@ -283,15 +382,16 @@ def pipeline_page(p, d):
     facts = [("State", badge(p["state"])), ("Version", f'{esc(p["version"])} <span class="quiet">({day(p["date"])})</span>'), ("For", ", ".join(esc(DATA[x]) for x in p["data"]))]
     facts += [("Comes after", link(after))] if after else []
     facts += [("Can be followed by", link(then))] if then else []
-    facts += [("Code", where(p)), ("In Snakekeeper", "Yes" if p["has"]["register"] == "yes" else "Not yet")]
+    facts += [("Code", where(p)), ("Licence", esc(p["licence"]) if p.get("licence") else 'Not decided yet, <a href="/about/#licences">please ask</a>'), ("In Snakekeeper", "Yes" if p["has"]["register"] == "yes" else "Not yet")]
     more = "".join(f"<li><strong>{md(k)}:</strong> {md(v)}</li>" for k, v in (p.get("highlights") or {}).items())
     out = "".join(f'<li><a href="#{m["name"]}"><code>{esc(m["name"])}</code></a><p>{md(r["is"])}</p><code class="path">{breakable(r["path"])}</code></li>' for m, r in first)
     columns = " ".join(f"<code>{esc(x)}</code>" for x in p["samples"])
     return f"""
 <header class="wrap page-head bite">
   <p class="crumb"><a href="/pipelines/">Pipelines</a></p>
-  <h1>{esc(p["repo"])}</h1>
+  <h1>{esc(p["name"])}</h1>
   <p class="lead">{md(p["question"])}</p>
+  <p class="repo"><code>{esc(p["repo"])}</code></p>
 </header>
 <div class="wrap split">
   <div class="prose"><p>{md(p["summary"])}</p>{paragraphs(p.get("about"))}{f"<ul>{more}</ul>" if more else ""}</div>
@@ -309,8 +409,8 @@ def pipeline_page(p, d):
 {chart}
 <section class="wrap halves bite"><div class="prose"><h2>How well is it tested?</h2><p>{badge(p["state"])}</p>{paragraphs(p["status"]["tested"])}</div>
 <div class="prose">{f"<h2>What it isn't for</h2>{bullets(p['not_for'])}" if p.get("not_for") else ""}</div></section>
-<section class="wrap halves bite"><div class="prose"><h2>Get it</h2>{get_it(p)}</div>
-<div class="prose">{f"<h2>Where it comes from</h2>{paragraphs(p['origin'])}" if p.get("origin") else ""}</div></section>
+<section class="wrap halves bite"><div class="prose"><h2>{"Get it" if p.get("private") else "Get it, and run it"}</h2>{get_it(p)}</div>
+<div class="prose">{whats_new(p)}{how_to_cite(p)}{f"<h2>Where it comes from</h2>{paragraphs(p['origin'])}" if p.get("origin") else ""}</div></section>
 """
 
 
@@ -336,8 +436,21 @@ def milestones(d):
     return '<ol class="miles">' + "".join(f'<li class="{m["part"]}"><time>{esc(m["date"])}</time><div><strong>{m["title"]}</strong> {m["text"]}</div></li>' for m in d["milestone"]) + "</ol>"
 
 
-def news(d, n=None):
-    return "".join(f'<article class="post" id="{esc(x["id"])}"><time>{esc(x["date"])}</time><div><h2>{esc(x["title"])}</h2>{x["text"]}</div></article>' for x in d["post"][:n])
+def news(d):
+    return "".join(f'<article class="post" id="{esc(x["id"])}"><time>{esc(x["date"])}</time><div><h2><a href="#{esc(x["id"])}">{esc(x["title"])}</a></h2>{x["text"]}</div></article>' for x in d["post"])
+
+
+def feed(d):
+    """The news for feed readers, in the Atom format."""
+    def iso(x):
+        try:
+            return datetime.datetime.strptime(x["date"], "%d %B %Y").strftime("%Y-%m-%dT00:00:00Z")
+        except ValueError:
+            raise SystemExit(f'data/news.toml: the date of "{x["id"]}" has to look like 19 December 2026')
+    entries = "".join(f'<entry><id>tag:snakep.it,2026:news/{esc(x["id"])}</id><title>{esc(x["title"])}</title><link href="{SITE}news/#{esc(x["id"])}"/><updated>{iso(x)}</updated>'
+                      f'<content type="html">{esc(re.sub(r"""(href|src)="/""", rf"""\1="{SITE}""", x["text"]))}</content></entry>\n' for x in d["post"])
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><id>tag:snakep.it,2026:news</id><title>Snakepit news</title><author><name>Snakepit</name></author>'
+            f'<link href="{SITE}news/"/><link rel="self" href="{SITE}news/feed.xml"/><updated>{max(map(iso, d["post"]))}</updated>\n{entries}</feed>\n')
 
 
 def deck_cards(decks):
@@ -346,8 +459,18 @@ def deck_cards(decks):
         m = k["meta"]
         out.append(f'<li class="{m["part"]}"><a class="thumb" href="/slides/{k["id"]}/"><img src="/img/deck-{k["id"]}.png" alt="" loading="lazy" width="640" height="360"></a>'
                    f'<h3><a href="/slides/{k["id"]}/">{esc(m["title"])}</a></h3><p>{m["about"]}</p>'
-                   f'<p class="links">{k["count"]} slides, {esc(m["minutes"])} minutes. <a href="/slides/{k["id"]}/">Open</a> <a href="/slides/snakepit-{k["id"]}.pdf">PDF</a></p></li>')
+                   f'<p class="links">{k["count"]} slides, {esc(m["minutes"])} minutes. <a href="/slides/{k["id"]}/">Open</a> <a href="/slides/snakepit-{k["id"]}.pdf">PDF</a> <a href="/slides/snakepit-{k["id"]}-notes.pdf">PDF with notes</a></p></li>')
     return f'<ul class="decks">{"".join(out)}</ul>'
+
+
+def deck_here(k):
+    """A presentation within a page: its first slide, and after a click the slides themselves. js/site.js does that, so nobody loads them without wanting them."""
+    at, title = f'/slides/{k["id"]}/', esc(k["meta"]["title"])
+    return f'''<section class="wrap {k["meta"]["part"]} deck-here">
+<div class="prose"><h2>The same as slides</h2><p>{k["count"]} slides to click through, or to show to your group. They have notes for the speaker.</p>
+<p class="under"><a href="{at}">Open them in a window of their own</a><a href="/slides/snakepit-{k["id"]}.pdf">PDF</a></p></div>
+<a class="poster" href="{at}" data-src="{at}index.html?embed" data-title="Slides: {title}"><img src="/img/deck-{k["id"]}.png" alt="The first slide: {title}" loading="lazy"><span class="play">Show the slides</span></a>
+</section>'''
 
 
 def snake():
@@ -381,13 +504,39 @@ def relative(text, depth):
     return re.sub(r'(\s(?:href|src|data-src)=")/(?!/)([^"]*)"', lambda m: f'{m[1]}{(up + m[2]) or "./"}"', text)
 
 
-def wrap(base, body, meta, path):
+def picture_size(path):
+    """Width and height in pixels, for PNG, WebP and SVG."""
+    b = path.read_bytes()
+    if path.suffix == ".png":
+        return int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")
+    if path.suffix == ".webp":
+        if b[12:16] == b"VP8X":
+            return int.from_bytes(b[24:27], "little") + 1, int.from_bytes(b[27:30], "little") + 1
+        if b[12:16] == b"VP8L":
+            n = int.from_bytes(b[21:25], "little")
+            return (n & 0x3FFF) + 1, (n >> 14 & 0x3FFF) + 1
+        return int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
+    box = re.search(rb'viewBox="[-\d.]+[ ,]+[-\d.]+[ ,]+([\d.]+)[ ,]+([\d.]+)"', b)
+    return round(float(box[1])), round(float(box[2]))
+
+
+def sized(text):
+    """Every picture gets its width and height, so that the text stays where it is when the picture arrives."""
+    def add(m):
+        if "width=" in m[0]:
+            return m[0]
+        w, h = picture_size(ROOT / "static" / m[1])
+        return f'{m[0][:-1]} width="{w}" height="{h}">'
+    return re.sub(r'<img [^>]*?src="/(img/[^"]+)"[^>]*>', add, text)
+
+
+def wrap(base, body, meta, path, head=""):
     depth = path.count("/")
     here = ' aria-current="page"'
     nav = "".join(f'<a href="/{href}"{here if path.startswith(href) else ""}>{label}</a>' for href, label in NAV)
     title = meta["title"] if path == "" else f'{meta["title"]} · Snakepit'
     page = (base.replace("{{title}}", esc(title)).replace("{{description}}", esc(meta["description"])).replace("{{nav}}", nav).replace("{{mark}}", MARK)
-            .replace("{{url}}", SITE + path).replace("{{body}}", body))
+            .replace("{{url}}", SITE + path).replace("{{site}}", SITE).replace("{{head}}", head).replace("{{body}}", sized(body)))
     left = re.findall(r"\{\{[^}]*\}\}", page)
     if left:
         raise SystemExit(f"/{path}: nobody fills in {', '.join(sorted(set(left)))}")
@@ -400,29 +549,47 @@ def write(out, path, text):
     target.write_text(text, encoding="utf-8")
 
 
+def last_changes():
+    """{source: day of its last change}, for pages and slides. From Git, and today for what isn't committed yet."""
+    def git(*command):
+        return subprocess.run(["git", *command, "--", "pages", "decks"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+    found, date = {}, None
+    for line in git("log", "--format=:%cs", "--name-only"):
+        if line.startswith(":"):
+            date = line[1:]
+        elif line:
+            found.setdefault(line, date)
+    return found | {line[3:]: str(datetime.date.today()) for line in git("status", "--porcelain")}
+
+
 def load_decks():
     decks = []
     for f in sorted((ROOT / "decks").glob("*.html")):
         meta, body = front_matter(read(f))
-        decks.append({"id": f.stem.split("-", 1)[1], "meta": meta, "body": body, "count": len(re.findall(r'<section class="slide', body))})
+        decks.append({"id": f.stem.split("-", 1)[1], "meta": meta, "body": body, "file": f.name, "count": len(re.findall(r'<section class="slide', body))})
     return decks
 
 
 def render(out):
     """The whole site into the empty folder `out`."""
-    pipes, road, posts, decks = load_pipelines(), data("roadmap"), data("news"), load_decks()
+    pipes, road, posts, decks, changed = load_pipelines(), data("roadmap"), data("news"), load_decks(), last_changes()
     shutil.copytree(ROOT / "static", out, dirs_exist_ok=True)
     (out / ".nojekyll").touch()
     tools, tool_count = tool_index(pipes)
+    everybody = [p for p in pipes["pipeline"] + pipes["tool"]]
     fill = {"pipelines": pipelines_table(pipes), "older": older(pipes), "catalogue": catalogue(pipes), "finder": finder(pipes), "start-with": start_with(pipes), "tool-index": tools, "tool-count": str(tool_count),
             "pipeline-count": str(len(pipes["pipeline"]) + len(pipes["older"])), "matrix": standard_matrix(pipes), "roadmap": roadmap(road), "milestones": milestones(road),
-            "road-now": roadmap_short(road, "now", 4), "road-next": roadmap_short(road, "next", 4), "news": news(posts), "decks": deck_cards(decks), "snake": snake(),
+            "road-now": roadmap_short(road, "now", 4), "road-next": roadmap_short(road, "next", 4), "roadmap-date": day(str(road["updated"])), "news": news(posts), "decks": deck_cards(decks), "snake": snake(),
+            "contact": CONTACT, "ask-keeper": write_to("Access to Snakekeeper"), "ask-nest": write_to("Access to Snakenest"), "ask": write_to("Access to the private repositories of Snakepit"),
+            "collected": day(pipes["newest"]), "state-summary": state_summary(pipes), "branch-note": branch_note(pipes), "format-count": number(len(pipes["pipeline"])), "format-names": ", ".join(esc(p["name"]) for p in pipes["pipeline"]),
+            "open-names": listed(esc(p.get("name") or p["repo"]) for p in everybody if not p.get("private")), "private-names": listed(esc(p.get("name") or p["repo"]) for p in everybody if p.get("private")),
+            "deck-pipelines": deck_pipelines(pipes), "deck-there": deck_where(road, "there"), "deck-now": deck_where(road, "now"), **{f'deck-{k["id"]}': deck_here(k) for k in decks},
             **{f"v-{k}": esc(v) for k, v in pipes["versions"].items()}}
 
     def filled(text):
         return re.sub(r"\{\{([a-z-]+)\}\}", lambda m: fill.get(m[1], m[0]), text)
 
-    base, paths = read(ROOT / "theme" / "base.html"), []
+    base, pages = read(ROOT / "theme" / "base.html"), {}  # {address: day of the last change}
     for f in sorted((ROOT / "pages").glob("*.html")):
         meta, body = front_matter(read(f))
         path = "" if f.stem == "index" else f.stem.replace("_", "/") + "/"  # pipelines_tools.html is pipelines/tools/
@@ -430,47 +597,65 @@ def render(out):
             (out / "404.html").write_text(wrap(base, filled(body), meta, "").replace('href="./', 'href="/').replace('="css/', '="/css/').replace('="js/', '="/js/'), encoding="utf-8")
             continue
         write(out, path, wrap(base, filled(body), meta, path))
-        paths.append(path)
+        pages[path] = changed.get(f"pages/{f.name}")
     for p in pipes["pipeline"]:
-        path = f'pipelines/{p["id"]}/'
-        write(out, path, wrap(base, pipeline_page(p, pipes), {"title": p["repo"], "description": p["summary"]}, path))
-        paths.append(path)
+        path, title = f'pipelines/{p["id"]}/', f'{p["name"]}: {p["question"]}'
+        if len(title) > TITLE:
+            title = f'{p["name"]}: {first_half(p["question"])}'
+        write(out, path, wrap(base, pipeline_page(p, pipes), {"title": title if len(title) <= TITLE else p["repo"], "description": short(p["summary"], DESCRIPTION)}, path, for_machines(p)))
+        pages[path] = p["date"]
     shell = read(ROOT / "theme" / "deck.html")
     for k in decks:
         path = f'slides/{k["id"]}/'
         text = shell
-        for key, value in {"title": esc(k["meta"]["title"]), "description": esc(re.sub("<[^>]+>", "", k["meta"]["about"])), "id": k["id"], "part": k["meta"]["part"], "site": SITE + path,
-                           "slides": filled(k["body"]).replace("{{mark}}", MARK), "mark": MARK}.items():
+        for key, value in {"title": esc(k["meta"]["title"]), "description": esc(re.sub("<[^>]+>", "", k["meta"]["about"])), "id": k["id"], "part": k["meta"]["part"], "site": SITE, "url": SITE + path,
+                           "slides": sized(filled(k["body"])).replace("{{mark}}", MARK), "mark": MARK}.items():
             text = text.replace("{{" + key + "}}", value)
+        left = re.findall(r"\{\{[^}]*\}\}", text)
+        if left:
+            raise SystemExit(f"/{path}: nobody fills in {', '.join(sorted(set(left)))}")
         write(out, path, relative(text, 2))
-        paths.append(path)
+        pages[path] = changed.get(f'decks/{k["file"]}')
     for old, new in OLD.items():
         up = "../" * (old.count("/") + 1)
-        write(out, old, f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{SITE}{new}">'
+        write(out, old, f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex"><link rel="canonical" href="{SITE}{new}">'
                    f'<meta http-equiv="refresh" content="0; url={up}{new}"><p>This page has moved: <a href="{up}{new}">{SITE}{new}</a></p></html>\n')
+    (out / "news" / "feed.xml").write_text(feed(posts), encoding="utf-8")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                     + "".join(f"<url><loc>{SITE}{p}</loc></url>\n" for p in paths) + "</urlset>\n", encoding="utf-8")
-    return paths
+                                     + "".join(f'<url><loc>{SITE}{p}</loc>{f"<lastmod>{date}</lastmod>" if date else ""}</url>\n' for p, date in pages.items()) + "</urlset>\n", encoding="utf-8")
+    return pages
 
 
 def build():
     """Into a folder of its own first, so that a mistake in a source leaves the old site as it is."""
     with tempfile.TemporaryDirectory(prefix=".build-", dir=ROOT) as tmp:
         new = Path(tmp) / "docs"
-        paths = render(new)
+        pages = render(new)
         OUT.mkdir(exist_ok=True)
         for x in [*OUT.iterdir()]:  # what other programs put there stays: the PDFs of the slides, CNAME
             if x.is_dir() and x.name != "slides":
                 shutil.rmtree(x)
         shutil.copytree(new, OUT, dirs_exist_ok=True)
-        return paths, check()
+        return pages, *check()
+
+
+OUTDATED = re.compile(r"days old|(?:days|weeks|months|years) ago|last (?:week|month|year)|this (?:week|month)|recently|as of (?:January|February|March|April|May|June|July|August|September|October|November|December)", re.I)
 
 
 def check():
-    """Links and pictures that lead nowhere."""
-    bad = []
-    for f in OUT.rglob("*.html"):
-        text = read(f)
+    """What leads nowhere, and what is worth a look: pictures without a text or a size, names that are there twice, titles that are too long, and words that get wrong by themselves."""
+    bad, look = [], []
+    for f in sorted([*(ROOT / "pages").glob("*.html"), *(ROOT / "decks").glob("*.html")]):
+        look += [f'{f.relative_to(ROOT)}: "{m}" will be wrong some day' for m in OUTDATED.findall(read(f))]
+    for f in sorted(OUT.rglob("*.html")):
+        text, name = read(f), f.relative_to(OUT)
+        if 'http-equiv="refresh"' not in text:
+            title, about = (html.unescape(m[1]) if m else "" for m in (re.search(r"<title>(.*?)</title>", text), re.search(r'<meta name="description" content="(.*?)">', text)))
+            look += [f"{name}: the {what} has {len(x)} characters, more than {n}" for what, x, n in (("title", title, TITLE + 11), ("description", about, DESCRIPTION)) if len(x) > n]
+            look += [f"{name}: a picture without {what}" for img in re.findall(r"<img [^>]*>", text) for what in ("alt", "width") if f" {what}=" not in img]
+            ids = re.findall(r'\sid="([^"]+)"', text)
+            look += [f"{name}: the id {x} is there twice" for x in sorted({x for x in ids if ids.count(x) > 1})]
         for link in re.findall(r'\s(?:href|src)="([^"]+)"', text):
             if re.match(r"(https?:|mailto:|data:|#)", link):
                 continue
@@ -481,7 +666,7 @@ def check():
                 bad.append(f"{f.relative_to(OUT)}: {link}")
             elif anchor and f'id="{anchor}"' not in read(target):
                 bad.append(f"{f.relative_to(OUT)}: no part #{anchor} in {link}")
-    return bad
+    return bad, look
 
 
 def newest():
@@ -524,12 +709,13 @@ def browser():
 
 
 def print_slides():
-    """The PDF of each presentation goes to docs/slides/, the picture of its first slide to static/img/."""
+    """The PDFs of each presentation, without and with notes, go to docs/slides/, the picture of its first slide to static/img/."""
     chrome, web = browser(), server(0)
     threading.Thread(target=web.serve_forever, daemon=True).start()
     for k in load_decks():
         address = f'http://127.0.0.1:{web.server_port}/slides/{k["id"]}/'
         for target, options, url in ((OUT / "slides" / f'snakepit-{k["id"]}.pdf', ["--no-pdf-header-footer", "--print-to-pdf={}"], address + "?print"),
+                                     (OUT / "slides" / f'snakepit-{k["id"]}-notes.pdf', ["--no-pdf-header-footer", "--print-to-pdf={}"], address + "?print&notes"),
                                      (ROOT / "static" / "img" / f'deck-{k["id"]}.png', ["--hide-scrollbars", "--window-size=1280,720", "--screenshot={}"], address + "?still")):
             with tempfile.TemporaryDirectory() as profile:
                 subprocess.run([chrome, "--headless", "--disable-gpu", f"--user-data-dir={profile}", "--virtual-time-budget=4000", *(o.format(target) for o in options), url],
@@ -544,13 +730,15 @@ def main():
     parser.add_argument("--slides", action="store_true", help="make the PDFs and the preview pictures of the slides again")
     parser.add_argument("--port", type=int, default=8090)
     args = parser.parse_args()
-    paths, bad = build()
+    pages, bad, look = build()
     if args.slides:
         print_slides()
-        paths, bad = build()
-    print(f"{len(paths)} pages in {OUT}")
+        pages, bad, look = build()
+    print(f"{len(pages)} pages in {OUT}")
     for b in bad:
         print("Leads nowhere:", b)
+    for x in look:
+        print("Worth a look:", x)
     if args.serve:
         print(f"http://127.0.0.1:{args.port}/  (stop with Ctrl-C)", flush=True)
         try:

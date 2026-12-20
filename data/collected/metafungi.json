@@ -4,6 +4,8 @@
  "branch": "main",
  "version": "0.1.15",
  "date": "2026-11-23",
+ "licence": null,
+ "changes": [],
  "name": "MetaFungi",
  "question": "How much of this metagenome, and of its enzymes, is fungal?",
  "summary": "Takes a finished MetaG project and asks which part of the signal comes from fungi, above all for the enzymes that break down carbohydrates (CAZymes).",
@@ -326,8 +328,9 @@
   "escalation": "yes",
   "reports": "one for all",
   "checksums": "no",
+  "tests": "yes",
   "docs": "yes",
   "register": "yes"
  },
- "flowchart": "flow-metafungi.png"
+ "flowchart": "flow-metafungi.svg"
 }

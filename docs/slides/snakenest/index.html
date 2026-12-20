@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Snakenest · Snakepit slides</title>
 <meta name="description" content="Raw data, datasets and results in plain folders that can be checked, copied and understood in five years.">
+<link rel="canonical" href="http://snakep.it/slides/snakenest/">
+<meta property="og:title" content="Snakenest">
+<meta property="og:description" content="Raw data, datasets and results in plain folders that can be checked, copied and understood in five years.">
+<meta property="og:image" content="http://snakep.it/img/deck-snakenest.png">
 <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../css/deck.css">
 <script src="../../js/deck.js" defer></script>
@@ -12,7 +16,7 @@
 <body class="nest">
 <main id="deck" aria-label="Snakenest" data-site="http://snakep.it/slides/snakenest/">
 <section class="slide dark opening">
-  <div><h1>Snakenest</h1><p class="sub">Raw data, datasets and results, so that you still know in five years what is what</p><p class="who">www.snakep.it</p></div>
+  <div><h1>Snakenest</h1><p class="sub">Raw data, datasets and results, so that you still know in five years what is what</p><p class="who">snakep.it</p></div>
   <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg>
   <aside class="notes"><p>All data in the pictures are made up: eight cows and six forest plots.</p></aside>
 </section>
@@ -70,7 +74,7 @@
 
 <section class="slide">
   <h2>Are the data any good?</h2>
-  <div class="shot"><img src="../../img/slide-quality.webp" alt="A table with a verdict for each sample, the numbers behind it, and the reasons"></div>
+  <div class="shot"><img src="../../img/slide-quality.webp" alt="A table with a verdict for each sample, the numbers behind it, and the reasons" width="1800" height="602"></div>
   <p class="foot">Snakebite-QC says pass, warn or fail, and why. The verdict stays with the raw data. You decide: nothing is left out by itself.</p>
   <aside class="notes"><p>Cow 7 has a truncated file. Cow 4 has low quality and few reads. Both show up again when somebody chooses samples for a dataset, also next year.</p></aside>
 </section>
@@ -78,7 +82,7 @@
 <section class="slide">
   <h2>Choose samples for a question</h2>
   <div class="cols wide-left grow" style="align-items:center">
-    <div class="shot"><img src="../../img/slide-dataset.webp" alt="Making a dataset: six of eight cows are chosen, with the verdicts next to them"></div>
+    <div class="shot"><img src="../../img/slide-dataset.webp" alt="Making a dataset: six of eight cows are chosen, with the verdicts next to them" width="1387" height="860"></div>
     <ul class="list"><li>From one or several deliveries</li><li>By name, by verdict, or by any column</li><li>With other names, if you like</li><li>Once made, a dataset doesn't change. For other samples, make a new version</li></ul>
   </div>
   <aside class="notes"><p>That it can't change is the point. "methane_trial_v1" means the same six cows for ever.</p></aside>
@@ -101,7 +105,7 @@
 
 <section class="slide">
   <h2>Copies that somebody checks</h2>
-  <div class="shot"><img src="../../img/nest-copies.webp" alt="Three copies of a delivery, all good, with the date of the last check" style="width:100%"></div>
+  <div class="shot"><img src="../../img/nest-copies.webp" alt="Three copies of a delivery, all good, with the date of the last check" style="width:100%" width="1800" height="652"></div>
   <p class="foot">To another disk, a server, a network drive, Allas, Azure, or anything that rclone knows. It reminds you of missing copies, and of those that nobody has checked for 180 days.</p>
   <aside class="notes"><p>If the space is needed, the files can leave the nest once there are enough good copies. The description stays, so they can be found and brought back.</p></aside>
 </section>
@@ -151,7 +155,7 @@ ln nest/raw/2026-12_rumen_cows/data/cow01* nest/datasets/new/data/</code></pre>
     <div><h3 style="margin-bottom:20px">Not yet</h3><ul class="list"><li>The real Allas and Azure</li><li>A mounted network drive</li><li>The folder of a real sequencer</li><li>Quality checks of real data</li></ul></div>
   </div>
   <p class="foot">Begin with a small folder, and keep the copies that you have until you trust it.</p>
-  <aside class="notes"><p>Version 0.3, from December 2026. Whoever has one of the things on the right is very welcome to try them with us.</p></aside>
+  <aside class="notes"><p>This is version 0.4.0. Whoever has one of the things on the right is very welcome to try them with us.</p></aside>
 </section>
 
 <section class="slide dark opening">

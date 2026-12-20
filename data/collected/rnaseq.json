@@ -4,6 +4,21 @@
  "branch": "fix/retry-escalation",
  "version": "1.0.4",
  "date": "2026-11-17",
+ "licence": null,
+ "changes": [
+  {
+   "version": "1.0.4",
+   "text": "Fixed the resource escalation: every resource set of a rule gets one attempt now, and the last one isn't repeated."
+  },
+  {
+   "version": "1.0.3",
+   "text": "The defaults are for CSC's Roihu now, as Puhti and Mahti were retired on 15 October 2026."
+  },
+  {
+   "version": "1.0.1",
+   "text": "Complete rewrite onto the Snakebite module/escalation/docker architecture (as used by Snakebite-Holoruminant-MetaG and Snakebite-miRNA): module-per-directory rule layout …"
+  }
+ ],
  "name": "RNAseq",
  "question": "Which genes are active, and how strongly?",
  "summary": "Bulk RNA-seq from the reads to gene counts, with trimming, optional decontamination, alignment with STAR, transcript assembly and quantification.",
@@ -249,6 +264,7 @@
   "escalation": "yes",
   "reports": "one for all",
   "checksums": "no",
+  "tests": "yes",
   "docs": "no",
   "register": "no"
  }

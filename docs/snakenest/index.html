@@ -10,10 +10,16 @@
 <meta property="og:description" content="Keeps raw sequencing data, datasets and results in plain folders, with checksums, metadata, copies in other places and no database.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<meta property="og:url" content="http://snakep.it/snakenest/">
+<meta property="og:site_name" content="Snakepit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b2c37">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../fonts/IBMPlexSansCondensed-Bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="alternate" type="application/atom+xml" title="Snakepit news" href="../news/feed.xml">
+<link rel="preload" href="../fonts/IBMPlexSansCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/style.css">
 <script src="../js/site.js" defer></script>
+
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -25,17 +31,12 @@
   </div>
 </header>
 <main id="main">
-<header class="wrap page-head nest">
-  <h1>Snakenest</h1>
+<header class="wrap page-head head-pic nest">
+  <div><h1>Snakenest</h1>
   <p class="lead">Which files did we analyse for that paper, are they still all right, and where is the second copy? Snakenest keeps raw data, the datasets made of them and the results of the pipelines, so that these questions have an answer in five years too.</p>
-  <p class="status-line"><span>Version 0.3.1</span><span>Python 3.9 or newer, nothing else</span><span>New, so far tested with made-up data</span><span>Code not public yet: <a href="../about/#contact">ask for access</a></span></p>
+  <p class="status-line"><span>Version 0.4.0</span><span>Python 3.9 or newer, nothing else</span><span>New, so far tested with made-up data</span><span>Code not public yet: <a href="mailto:daniel.fischer@luke.fi?subject=Access%20to%20Snakenest">ask for access</a></span></p></div>
+  <figure class="shot"><a href="../img/nest-quality.webp"><img src="../img/slide-quality.webp" alt="The quality of a delivery: a table with a verdict for each cow, the numbers behind it and the reason why one failed" width="1800" height="602"></a><figcaption>A delivery with the verdicts of Snakebite-QC, kept next to the raw data.</figcaption></figure>
 </header>
-
-<section class="wrap nest">
-  <div class="deck-frame"><iframe src="../slides/snakenest/index.html?embed" title="Slides: Snakenest" loading="lazy" allowfullscreen></iframe></div>
-  <a class="poster" href="../slides/snakenest/"><img src="../img/deck-snakenest.png" alt="Open the slides on Snakenest" width="1280" height="720" loading="lazy"></a>
-  <p class="under"><span class="wide">Use the arrow keys or the buttons.</span><a href="../slides/snakenest/">Open the slides in a window of their own</a><a href="../slides/snakepit-snakenest.pdf">PDF</a></p>
-</section>
 
 <section class="wrap nest">
   <h2>Four levels, all of them folders</h2>
@@ -46,6 +47,12 @@
     <li><code>datasets/</code><div><h3>Datasets</h3><p>A choice of samples from one or several deliveries: the input of pipelines. The files are links, so they need no space. A dataset never changes. If you need other samples, you make a new one.</p></div></li>
     <li><code>results/</code><div><h3>Results</h3><p>The folders of a finished project that are worth keeping, with the pipeline, its version and the dataset.</p></div></li>
   </ul>
+</section>
+
+<section class="wrap nest deck-here">
+<div class="prose"><h2>The same as slides</h2><p>14 slides to click through, or to show to your group. They have notes for the speaker.</p>
+<p class="under"><a href="../slides/snakenest/">Open them in a window of their own</a><a href="../slides/snakepit-snakenest.pdf">PDF</a></p></div>
+<a class="poster" href="../slides/snakenest/" data-src="../slides/snakenest/index.html?embed" data-title="Slides: Snakenest"><img src="../img/deck-snakenest.png" alt="The first slide: Snakenest" loading="lazy" width="1280" height="720"><span class="play">Show the slides</span></a>
 </section>
 
 <section class="wrap halves mid nest">
@@ -68,7 +75,6 @@
 
 <section class="wrap nest">
   <h2>What it takes care of</h2>
-  <figure class="shot" style="margin-top:2rem"><a href="../img/nest-quality.webp"><img src="../img/slide-quality.webp" alt="The quality of a delivery: a table with a verdict for each cow, the numbers behind it and the reason why one failed" loading="lazy"></a><figcaption>Verdicts of Snakebite-QC, kept next to the raw data.</figcaption></figure>
   <ul class="does">
     <li><h3>Deliveries that are complete</h3><p>It compares every file with the provider's checksums. If one is missing or damaged, nothing is registered, and you know which file it is.</p></li>
     <li><h3>Samples, not file names</h3><p>It guesses the samples from the names of the files and lets you correct them. Add any columns you like, or paste them from a spreadsheet.</p></li>
@@ -82,11 +88,11 @@
 <section class="wrap nest">
   <h2>Copies that somebody checks</h2>
   <p class="measure">You say how many copies you want. Each shows when it was last compared with the checksums. If the space is needed, the files can leave the nest once there are enough good copies, and come back later.</p>
-  <figure class="shot" style="margin-top:1.5rem"><a href="../img/nest-copies.webp"><img src="../img/slide-copies.webp" alt="The copies of a delivery: one in the nest, one on a network drive, one on an archive disk, all of them good" loading="lazy"></a></figure>
+  <figure class="shot" style="margin-top:1.5rem"><a href="../img/nest-copies.webp"><img src="../img/slide-copies.webp" alt="The copies of a delivery: one in the nest, one on a network drive, one on an archive disk, all of them good" loading="lazy" width="1800" height="380"></a></figure>
 </section>
 
 <section class="wrap halves mid nest">
-  <figure class="shot"><a href="../img/nest-dataset.webp"><img src="../img/slide-dataset.webp" alt="Making a dataset: a list of samples with checkboxes, their quality verdicts, reads and sizes" loading="lazy"></a></figure>
+  <figure class="shot"><a href="../img/nest-dataset.webp"><img src="../img/slide-dataset.webp" alt="Making a dataset: a list of samples with checkboxes, their quality verdicts, reads and sizes" loading="lazy" width="1387" height="860"></a></figure>
   <div class="prose">
     <h2>Make a dataset, and use it</h2>
     <p>Choose samples from all your deliveries, by name, by verdict or by any column. Give them other names for this project if you like; the files keep theirs.</p>
@@ -112,7 +118,7 @@ python3 -m snakenest</code></pre>
 <section class="wrap nest">
   <h2>What isn't proven yet</h2>
   <div class="prose">
-    <p>Snakenest is a few days old. It has tests, and it was tried on macOS and Linux, over SSH, with two people in one nest, and with object storage that runs on a laptop. It wasn't tried yet with:</p>
+    <p>Snakenest is new: its first version is from December 2026. It has tests, and it was tried on macOS and Linux, over SSH, with two people in one nest, and with object storage that runs on a laptop. It wasn't tried yet with:</p>
     <ul><li>the real Allas, Azure, or a mounted network drive;</li><li>the folder of a real sequencer;</li><li>quality checks of real data.</li></ul>
     <p>So try each place with a small folder first, and keep the copies that you have until you trust it. The <a href="../roadmap/">roadmap</a> says what comes next.</p>
   </div>
@@ -123,7 +129,7 @@ python3 -m snakenest</code></pre>
   <div class="wrap feet">
     <div><a class="brand" href="../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
     <nav aria-label="Parts"><a href="../snakebite/">The standard</a><a href="../pipelines/">Pipelines</a><a href="../snakekeeper/">Snakekeeper</a><a href="../snakenest/">Snakenest</a></nav>
-    <nav aria-label="More"><a href="../start/">Get started</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../news/">News</a></nav>
+    <nav aria-label="More"><a href="../start/">Get started</a><a href="../faq/">Questions</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../news/">News</a></nav>
     <nav aria-label="People"><a href="../about/">About</a><a href="../about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="../about/#this-site">This website</a></nav>
   </div>
 </footer>

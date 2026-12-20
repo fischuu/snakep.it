@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Snakekeeper · Snakepit slides</title>
 <meta name="description" content="Set up, start and watch pipelines on a cluster from a web page on your own computer.">
+<link rel="canonical" href="http://snakep.it/slides/snakekeeper/">
+<meta property="og:title" content="Snakekeeper">
+<meta property="og:description" content="Set up, start and watch pipelines on a cluster from a web page on your own computer.">
+<meta property="og:image" content="http://snakep.it/img/deck-snakekeeper.png">
 <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../css/deck.css">
 <script src="../../js/deck.js" defer></script>
@@ -12,7 +16,7 @@
 <body class="keep">
 <main id="deck" aria-label="Snakekeeper" data-site="http://snakep.it/slides/snakekeeper/">
 <section class="slide dark opening">
-  <div><h1>Snakekeeper</h1><p class="sub">Set up, start and watch pipelines on a cluster, from a web page on your own computer</p><p class="who">www.snakep.it</p></div>
+  <div><h1>Snakekeeper</h1><p class="sub">Set up, start and watch pipelines on a cluster, from a web page on your own computer</p><p class="who">snakep.it</p></div>
   <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg>
   <aside class="notes"><p>All pictures in this talk are from a small test cluster with made-up samples.</p></aside>
 </section>
@@ -49,7 +53,7 @@ scp cluster:…/reads.pdf .
 <section class="slide">
   <h2>Pull a pipeline</h2>
   <div class="cols wide-left grow" style="align-items:center">
-    <div class="shot"><img src="../../img/slide-pipelines.webp" alt="The list of pipelines with their versions, and buttons to pull them or to make a project"></div>
+    <div class="shot"><img src="../../img/slide-pipelines.webp" alt="The list of pipelines with their versions, and buttons to pull them or to make a project" width="1638" height="748"></div>
     <ul class="list"><li>You get exactly the version that you see</li><li>Each version has its own folder that never changes</li><li>So a new one can't disturb a project that is running</li></ul>
   </div>
   <aside class="notes"><p>The cluster fetches the code from GitHub by itself. For private repositories, your account on the cluster needs access.</p></aside>
@@ -58,7 +62,7 @@ scp cluster:…/reads.pdf .
 <section class="slide">
   <h2>Fill in forms, not files</h2>
   <div class="cols wide-left grow" style="align-items:center">
-    <div class="shot"><img src="../../img/slide-samples.webp" alt="The sample sheet of a new project with eight samples"></div>
+    <div class="shot"><img src="../../img/slide-samples.webp" alt="The sample sheet of a new project with eight samples" width="1628" height="1065"></div>
     <ul class="list"><li>Samples come from a folder of FASTQ files, a Snakenest dataset, or a spreadsheet</li><li>The forms are made from the pipeline's own files</li><li>A check finds missing files and empty cells</li><li>You see every changed line before it is saved</li></ul>
   </div>
   <aside class="notes"><p>The files stay ordinary files, with their comments. You can edit them by hand tomorrow. Old versions are kept in config/.backup.</p></aside>
@@ -66,7 +70,7 @@ scp cluster:…/reads.pdf .
 
 <section class="slide">
   <h2>Look first</h2>
-  <div class="shot"><img src="../../img/keeper-dry.webp" alt="Result of a dry run: five new jobs of two rules"></div>
+  <div class="shot"><img src="../../img/keeper-dry.webp" alt="Result of a dry run: five new jobs of two rules" width="1800" height="556"></div>
   <p class="foot">A dry run lists new jobs, and finished results that would be made again, with the reason: changed code, settings, containers or input.</p>
   <aside class="notes"><p>This is Snakemake's own dry run. "Again" is the column to look at after an update, as it can mean days of computing. If you know that a change doesn't matter, you can keep finished results.</p></aside>
 </section>
@@ -84,28 +88,28 @@ scp cluster:…/reads.pdf .
 
 <section class="slide">
   <h2>Watch the whole project</h2>
-  <div class="shot fit grow" style="flex:none"><img src="../../img/keeper-progress.webp" alt="Progress of a project: one line for each module" style="max-height:455px"></div>
+  <div class="shot fit grow" style="flex:none"><img src="../../img/keeper-progress.webp" alt="Progress of a project: one line for each module" style="max-height:455px" width="1800" height="935"></div>
   <p class="foot">All runs of a project count together. A job that failed on Friday and worked on Monday is done.</p>
   <aside class="notes"><p>Click a module for its rules, and a rule for its jobs. Finished modules link their report.</p></aside>
 </section>
 
 <section class="slide">
   <h2>Why did it fail?</h2>
-  <div class="shot"><img src="../../img/keeper-jobs.webp" alt="Three assembly jobs; one of them needed two tries"></div>
+  <div class="shot"><img src="../../img/keeper-jobs.webp" alt="Three assembly jobs; one of them needed two tries" width="1800" height="302"></div>
   <ul class="list" style="margin-top:34px"><li>The assembly of all samples together ran out of memory, and succeeded at the second try</li><li>A click shows each try with its reason, the rule's own log, SLURM's log and all that <code>sacct</code> knows</li></ul>
   <aside class="notes"><p>Out of memory, time limit, or an exit code: Snakekeeper says which one it was. For exit codes, the rule's log is one click away.</p></aside>
 </section>
 
 <section class="slide">
   <h2>What did it need?</h2>
-  <div class="shot fit"><img src="../../img/keeper-memory.webp" alt="Memory used by each job in percent of what it had asked for"></div>
+  <div class="shot fit"><img src="../../img/keeper-memory.webp" alt="Memory used by each job in percent of what it had asked for" width="1800" height="783"></div>
   <p class="foot">One dot per job. Far left: wasted memory, and a longer wait in the queue. Beyond the line: killed, and tried again.</p>
   <aside class="notes"><p>There are the same charts for time and for cores. You can look at one run, or at all runs of the project.</p></aside>
 </section>
 
 <section class="slide">
   <h2>Ask for what you need next time</h2>
-  <div class="shot fit" style="align-self:stretch"><img src="../../img/keeper-suggest.webp" alt="A table with the resources that each rule asked for and used, and a suggestion for each" style="width:100%;max-height:none"></div>
+  <div class="shot fit" style="align-self:stretch"><img src="../../img/keeper-suggest.webp" alt="A table with the resources that each rule asked for and used, and a suggestion for each" style="width:100%;max-height:none" width="1800" height="682"></div>
   <p class="foot">The highest use plus 20 % memory, and 1.5 times the longest time. Also as YAML, to copy.</p>
   <aside class="notes"><p>Suggestions come from jobs that ended normally. Those that ran out of memory or time raise them. With few jobs, take them as a hint.</p></aside>
 </section>

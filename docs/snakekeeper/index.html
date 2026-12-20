@@ -10,10 +10,16 @@
 <meta property="og:description" content="A web page on your own computer that pulls Snakemake pipelines to a cluster, sets up projects, starts runs and watches every job over SSH.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<meta property="og:url" content="http://snakep.it/snakekeeper/">
+<meta property="og:site_name" content="Snakepit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b2c37">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../fonts/IBMPlexSansCondensed-Bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="alternate" type="application/atom+xml" title="Snakepit news" href="../news/feed.xml">
+<link rel="preload" href="../fonts/IBMPlexSansCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/style.css">
 <script src="../js/site.js" defer></script>
+
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -25,17 +31,12 @@
   </div>
 </header>
 <main id="main">
-<header class="wrap page-head keep">
-  <h1>Snakekeeper</h1>
+<header class="wrap page-head head-pic keep">
+  <div><h1>Snakekeeper</h1>
   <p class="lead">Run pipelines on a cluster without living in a terminal. Snakekeeper is a web page on your own computer. It logs in with your SSH key, pulls pipelines, sets up projects, starts runs, and shows every job with what it asked for, what it used, and why it failed.</p>
-  <p class="status-line"><span>Version 0.9.1</span><span>Python 3.9 or newer, nothing else</span><span>In use on CSC's Roihu</span><span>Code not public yet: <a href="../about/#contact">ask for access</a></span></p>
+  <p class="status-line"><span>Version 0.9.2</span><span>Python 3.9 or newer, nothing else</span><span>In use on CSC's Roihu</span><span>Code not public yet: <a href="mailto:daniel.fischer@luke.fi?subject=Access%20to%20Snakekeeper">ask for access</a></span></p></div>
+  <figure class="shot"><a href="../img/keeper-progress.webp"><img src="../img/keeper-progress.webp" alt="The page of a project: a bar with finished, running, queued and waiting jobs, and below it a line for each module with its state" width="1800" height="935"></a><figcaption>A project with all its runs: each line is a module of the pipeline.</figcaption></figure>
 </header>
-
-<section class="wrap keep">
-  <div class="deck-frame"><iframe src="../slides/snakekeeper/index.html?embed" title="Slides: Snakekeeper" loading="lazy" allowfullscreen></iframe></div>
-  <a class="poster" href="../slides/snakekeeper/"><img src="../img/deck-snakekeeper.png" alt="Open the slides on Snakekeeper" width="1280" height="720" loading="lazy"></a>
-  <p class="under"><span class="wide">Use the arrow keys or the buttons.</span><a href="../slides/snakekeeper/">Open the slides in a window of their own</a><a href="../slides/snakepit-snakekeeper.pdf">PDF</a></p>
-</section>
 
 <section class="wrap keep">
   <h2>From a list of pipelines to a finished run</h2>
@@ -48,21 +49,27 @@
       <li><h3>Update when you want to</h3><p>It compares the old version, the new one and your project. New settings are added, your own values stay, and changes that could alter results are yours to decide.</p></li>
     </ol>
     <div style="display:grid;gap:2rem">
-      <figure class="shot"><a href="../img/keeper-samples.webp"><img src="../img/slide-samples.webp" alt="The sample sheet of a new project, filled with eight samples from a folder of FASTQ files" loading="lazy"></a><figcaption>The sample sheet, filled from a folder of FASTQ files.</figcaption></figure>
-      <figure class="shot"><a href="../img/keeper-dry.webp"><img src="../img/keeper-dry.webp" alt="The result of a dry run: a table of rules with the number of new jobs and of results that would be made again" loading="lazy"></a><figcaption>A dry run counts what would happen.</figcaption></figure>
+      <figure class="shot"><a href="../img/keeper-samples.webp"><img src="../img/slide-samples.webp" alt="The sample sheet of a new project, filled with eight samples from a folder of FASTQ files" loading="lazy" width="1628" height="1065"></a><figcaption>The sample sheet, filled from a folder of FASTQ files.</figcaption></figure>
+      <figure class="shot"><a href="../img/keeper-dry.webp"><img src="../img/keeper-dry.webp" alt="The result of a dry run: a table of rules with the number of new jobs and of results that would be made again" loading="lazy" width="1800" height="556"></a><figcaption>A dry run counts what would happen.</figcaption></figure>
     </div>
   </div>
+</section>
+
+<section class="wrap keep deck-here">
+<div class="prose"><h2>The same as slides</h2><p>14 slides to click through, or to show to your group. They have notes for the speaker.</p>
+<p class="under"><a href="../slides/snakekeeper/">Open them in a window of their own</a><a href="../slides/snakepit-snakekeeper.pdf">PDF</a></p></div>
+<a class="poster" href="../slides/snakekeeper/" data-src="../slides/snakekeeper/index.html?embed" data-title="Slides: Snakekeeper"><img src="../img/deck-snakekeeper.png" alt="The first slide: Snakekeeper" loading="lazy" width="1280" height="720"><span class="play">Show the slides</span></a>
 </section>
 
 <section class="wrap keep">
   <h2>Every job, and what it really needed</h2>
   <div style="margin-top:2rem">
-    <figure class="shot"><a href="../img/keeper-jobs.webp"><img src="../img/keeper-jobs.webp" alt="Three assembly jobs with memory used and asked, time and CPU use. One of them needed two tries" loading="lazy"></a><figcaption>The assembly of all samples together ran out of memory at first, and succeeded at the second try.</figcaption></figure>
+    <figure class="shot"><a href="../img/keeper-jobs.webp"><img src="../img/keeper-jobs.webp" alt="Three assembly jobs with memory used and asked, time and CPU use. One of them needed two tries" loading="lazy" width="1800" height="302"></a><figcaption>The assembly of all samples together ran out of memory at first, and succeeded at the second try.</figcaption></figure>
   </div>
   <div class="halves pic" style="margin-top:2.5rem">
     <div class="prose"><h3>Ask for what you need</h3><p>Each dot is one job. On the far left are jobs that asked for too much, and waited longer in the queue than they had to. The red one asked for too little and was stopped.</p>
     <p>From the jobs that ended well, Snakekeeper suggests memory, time and cores for each rule: the most that was used, plus 20 % memory and half as much time again. You can copy the suggestions as YAML.</p></div>
-    <figure class="shot"><a href="../img/keeper-memory.webp"><img src="../img/keeper-memory.webp" alt="A chart of the memory that each job used, in percent of what it had asked for. One job is beyond 100 percent and marked red" loading="lazy"></a></figure>
+    <figure class="shot"><a href="../img/keeper-memory.webp"><img src="../img/keeper-memory.webp" alt="A chart of the memory that each job used, in percent of what it had asked for. One job is beyond 100 percent and marked red" loading="lazy" width="1800" height="783"></a></figure>
   </div>
   <ul class="does">
     <li><h3>Why did it fail?</h3><p>Out of memory, time limit or an exit code, for each try, with the rule's own log, SLURM's log and the details of <code>sacct</code>.</p></li>
@@ -106,7 +113,7 @@ python3 -m snakekeeper</code></pre>
   <div class="wrap feet">
     <div><a class="brand" href="../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
     <nav aria-label="Parts"><a href="../snakebite/">The standard</a><a href="../pipelines/">Pipelines</a><a href="../snakekeeper/">Snakekeeper</a><a href="../snakenest/">Snakenest</a></nav>
-    <nav aria-label="More"><a href="../start/">Get started</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../news/">News</a></nav>
+    <nav aria-label="More"><a href="../start/">Get started</a><a href="../faq/">Questions</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../news/">News</a></nav>
     <nav aria-label="People"><a href="../about/">About</a><a href="../about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="../about/#this-site">This website</a></nav>
   </div>
 </footer>

@@ -10,10 +10,16 @@
 <meta property="og:description" content="One format for all Snakebite pipelines: the same modules, names, configuration files, containers, retries, reports and checksums.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<meta property="og:url" content="http://snakep.it/snakebite/">
+<meta property="og:site_name" content="Snakepit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b2c37">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../fonts/IBMPlexSansCondensed-Bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="alternate" type="application/atom+xml" title="Snakepit news" href="../news/feed.xml">
+<link rel="preload" href="../fonts/IBMPlexSansCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/style.css">
 <script src="../js/site.js" defer></script>
+
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -28,13 +34,11 @@
 <header class="wrap page-head bite">
   <h1>The Snakebite standard</h1>
   <p class="lead">A Snakebite pipeline is a Snakemake workflow that follows one format. The same names, the same configuration files, the same way to run it and to read its results. Whoever knows one of them knows how to use the next.</p>
+  <div class="panel">
+    <div class="name" aria-label="read_annotate, two underscores, kraken2, two underscores, assign"><span class="m">read_annotate</span><i>__</i><span class="t">kraken2</span><i>__</i><span class="a">assign</span></div>
+    <div class="name-key"><p><b style="color:var(--bite)">The module</b>A question that you may want to have answered before you go on, such as "what is in the reads?"</p><p><b style="color:var(--keep)">The tool</b>One program. It has a file of its own in the folder of the module.</p><p><b style="color:var(--nest)">The action</b>One job on the cluster: assign, build, run, aggregate.</p></div>
+  </div>
 </header>
-
-<section class="wrap bite">
-  <div class="deck-frame"><iframe src="../slides/standard/index.html?embed" title="Slides: the Snakebite standard" loading="lazy" allowfullscreen></iframe></div>
-  <a class="poster" href="../slides/standard/"><img src="../img/deck-standard.png" alt="Open the slides on the Snakebite standard" width="1280" height="720" loading="lazy"></a>
-  <p class="under"><span class="wide">Use the arrow keys or the buttons.</span><a href="../slides/standard/">Open the slides in a window of their own</a><a href="../slides/snakepit-standard.pdf">PDF</a></p>
-</section>
 
 <section class="wrap split bite">
   <div class="prose">
@@ -47,19 +51,21 @@
 </section>
 
 <section class="wrap">
-  <h2>A name tells you where you are</h2>
-  <p class="measure">Every rule has a name of three parts, and you can run a pipeline at each level. Earlier steps that are missing come along by themselves.</p>
-  <div class="panel pit" style="margin-top:1.5rem;background:var(--card)">
-    <div class="name" aria-label="read_annotate, two underscores, kraken2, two underscores, assign"><span class="m">read_annotate</span><i>__</i><span class="t">kraken2</span><i>__</i><span class="a">assign</span></div>
-    <div class="name-key"><p><b style="color:var(--bite)">The module</b>A question that you may want to have answered before you go on, such as "what is in the reads?"</p><p><b style="color:var(--keep)">The tool</b>One program. It has a file of its own in the folder of the module.</p><p><b style="color:var(--nest)">The action</b>One job on the cluster: assign, build, run, aggregate.</p></div>
-  </div>
-<pre style="margin-top:1rem"><code><span class="c"># everything</span>
+  <h2>Run as much as you want</h2>
+  <p class="measure">A name tells you where you are, and you can run a pipeline at each of its levels: everything, one module, or one tool. Earlier steps that are missing come along by themselves.</p>
+<pre class="after"><code><span class="c"># everything</span>
 bash run_Snakebite-Holoruminant-MetaG.sh
 <span class="c"># one module, one tool</span>
 bash run_Snakebite-Holoruminant-MetaG.sh <span class="b">read_annotate</span>
 bash run_Snakebite-Holoruminant-MetaG.sh <span class="b">read_annotate</span>__<span class="k">kraken2</span>
 <span class="c"># only show what would be done</span>
 bash run_Snakebite-Holoruminant-MetaG.sh read_annotate -np</code></pre>
+</section>
+
+<section class="wrap bite deck-here">
+<div class="prose"><h2>The same as slides</h2><p>14 slides to click through, or to show to your group. They have notes for the speaker.</p>
+<p class="under"><a href="../slides/standard/">Open them in a window of their own</a><a href="../slides/snakepit-standard.pdf">PDF</a></p></div>
+<a class="poster" href="../slides/standard/" data-src="../slides/standard/index.html?embed" data-title="Slides: The Snakebite standard"><img src="../img/deck-standard.png" alt="The first slide: The Snakebite standard" loading="lazy" width="1280" height="720"><span class="play">Show the slides</span></a>
 </section>
 
 <section class="wrap halves">
@@ -96,7 +102,7 @@ Rreports/
 <section class="wrap bite">
   <h2>All settings are in config/</h2>
   <p class="measure">You never change the code of a pipeline to use it. Each kind of setting has its file, and the files are the same in all pipelines.</p>
-  <div class="scroll"><table class="mods"><thead><tr><th>File</th><th>The question it answers</th></tr></thead><tbody>
+  <div class="scroll"><table class="mods"><caption class="sr">The files in config/, and the question that each answers</caption><thead><tr><th>File</th><th>The question it answers</th></tr></thead><tbody>
     <tr><th scope="row"><code>samples.tsv</code></th><td>Which samples are there, which reads belong to them, and which are assembled or analysed together?</td></tr>
     <tr><th scope="row"><code>features.yaml</code></th><td>Where are the genomes, annotations and databases?</td></tr>
     <tr><th scope="row"><code>params.yaml</code></th><td>With which parameters does each tool run?</td></tr>
@@ -129,7 +135,7 @@ assemble__metabat2__run: large
 <section class="wrap bite">
   <h2>Every module writes a report</h2>
   <p class="measure">A PDF with the results in brief, tables and figures, a text for the methods section of your paper, the disk space, the memory and time that were asked for and used, and the versions and references of all tools. All numbers are there as TSV files, and all figures as PDF and PNG.</p>
-  <figure style="margin-top:1.5rem"><div class="pages"><img src="../img/report-reads.webp" alt="A page of the report on the reads: a table of the libraries, a bar for each, and a grid of passed and failed quality checks" loading="lazy"><img src="../img/report-contigs.webp" alt="A page of the report on the assembly: curves and a histogram of the lengths of the contigs" loading="lazy"><img src="../img/report-assemble.webp" alt="Another page of it: the share of reads that map back, and the number of bins from each binner" loading="lazy"></div>
+  <figure style="margin-top:1.5rem"><div class="pages"><img src="../img/report-reads.webp" alt="A page of the report on the reads: a table of the libraries, a bar for each, and a grid of passed and failed quality checks" loading="lazy" width="935" height="1210"><img src="../img/report-contigs.webp" alt="A page of the report on the assembly: curves and a histogram of the lengths of the contigs" loading="lazy" width="935" height="1210"><img src="../img/report-assemble.webp" alt="Another page of it: the share of reads that map back, and the number of bins from each binner" loading="lazy" width="935" height="1210"></div>
   <figcaption>Pages from real reports of MetaG, on one million read pairs each of three cow rumen samples from the European Nucleotide Archive (PRJEB21508).</figcaption></figure>
 </section>
 
@@ -140,7 +146,7 @@ assemble__metabat2__run: large
     <li><h3>Databases near the job</h3><p>Large databases can be copied to the fast disk or the memory of the node first. If there isn't enough space, the job goes on with the original.</p></li>
     <li><h3>Checksums of results</h3><p>When a job is done, its results get their MD5 sums. After moving a project, <code>md5sum -c</code> shows whether everything arrived.</p></li>
     <li><h3>A log of every try</h3><p>What a failed attempt said is kept, and its last lines are in SLURM's log as well.</p></li>
-    <li><h3>Tests that say what they prove</h3><p>Each repository has a list of its tests: what was tried with real tools, what with stand-ins, and what not yet.</p></li>
+    <li><h3>A test for each function</h3><p>Each test has to notice if its function does nothing, and that is checked too. Next to them, a list says what was tried with real tools, what with stand-ins, and what not yet.</p></li>
     <li><h3>One place for the version</h3><p>The first entry of the CHANGELOG is the version. Logs and reports show it, and so does Snakekeeper.</p></li>
   </ul>
 </section>
@@ -171,13 +177,13 @@ assemble__metabat2__run: large
 
 <section class="wrap bite" id="who-has-what">
   <h2>Which pipeline has what</h2>
-  <p class="measure">The standard is strict about the first three columns, and the rest is being added everywhere. As of December 2026:</p>
-  <div class="scroll"><table class="matrix"><thead><tr><td></td><th scope="col">Shared layout</th><th scope="col">Tools in containers</th><th scope="col">Retries with more memory</th><th scope="col">Report for each module</th><th scope="col">Checksums of results</th><th scope="col">Guides</th><th scope="col">Runs from Snakekeeper</th></tr></thead><tbody><tr><th scope="row"><a href="../pipelines/metag/">MetaG</a></th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td></tr><tr><th scope="row"><a href="../pipelines/qc/">QC</a></th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td></tr><tr><th scope="row"><a href="../pipelines/wgs/">WGS</a></th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td></tr><tr><th scope="row"><a href="../pipelines/metafungi/">MetaFungi</a></th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="part">one for all</td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td></tr><tr><th scope="row"><a href="../pipelines/rnaseq/">RNAseq</a> <small>on a branch</small></th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="part">one for all</td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td></tr><tr><th scope="row"><a href="../pipelines/mirna/">miRNA</a> <small>on a branch</small></th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td></tr></tbody></table></div>
+  <p class="measure">The standard is strict about the first three columns and the tests. The rest is being added everywhere. The state of 20 December 2026:</p>
+  <div class="scroll"><table class="matrix"><caption class="sr">The parts of the standard that each pipeline has</caption><thead><tr><th scope="col"><span class="sr">Pipeline</span></th><th scope="col">Shared layout</th><th scope="col">Tools in containers</th><th scope="col">Retries with more memory</th><th scope="col">Report for each module</th><th scope="col">Checksums of results</th><th scope="col">A test for each function</th><th scope="col">Guides</th><th scope="col">Runs from Snakekeeper</th></tr></thead><tbody><tr><th scope="row"><a href="../pipelines/metag/">MetaG</a></th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td></tr><tr><th scope="row"><a href="../pipelines/qc/">QC</a></th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td></tr><tr><th scope="row"><a href="../pipelines/wgs/">WGS</a></th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td></tr><tr><th scope="row"><a href="../pipelines/metafungi/">MetaFungi</a></th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="part">one for all</td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td></tr><tr><th scope="row"><a href="../pipelines/rnaseq/">RNAseq</a> <small>on a branch</small></th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="part">one for all</td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td></tr><tr><th scope="row"><a href="../pipelines/mirna/">miRNA</a> <small>on a branch</small></th><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td><td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td></tr></tbody></table></div>
 </section>
 
 <section class="wrap halves bite">
   <div class="prose">
-    <h2>Does my pipeline fit?</h2>
+    <h2 id="fit">Does my pipeline fit?</h2>
     <p>Bring your own workflow into the format if you'd like it to profit from the rest. These are the parts that Snakekeeper looks for:</p>
     <ul><li><code>workflow/Snakefile</code> with a rule <code>all</code></li><li>the modules in <code>workflow/rules/&lt;module&gt;/</code></li><li>a script <code>run_….sh</code> that starts it</li><li>the configuration files in <code>config/</code></li><li>a <code>CHANGELOG</code></li></ul>
     <p>Snakekeeper has a command that checks a folder and names what is missing:</p>
@@ -195,7 +201,7 @@ assemble__metabat2__run: large
   <div class="wrap feet">
     <div><a class="brand" href="../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
     <nav aria-label="Parts"><a href="../snakebite/">The standard</a><a href="../pipelines/">Pipelines</a><a href="../snakekeeper/">Snakekeeper</a><a href="../snakenest/">Snakenest</a></nav>
-    <nav aria-label="More"><a href="../start/">Get started</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../news/">News</a></nav>
+    <nav aria-label="More"><a href="../start/">Get started</a><a href="../faq/">Questions</a><a href="../slides/">Slides</a><a href="../roadmap/">Roadmap</a><a href="../news/">News</a></nav>
     <nav aria-label="People"><a href="../about/">About</a><a href="../about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="../about/#this-site">This website</a></nav>
   </div>
 </footer>

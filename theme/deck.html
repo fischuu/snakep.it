@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}} · Snakepit slides</title>
 <meta name="description" content="{{description}}">
+<link rel="canonical" href="{{url}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="{{site}}img/deck-{{id}}.png">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/deck.css">
 <script src="/js/deck.js" defer></script>
 </head>
 <body class="{{part}}">
-<main id="deck" aria-label="{{title}}" data-site="{{site}}">
+<main id="deck" aria-label="{{title}}" data-site="{{url}}">
 {{slides}}
 </main>
 <aside id="notes" aria-label="Notes for the speaker" hidden></aside>

@@ -2,8 +2,23 @@
  "id": "metag",
  "repo": "Snakebite-Holoruminant-MetaG",
  "branch": "main",
- "version": "0.6.13",
- "date": "2026-12-18",
+ "version": "0.6.14",
+ "date": "2026-12-20",
+ "licence": null,
+ "changes": [
+  {
+   "version": "0.6.14",
+   "text": "The resource tables of the reports are complete."
+  },
+  {
+   "version": "0.6.13",
+   "text": "mag_annotate goes on when an assembly has no bins."
+  },
+  {
+   "version": "0.6.12",
+   "text": "New: checksums of the results, to check later that a copy or a move of them is complete and correct."
+  }
+ ],
  "name": "MetaG",
  "question": "Who lives in this sample, and what can they do?",
  "summary": "Shotgun metagenomes from the reads to annotated genomes of single species, with read-based profiles, assembly, binning, annotation and quantification.",
@@ -659,8 +674,9 @@
   "escalation": "yes",
   "reports": "yes",
   "checksums": "yes",
+  "tests": "yes",
   "docs": "yes",
   "register": "yes"
  },
- "flowchart": "flow-metag.png"
+ "flowchart": "flow-metag.svg"
 }

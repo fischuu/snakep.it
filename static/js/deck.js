@@ -85,6 +85,21 @@ addEventListener("resize", fit);
 const paper = () => {  // in a PDF, links have to lead to the website
   for (const s of slides) { s.inert = false; for (const a of s.querySelectorAll("a[href]")) a.href = new URL(a.getAttribute("href"), $("deck").dataset.site); }
 };
+if (ask.has("notes")) {  // ?print&notes is for the PDF with notes: two slides on a page of A4, each with what to say below it
+  const size = document.createElement("style");
+  size.textContent = "@page { size: A4 portrait; margin: 0; }";
+  document.head.append(size);
+  root.classList.add("handout");
+  for (const s of slides) {
+    const sheet = document.createElement("div"), frame = document.createElement("div"), n = s.querySelector(".notes");
+    sheet.className = "sheet";
+    frame.className = "frame";
+    s.before(sheet);
+    frame.append(s);
+    sheet.append(frame);
+    if (n) { const said = document.createElement("div"); said.className = "said"; said.innerHTML = n.innerHTML; sheet.append(said); }
+  }
+}
 addEventListener("beforeprint", paper);
 if (ask.has("print")) addEventListener("load", paper);
 addEventListener("afterprint", fit);

@@ -1,5 +1,8 @@
 # The roadmap. `part` is bite (Snakebite), keep (Snakekeeper), nest (Snakenest) or pit (Snakepit).
-# When something is done, move its [[column.item]] to the column "there". The front page shows the first four of "now" and "next".
+# When something is done, move its [[column.item]] to the column "there". The front page shows the first four of "now" and "next",
+# and the last slide of the introduction shows "there" and "now". `updated` is the day of the last change here.
+
+updated = 2026-12-20
 
 [[column]]
 id = "there"
