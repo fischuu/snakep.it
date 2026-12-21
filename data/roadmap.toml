@@ -82,7 +82,7 @@ text = "Version 2 of RNAseq is new in every part, with salmon, a verdict for eac
 [[column.item]]
 part = "pit"
 title = "A clear licence in every repository"
-text = "Most of them have no licence file yet, so it isn't clear enough what you may do with them."
+text = "Snakekeeper, Snakenest and this website have one now. Most pipelines have no licence file yet, so it isn't clear enough what you may do with them."
 [[column.item]]
 part = "pit"
 title = "Opening the private repositories"

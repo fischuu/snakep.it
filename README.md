@@ -86,6 +86,11 @@ The addresses of the old WordPress site, such as `/blog/` and `/overview/`, lead
 
 All screenshots of Snakekeeper and Snakenest show made-up samples on a small test cluster. Keep it that way: no project numbers, user names or paths of real projects.
 
+## Licence
+
+The texts, pictures and slides are under CC BY 4.0, the code under MIT, and what the pipelines say about themselves under the
+licence of each pipeline. The details are in [LICENSE.md](LICENSE.md).
+
 ## Licences of others
 
 The typeface is IBM Plex, under the SIL Open Font License, see `static/fonts/`.
