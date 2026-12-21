@@ -26,7 +26,7 @@ Then open http://127.0.0.1:8090/. The site is built again each time you load a p
 | An example report of a module | `static/examples/<pipeline>/<module>.pdf`, and the page of the pipeline links to it |
 | News, and the feed `news/feed.xml` | `data/news.toml` |
 | Slides | `decks/`, one file for each presentation |
-| Colours and layout | `static/css/style.css` for the pages, `static/css/deck.css` for the slides |
+| Colours and layout | `static/css/style.css` for the pages, `static/css/deck.css` for the slides. The pages follow the light or dark setting of the visitor's system: the dark colours are the block `prefers-color-scheme: dark` at the top of `style.css`. The slides have no dark version |
 | Menu and footer | `theme/base.html`, and `NAV` in `build.py` |
 
 `docs/` is made by `build.py`, and `data/collected/` by `collect.py`. Don't change anything there, it is overwritten.
