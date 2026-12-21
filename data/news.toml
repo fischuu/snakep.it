@@ -1,6 +1,18 @@
 # News, the newest first. `id` is the address of a post (news/#id). Texts are HTML.
 
 [[post]]
+id = "metag-0-7"
+date = "21 December 2026"
+title = "MetaG 0.7: read this before you update a running project"
+text = """<p>Version 0.7 is a revision of the whole pipeline after a review: mistakes corrected, all rules written the same way, and nearly every rule tried again with more resources after a failure.
+A few results differ from 0.6. An assembly whose bins were lost because MAGScoT failed gets its bins now, the gene families of HUMAnN are one table with a column for each library, and a new table
+describes each genome in one line.</p>
+<p>If a project is under way: the commands of 74 rules changed, so Snakemake would make nearly all results again. Start it with <code>--rerun-triggers mtime</code> to keep what is finished.
+Names of samples, libraries and assemblies may only have letters, digits, <code>_</code> and <code>-</code> now. The
+<a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/RELEASE_NOTES">release notes</a> say what else to check.</p>
+<p>It hasn't run with the real tools yet, only with tests, and with stand-ins for the tools on a small cluster. A run on Roihu with the example data comes next. <a href="/pipelines/metag/">More about MetaG</a></p>"""
+
+[[post]]
 id = "find-a-pipeline"
 date = "19 December 2026"
 title = "Find the right pipeline"

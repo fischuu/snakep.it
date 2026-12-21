@@ -53,7 +53,7 @@ scp cluster:…/reads.pdf .
 <section class="slide">
   <h2>Pull a pipeline</h2>
   <div class="cols wide-left grow" style="align-items:center">
-    <div class="shot"><img src="../../img/slide-pipelines.webp" alt="The list of pipelines with their versions, and buttons to pull them or to make a project" width="1638" height="748"></div>
+    <div class="shot"><img src="../../img/slide-pipelines.webp" alt="The list of pipelines with their versions, and buttons to pull them or to make a project" width="1638" height="832"></div>
     <ul class="list"><li>You get exactly the version that you see</li><li>Each version has its own folder that never changes</li><li>So a new one can't disturb a project that is running</li></ul>
   </div>
   <aside class="notes"><p>The cluster fetches the code from GitHub by itself. For private repositories, your account on the cluster needs access.</p></aside>
@@ -102,14 +102,14 @@ scp cluster:…/reads.pdf .
 
 <section class="slide">
   <h2>What did it need?</h2>
-  <div class="shot fit"><img src="../../img/keeper-memory.webp" alt="Memory used by each job in percent of what it had asked for" width="1800" height="783"></div>
+  <div class="shot fit"><img src="../../img/keeper-memory.webp" alt="Memory used by each job in percent of what it had asked for" width="1800" height="804"></div>
   <p class="foot">One dot per job. Far left: wasted memory, and a longer wait in the queue. Beyond the line: killed, and tried again.</p>
   <aside class="notes"><p>There are the same charts for time and for cores. You can look at one run, or at all runs of the project.</p></aside>
 </section>
 
 <section class="slide">
   <h2>Ask for what you need next time</h2>
-  <div class="shot fit" style="align-self:stretch"><img src="../../img/keeper-suggest.webp" alt="A table with the resources that each rule asked for and used, and a suggestion for each" style="width:100%;max-height:none" width="1800" height="682"></div>
+  <div class="shot fit" style="align-self:stretch"><img src="../../img/keeper-suggest.webp" alt="A table with the resources that each rule asked for and used, and a suggestion for each" style="width:100%;max-height:none" width="1800" height="726"></div>
   <p class="foot">The highest use plus 20 % memory, and 1.5 times the longest time. Also as YAML, to copy.</p>
   <aside class="notes"><p>Suggestions come from jobs that ended normally. Those that ran out of memory or time raise them. With few jobs, take them as a hint.</p></aside>
 </section>

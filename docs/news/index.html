@@ -35,7 +35,13 @@
   <h1>News</h1>
   <p class="lead">What has changed. You can follow it with a <a href="../news/feed.xml">feed reader</a>.</p>
 </header>
-<div class="wrap"><article class="post" id="find-a-pipeline"><time>19 December 2026</time><div><h2><a href="#find-a-pipeline">Find the right pipeline</a></h2><p>The <a href="../pipelines/">pipelines</a> can now be searched by the data that you have, by what you want to know, and by the tools in them. The page of each one shows its modules, with the question that each answers, its
+<div class="wrap"><article class="post" id="metag-0-7"><time>21 December 2026</time><div><h2><a href="#metag-0-7">MetaG 0.7: read this before you update a running project</a></h2><p>Version 0.7 is a revision of the whole pipeline after a review: mistakes corrected, all rules written the same way, and nearly every rule tried again with more resources after a failure.
+A few results differ from 0.6. An assembly whose bins were lost because MAGScoT failed gets its bins now, the gene families of HUMAnN are one table with a column for each library, and a new table
+describes each genome in one line.</p>
+<p>If a project is under way: the commands of 74 rules changed, so Snakemake would make nearly all results again. Start it with <code>--rerun-triggers mtime</code> to keep what is finished.
+Names of samples, libraries and assemblies may only have letters, digits, <code>_</code> and <code>-</code> now. The
+<a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/RELEASE_NOTES">release notes</a> say what else to check.</p>
+<p>It hasn't run with the real tools yet, only with tests, and with stand-ins for the tools on a small cluster. A run on Roihu with the example data comes next. <a href="../pipelines/metag/">More about MetaG</a></p></div></article><article class="post" id="find-a-pipeline"><time>19 December 2026</time><div><h2><a href="#find-a-pipeline">Find the right pipeline</a></h2><p>The <a href="../pipelines/">pipelines</a> can now be searched by the data that you have, by what you want to know, and by the tools in them. The page of each one shows its modules, with the question that each answers, its
 results, its tools and the command that starts it, and there is a <a href="../pipelines/tools/">list of all tools</a>. All this comes from a file in which each pipeline
 <a href="../snakebite/#description">describes itself</a>, a new part of the standard.</p></div></article><article class="post" id="new-website"><time>19 December 2026</time><div><h2><a href="#new-website">A new website</a></h2><p>Snakepit has grown from a list of pipelines into three things that belong together, and the website now shows them: the <a href="../snakebite/">standard</a> that all Snakebite pipelines follow,
 <a href="../snakekeeper/">Snakekeeper</a>, which runs and watches them, and <a href="../snakenest/">Snakenest</a>, which keeps the data. There are <a href="../slides/">slides</a> for each of them, and a
