@@ -78,7 +78,7 @@ note = "Planned, but not started or not finished."
 [[column.item]]
 part = "bite"
 title = "RNAseq and miRNA in the shared format"
-text = "The branches become the main version. Then both join Snakekeeper's list."
+text = "Version 2 of RNAseq is new in every part, with salmon, a verdict for each sample and tests for differences. It has run with all its real tools on simulated data, and becomes the main version after a run on real samples. miRNA follows."
 [[column.item]]
 part = "pit"
 title = "A clear licence in every repository"

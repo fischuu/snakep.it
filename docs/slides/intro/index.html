@@ -35,7 +35,7 @@
 <section class="slide">
   <h2>Three parts, each useful alone</h2>
   <ul class="cards grow" style="align-content:center">
-    <li class="bite"><h3>Snakebite</h3><p>Pipelines for sequencing data, in Snakemake, that share one format.</p><p class="small">MetaG, QC, WGS, MetaFungi, RNAseq, miRNA</p></li>
+    <li class="bite"><h3>Snakebite</h3><p>Pipelines for sequencing data, in Snakemake, that share one format.</p><p class="small">MetaG, QC, WGS, RNAseq, MetaFungi, miRNA</p></li>
     <li class="keep"><h3>Snakekeeper</h3><p>A web page on your own computer that sets up, starts and watches runs on the cluster.</p><p class="small">Over SSH, nothing to install there</p></li>
     <li class="nest"><h3>Snakenest</h3><p>Keeps raw data, datasets and results, with checksums, metadata and copies.</p><p class="small">Plain folders, no database</p></li>
   </ul>
@@ -70,9 +70,9 @@
 
 <section class="slide bite">
   <h2>One format, six pipelines</h2>
-  <div class="grow mid"><table><tbody><tr><th>MetaG</th><td>Who lives in this sample?</td><td><span class="state solid">In use</span></td></tr><tr><th>QC</th><td>Is this new delivery what was ordered?</td><td><span class="state">First runs</span></td></tr><tr><th>WGS</th><td>Which variants do these animals carry?</td><td><span class="state nest">Tested on simulated data</span></td></tr><tr><th>MetaFungi</th><td>How much of this metagenome, and of its enzymes, is fungal?</td><td><span class="state nest">In development</span></td></tr><tr><th>RNAseq</th><td>Which genes are active?</td><td><span class="state keep">Moving to the standard</span></td></tr><tr><th>miRNA</th><td>Which small RNAs are there?</td><td><span class="state keep">Moving to the standard</span></td></tr></tbody></table></div>
+  <div class="grow mid"><table><tbody><tr><th>MetaG</th><td>Who lives in this sample?</td><td><span class="state solid">In use</span></td></tr><tr><th>QC</th><td>Is this new delivery what was ordered?</td><td><span class="state">First runs</span></td></tr><tr><th>WGS</th><td>Which variants do these animals carry?</td><td><span class="state nest">Tested on simulated data</span></td></tr><tr><th>RNAseq</th><td>Which genes are active?</td><td><span class="state nest">Tested on simulated data</span></td></tr><tr><th>MetaFungi</th><td>How much of this metagenome, and of its enzymes, is fungal?</td><td><span class="state nest">In development</span></td></tr><tr><th>miRNA</th><td>Which small RNAs are there?</td><td><span class="state keep">Moving to the standard</span></td></tr></tbody></table></div>
   <p class="foot">MetaG decides how things are done. It began as a fork of <code>mg_assembly</code> from the 3D'omics project and was re-implemented in 2026.</p>
-  <aside class="notes"><p>Be open about the states. In use: MetaG. First runs: QC. Tested on simulated data: WGS. In development: MetaFungi. Moving to the standard: RNAseq and miRNA. Long reads, metatranscriptomes and GBS will follow.</p></aside>
+  <aside class="notes"><p>Be open about the states. In use: MetaG. First runs: QC. Tested on simulated data: WGS and RNAseq. In development: MetaFungi. Moving to the standard: miRNA. Long reads, metatranscriptomes and GBS will follow.</p></aside>
 </section>
 
 <section class="slide bite">

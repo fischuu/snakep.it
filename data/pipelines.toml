@@ -37,7 +37,7 @@ private = true
 [[pipeline]]
 id = "rnaseq"
 repo = "Snakebite-RNAseq"
-branch = "fix/retry-escalation"
+branch = "snakepit-format"
 
 [[pipeline]]
 id = "mirna"
