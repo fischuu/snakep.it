@@ -2,17 +2,13 @@
  "id": "metag",
  "repo": "Snakebite-Holoruminant-MetaG",
  "branch": "main",
- "version": "0.7.1",
+ "version": "0.8.0",
  "date": "2026-12-21",
  "licence": null,
  "changes": [
   {
-   "version": "0.7.1",
-   "text": "The profiles Roihu and Migale set max-checksum-file-size: 0."
-  },
-  {
-   "version": "0.7.0",
-   "text": "A revision of the whole pipeline after a review of 0.6.14: mistakes corrected, all rules written the same way, nearly every rule tried again with more resources after a failure, and new settings."
+   "version": "0.8.0",
+   "text": "Rules with names in the shared form, small jobs that don't wait in the queue, and test_error only on request."
   }
  ],
  "name": "MetaG",

@@ -34,7 +34,7 @@
 <header class="wrap page-head head-pic keep">
   <div><h1>Snakekeeper</h1>
   <p class="lead">Run pipelines on a cluster without living in a terminal. Snakekeeper is a web page on your own computer. It logs in with your SSH key, pulls pipelines, sets up projects, starts runs, and shows every job with what it asked for, what it used, and why it failed.</p>
-  <p class="status-line"><span>Version 0.10.3</span><span>Python 3.9 or newer, nothing else</span><span>In use on CSC's Roihu</span><span>Code not public yet: <a href="mailto:daniel.fischer@luke.fi?subject=Access%20to%20Snakekeeper">ask for access</a></span></p></div>
+  <p class="status-line"><span>Version 0.11.3</span><span>Python 3.9 or newer, nothing else</span><span>In use on CSC's Roihu</span><span>Code not public yet: <a href="mailto:daniel.fischer@luke.fi?subject=Access%20to%20Snakekeeper">ask for access</a></span></p></div>
   <figure class="shot"><a href="../img/keeper-progress.webp"><img src="../img/keeper-progress.webp" alt="The page of a project: a bar with finished, running, queued and waiting jobs, and below it a line for each module with its state" width="1800" height="935"></a><figcaption>A project with all its runs: each line is a module of the pipeline.</figcaption></figure>
 </header>
 
@@ -86,7 +86,7 @@
     <h2>What it does to the cluster</h2>
     <p>Very little. Nothing is installed there, and nothing keeps running there for it. It uses the <code>ssh</code> that you have, with your key, and never asks for a password.</p>
     <p>To watch a project it only reads: Snakemake's logs, <code>squeue</code> and <code>sacct</code>. It writes to two places, and only when you click for it: the folder of the pipelines, and <code>config/</code> in your project. The files it changes there are copied to a backup first.</p>
-    <p>The page itself is only on your computer, at <code>127.0.0.1</code>, and can't be reached from the network. Nothing is sent to anybody but your own servers.</p>
+    <p>The page itself is only on your computer, at <code>127.0.0.1</code>, and can't be reached from the network. It needs a key, which the address that Snakekeeper opens holds, so other users of the same computer can't use it either. Nothing is sent to anybody but your own servers.</p>
     <h3>Also for workflows that aren't Snakebite</h3>
     <p>Point it at any folder in which Snakemake 9 has run with the SLURM plugin, and it shows the runs. Pulling, setting up and starting are for pipelines that follow <a href="../snakebite/">the standard</a>, as that tells it where everything is.</p>
   </div>

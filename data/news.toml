@@ -1,6 +1,23 @@
 # News, the newest first. `id` is the address of a post (news/#id). Texts are HTML.
 
 [[post]]
+id = "metag-0-8"
+date = "21 December 2026"
+title = "MetaG 0.8: new names for 14 rules"
+text = """<p>Fourteen rules of MetaG have names in the form that all Snakebite pipelines use, <code>module__tool__step</code>, such as <code>read_annotate__sylph__profile</code>. Commands and results are the same, so nothing runs again.
+A project keeps its own <code>config/escalation.yaml</code>: write the new names into it, as the start warns about the old ones and those rules get the default resources until then. The
+<a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/CHANGELOG">CHANGELOG</a> has the table of old and new names.</p>
+<p>Also in 0.8, and in all other Snakebite pipelines: a small resource set <code>tiny</code> for steps that take seconds, links to the raw reads that are made without waiting in the queue, and a start that says clearly when a resource set is missing.
+<a href="/pipelines/metag/">More about MetaG</a></p>"""
+
+[[post]]
+id = "snakekeeper-0-11"
+date = "21 December 2026"
+title = "Snakekeeper 0.11: a key for the page"
+text = """<p>Only you can use your Snakekeeper now: it makes a key, and the address that it opens holds it, so other users of the same computer can't reach your SSH logins through the page. Your browser remembers the key.
+Projects where nothing runs are asked only every five minutes, which spares the cluster, and the copies of logs of removed projects can be tidied up. <a href="/snakekeeper/">More about Snakekeeper</a></p>"""
+
+[[post]]
 id = "metag-0-7"
 date = "21 December 2026"
 title = "MetaG 0.7: read this before you update a running project"
