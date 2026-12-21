@@ -2,13 +2,13 @@
  "id": "metag",
  "repo": "Snakebite-Holoruminant-MetaG",
  "branch": "main",
- "version": "0.8.0",
+ "version": "0.9.0",
  "date": "2026-12-21",
  "licence": null,
  "changes": [
   {
-   "version": "0.8.0",
-   "text": "Rules with names in the shared form, small jobs that don't wait in the queue, and test_error only on request."
+   "version": "0.9.0",
+   "text": "Host removal in one stream, Kraken2 in batches, and two settings for the analysis: CheckM2 for dRep, --meta for Bakta."
   }
  ],
  "name": "MetaG",
@@ -173,7 +173,7 @@
     "preprocess__fastqc",
     "preprocess__samtools"
    ],
-   "steps": 6,
+   "steps": 4,
    "report": true
   },
   {
@@ -286,7 +286,7 @@
     "read_annotate__singlem",
     "read_annotate__sylph"
    ],
-   "steps": 19,
+   "steps": 18,
    "report": true
   },
   {
@@ -381,6 +381,7 @@
    ],
    "targets": [
     "assemble__bowtie2",
+    "assemble__checkm2",
     "assemble__concoct",
     "assemble__drep",
     "assemble__magscot",
@@ -389,7 +390,7 @@
     "assemble__metabat2",
     "assemble__metaspades"
    ],
-   "steps": 17,
+   "steps": 18,
    "report": true
   },
   {

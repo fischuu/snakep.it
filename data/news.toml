@@ -1,6 +1,15 @@
 # News, the newest first. `id` is the address of a post (news/#id). Texts are HTML.
 
 [[post]]
+id = "metag-0-9"
+date = "21 December 2026"
+title = "MetaG 0.9: host removal in one step, Kraken2 in batches"
+text = """<p>MetaG removes the reads of each host in one job now, in one stream, without writing a sorted file of all reads first. Compared with the real tools on the example data, the clean read pairs and the numbers of the host statistics are the same; only the order of the reads is that of the input now.
+In a project that is under way, start the next run once with <code>--rerun-triggers mtime</code>, as the command of this step changed.</p>
+<p>New settings, whose defaults keep the results of 0.8: Kraken2 can classify the libraries in several batches, so that a new sample doesn't run all of them again; dRep can choose the genomes of the catalogue with the numbers of CheckM2, the tool that judges the MAGs later; and Bakta can use its model for metagenomes. The
+<a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/RELEASE_NOTES">release notes</a> say what to do. <a href="/pipelines/metag/">More about MetaG</a></p>"""
+
+[[post]]
 id = "metag-0-8"
 date = "21 December 2026"
 title = "MetaG 0.8: new names for 14 rules"

@@ -2,7 +2,7 @@
  "id": "metafungi",
  "repo": "Snakebite-MetaFungi",
  "branch": "main",
- "version": "0.1.19",
+ "version": "0.1.20",
  "date": "2026-12-21",
  "licence": null,
  "changes": [],
@@ -70,6 +70,7 @@
    "tools": [],
    "results": [],
    "targets": [
+    "metag__compare",
     "metag__contigs",
     "metag__eukaryote",
     "metag__reads"
@@ -288,7 +289,7 @@
     }
    ],
    "targets": [],
-   "steps": 3,
+   "steps": 4,
    "report": false
   },
   {
