@@ -37,24 +37,19 @@ private = true
 [[pipeline]]
 id = "rnaseq"
 repo = "Snakebite-RNAseq"
-branch = "snakepit-format"
+branch = "master"
 
 [[pipeline]]
 id = "mirna"
 repo = "Snakebite-miRNA"
-branch = "fix/retry-escalation"
+
+[[pipeline]]
+id = "gbs"
+repo = "Snakebite-GBS"
 
 
 # Pipelines that don't have the shared format, and so can't describe themselves. `plan` says what happens with them.
 # `data` and `topics` take the same words as docs/pipeline.yaml, see there
-
-[[older]]
-name = "Snakebite-GBS"
-data = ["GBS"]
-topics = ["variants"]
-repo = "Snakebite-GBS"
-what = "Genotyping by sequencing, with and without a reference genome"
-plan = "Stays as it is for now, to be converted later"
 
 [[older]]
 name = "Snakebite-Long_metaG"

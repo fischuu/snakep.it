@@ -1,0 +1,430 @@
+{
+ "id": "gbs",
+ "repo": "Snakebite-GBS",
+ "branch": "main",
+ "version": "0.24.2",
+ "date": "2026-12-21",
+ "licence": "GNU GENERAL PUBLIC LICENSE, Version 2, June 1991",
+ "changes": [
+  {
+   "version": "0.24.2",
+   "text": "The profiles Roihu and Migale set max-checksum-file-size: 0, as in Snakebite-Holoruminant-MetaG 0.7.1."
+  },
+  {
+   "version": "0.24.1",
+   "text": "The pipeline has the shared layout of the Snakebite pipelines now, taken from Snakebite-Holoruminant-MetaG 0.7.0."
+  }
+ ],
+ "name": "GBS",
+ "question": "Which genotypes do my samples have, also without a reference genome?",
+ "summary": "Genotypes of all samples from GBS or ddRAD reads, in a mock reference that is built from the reads themselves, and in a genome if there is one.",
+ "data": [
+  "GBS"
+ ],
+ "topics": [
+  "variants"
+ ],
+ "after": [],
+ "about": [
+  "The reads of a GBS library come from the same small part of the genome in every sample. The pipeline puts similar reads together, takes each group as a piece of a mock reference, and calls the variants in it. It follows GBS-SNP-CROP.",
+  "With a reference genome, it calls the variants there too, and shows which part of the genome the mock reference covers and which fragments the enzymes should have given."
+ ],
+ "highlights": {
+  "No genome needed": "the mock reference comes from the samples that you choose, and only keeps the pieces that enough samples have.",
+  "New samples in old variants": "samples that come later can be genotyped at exactly the variants of an earlier project.",
+  "Limits that you can see": "the report shows how many pieces would stay with other limits, before you decide."
+ },
+ "not_for": [
+  "Whole genomes. Take Snakebite-WGS for them.",
+  "Variants where every sample is homozygous. The method only finds a variant if at least one sample has both alleles.",
+  "Species with more than two copies of their genome, and pools.",
+  "Reads that still have to be sorted into samples."
+ ],
+ "status": {
+  "state": "simulated data",
+  "tested": [
+   "Version 0.23 and earlier were in use. Version 0.24 has the same analysis in a new layout, and nobody has run it with real data or on a cluster yet.",
+   "With simulated reads of eight samples and the pipeline's own containers, the calls in the genome found every variant that the method can find, and all were right. The mock reference found 87 % of them with paired reads and 86 % with single-end reads, and 2 of its 220 calls with paired reads were wrong. Known problems of the method explain both."
+  ]
+ },
+ "input": [
+  "Reads of a library that was cut with two enzymes, paired or single-end, one or several lanes for each sample"
+ ],
+ "needs": [
+  "The recognition sites of both enzymes.",
+  "A reference genome is optional. The mock reference and the variants of an earlier project are too."
+ ],
+ "links": null,
+ "origin": [
+  "It extends [GBS-SNP-CROP](https://github.com/halelab/GBS-SNP-CROP) of Melo and colleagues, whose scripts call the variants.",
+  "Layout, resource escalation and report code come from [MetaG](https://github.com/fischuu/Snakebite-Holoruminant-MetaG), and so does MetaG's history, which is told there."
+ ],
+ "chart": "Reads are trimmed and clustered to a mock reference, all samples are mapped to it and their genotypes are called, and each module makes a report. The yellow steps need a genome or the results of an earlier project",
+ "samples": [
+  "sample_id",
+  "library_id",
+  "forward_filename",
+  "reverse_filename",
+  "use_for_mock",
+  "group"
+ ],
+ "modules": [
+  {
+   "name": "reads",
+   "question": "Are the raw reads all right?",
+   "does": "Links the reads under uniform names, and checks them with FastQC.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "FastQC",
+     "version": "0.12.1",
+     "purpose": "Quality control of the raw reads",
+     "reference": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reads/",
+     "is": "The links, and the report of FastQC next to each"
+    }
+   ],
+   "targets": [
+    "reads__fastqc",
+    "reads__link",
+    "reads__merge"
+   ],
+   "steps": 2,
+   "report": true
+  },
+  {
+   "name": "reference",
+   "question": "Which fragments should the library have?",
+   "does": "Cuts the genome with both enzymes in the computer, and selects the fragments with the right length. It runs if you give a genome.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Predicted fragments of the genome",
+     "reference": "https://doi.org/10.1111/1755-0998.12273"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.18",
+     "purpose": "Index of the genome",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reference/digest/fragments.tsv",
+     "is": "Every fragment with its length, its enzymes, and if it was selected"
+    }
+   ],
+   "targets": [
+    "reference__digest",
+    "reference__genome"
+   ],
+   "steps": 2,
+   "report": true
+  },
+  {
+   "name": "preprocess",
+   "question": "How much of the reads can be used?",
+   "does": "Removes the recognition sites, the adapters and poor bases, and joins the lanes of each sample.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "cutadapt",
+     "version": "2.8",
+     "purpose": "Removal of the enzyme sites",
+     "reference": "https://doi.org/10.14806/ej.17.1.200"
+    },
+    {
+     "name": "Trimmomatic",
+     "version": "0.38",
+     "purpose": "Removal of adapters and poor bases",
+     "reference": "https://doi.org/10.1093/bioinformatics/btu170"
+    },
+    {
+     "name": "FastQC",
+     "version": "0.12.1",
+     "purpose": "Quality control of the trimmed reads",
+     "reference": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/"
+    },
+    {
+     "name": "MultiQC",
+     "version": "1.35",
+     "purpose": "Summary of all quality reports",
+     "reference": "https://doi.org/10.1093/bioinformatics/btw354"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/preprocess/merge/",
+     "is": "The trimmed reads of each sample"
+    },
+    {
+     "path": "results/preprocess/multiqc/multiqc_report.html",
+     "is": "All quality reports in one page"
+    }
+   ],
+   "targets": [
+    "preprocess__cutadapt",
+    "preprocess__fastqc",
+    "preprocess__fastx",
+    "preprocess__merge",
+    "preprocess__multiqc",
+    "preprocess__trimmomatic"
+   ],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "mock",
+   "question": "Which pieces of the genome do the samples share?",
+   "does": "Merges the read pairs, clusters them, and keeps the clusters with enough reads in enough samples as the mock reference.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "GBS-SNP-CROP",
+     "version": "4.0",
+     "purpose": "Draft of the mock reference",
+     "reference": "https://doi.org/10.1186/s12859-016-0879-y"
+    },
+    {
+     "name": "PEAR",
+     "version": "0.9.6",
+     "purpose": "Merging of read pairs",
+     "reference": "https://doi.org/10.1093/bioinformatics/btt593"
+    },
+    {
+     "name": "VSEARCH",
+     "version": "2.11.1",
+     "purpose": "Clustering of the fragments",
+     "reference": "https://doi.org/10.7717/peerj.2584"
+    },
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Choice of the clusters"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/mock/refine/mock_reference.fa",
+     "is": "The mock reference",
+     "first": true
+    },
+    {
+     "path": "results/mock/refine/clusters.tsv",
+     "is": "The reads and samples of each cluster, and if it was kept"
+    }
+   ],
+   "targets": [
+    "mock__gbs_snp_crop",
+    "mock__refine"
+   ],
+   "steps": 3,
+   "report": true
+  },
+  {
+   "name": "align",
+   "question": "How many reads belong to the mock reference?",
+   "does": "Maps all samples to the mock reference, and to the genome if there is one.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "BWA",
+     "version": "0.7.17",
+     "purpose": "Mapping of the reads",
+     "reference": "https://doi.org/10.1093/bioinformatics/btp324"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.9",
+     "purpose": "Filtering, sorting and statistics",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/align/bwa/mock/",
+     "is": "The alignments of each sample, and how many reads each cluster has"
+    }
+   ],
+   "targets": [
+    "align__bwa"
+   ],
+   "steps": 2,
+   "report": true
+  },
+  {
+   "name": "call",
+   "question": "Where do the samples differ?",
+   "does": "Counts the bases of all samples, chooses the positions that differ, and calls the genotypes.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "SAMtools",
+     "version": "1.9",
+     "purpose": "Pileups",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "GBS-SNP-CROP",
+     "version": "4.0",
+     "purpose": "Variants and genotypes",
+     "reference": "https://doi.org/10.1186/s12859-016-0879-y"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/call/vcf/mock.filtered.vcf",
+     "is": "The genotypes of all samples in the mock reference",
+     "first": true
+    },
+    {
+     "path": "results/call/vcf/genome.filtered.vcf",
+     "is": "The same in the genome",
+     "first": true
+    },
+    {
+     "path": "results/call/flanks/mock.fa",
+     "is": "Each variant with the bases around it, such as for primers"
+    }
+   ],
+   "targets": [
+    "call__flanks",
+    "call__gbs_snp_crop",
+    "call__samtools",
+    "call__vcf"
+   ],
+   "steps": 8,
+   "report": true
+  },
+  {
+   "name": "compare",
+   "question": "How well does the mock reference fit the genome?",
+   "does": "Looks for the clusters, the reads and the variants in the genome, and for the recognition sites next to them. It runs if you give a genome.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "minimap2",
+     "version": "2.26",
+     "purpose": "Clusters in the genome",
+     "reference": "https://doi.org/10.1093/bioinformatics/bty191"
+    },
+    {
+     "name": "BEDTools",
+     "version": "2.31.1",
+     "purpose": "Places and the bases next to them",
+     "reference": "https://doi.org/10.1093/bioinformatics/btq033"
+    },
+    {
+     "name": "StringTie",
+     "version": "2.2.1",
+     "purpose": "Loci of each sample in the genome",
+     "reference": "https://doi.org/10.1186/s13059-019-1910-1"
+    },
+    {
+     "name": "featureCounts",
+     "version": "subread 2.0.1",
+     "purpose": "Reads of each sample at the loci",
+     "reference": "https://doi.org/10.1093/bioinformatics/btt656"
+    },
+    {
+     "name": "BWA",
+     "version": "0.7.17",
+     "purpose": "Variants in the genome",
+     "reference": "https://doi.org/10.1093/bioinformatics/btp324"
+    },
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Table of the main numbers"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/compare/loci/mock.loci.bed",
+     "is": "The places of the genome that the mock reference covers"
+    },
+    {
+     "path": "results/compare/variants/mock.bam",
+     "is": "Where the variants of the mock reference are in the genome"
+    }
+   ],
+   "targets": [
+    "compare__loci",
+    "compare__minimap2",
+    "compare__read_ends",
+    "compare__similarity",
+    "compare__stringtie",
+    "compare__subread",
+    "compare__transanno",
+    "compare__variants"
+   ],
+   "steps": 11,
+   "report": true
+  },
+  {
+   "name": "genotype",
+   "question": "Which genotypes do new samples have at known variants?",
+   "does": "Genotypes the samples at the variants of an earlier project, in its mock reference. It runs if you give both.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "BWA",
+     "version": "0.7.17",
+     "purpose": "Mapping of the reads",
+     "reference": "https://doi.org/10.1093/bioinformatics/btp324"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.9",
+     "purpose": "Pileups",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "BCFtools",
+     "version": "1.9",
+     "purpose": "Genotypes at the existing variants",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/genotype/vcf/genotypes.vcf",
+     "is": "The genotypes at the existing variants",
+     "first": true
+    }
+   ],
+   "targets": [
+    "genotype__bcftools",
+    "genotype__reference"
+   ],
+   "steps": 4,
+   "report": true
+  }
+ ],
+ "docs": [
+  "01-Overview.md",
+  "02-Installation.md",
+  "03-Setup.md",
+  "04-Usage.md",
+  "10-Troubleshooting.md"
+ ],
+ "run": "run_Snakebite-GBS.sh",
+ "has": {
+  "layout": "yes",
+  "containers": "yes",
+  "escalation": "yes",
+  "reports": "yes",
+  "checksums": "yes",
+  "tests": "yes",
+  "docs": "yes",
+  "register": "yes"
+ },
+ "flowchart": "flow-gbs.svg"
+}

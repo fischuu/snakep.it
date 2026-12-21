@@ -1,11 +1,15 @@
 {
  "id": "rnaseq",
  "repo": "Snakebite-RNAseq",
- "branch": "snakepit-format",
- "version": "2.0.1",
+ "branch": "master",
+ "version": "2.0.2",
  "date": "2026-12-21",
  "licence": null,
  "changes": [
+  {
+   "version": "2.0.2",
+   "text": "The profile Roihu sets max-checksum-file-size: 0, as in Snakebite-Holoruminant-MetaG 0.7.1."
+  },
   {
    "version": "2.0.1",
    "text": "The pipeline is new, in the shared layout of the Snakebite pipelines (Snakebite-Holoruminant-MetaG 0.7.0) and with the tools that are best practice in 2026."

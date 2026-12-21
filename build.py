@@ -37,7 +37,7 @@ NAV = [("snakebite/", "The standard"), ("pipelines/", "Pipelines"), ("snakekeepe
 # Addresses of the old WordPress site, so that links to them still work
 OLD = {"overview": "pipelines/", "project-details": "snakebite/", "contact": "about/", "blog": "news/",
        "snakebite-metagenomics": "pipelines/metag/", "snakebite-rnaseq": "pipelines/rnaseq/", "snakebite-mirna": "pipelines/mirna/",
-       "snakebite-gbs": "pipelines/", "2026/01/26/metag-self-provided-assemblies": "news/",
+       "snakebite-gbs": "pipelines/gbs/", "2026/01/26/metag-self-provided-assemblies": "news/",
        "2026/01/16/eggnog-7-added-to-the-metag-pipeline": "news/", "2023/03/28/release-version-ready": "news/",
        "2023/02/20/webpage-started": "news/"}
 PARTS = {"bite": "Snakebite", "keep": "Snakekeeper", "nest": "Snakenest", "pit": "Snakepit"}
@@ -170,12 +170,20 @@ def badge(state):
     return f'<span class="state state-{state}">{esc(STATES[state])}</span>'
 
 
+# The names that the main branch of a repository has: RNAseq's is master
+MAIN = ("main", "master")
+
+
+def on_branch(p):
+    """True if the shared format is on a side branch, and the main branch still has the old layout"""
+    return p.get("branch", "main") not in MAIN
+
+
 def where(p):
     """Where the code is, as a link if everybody can open it."""
     if p.get("private"):
         return '<span class="quiet">Not public yet</span>'
-    branch = p.get("branch", "main")
-    return f'<a href="{GITHUB}{p["repo"]}{"" if branch == "main" else "/tree/" + branch}">GitHub</a>'
+    return f'<a href="{GITHUB}{p["repo"]}{"/tree/" + p["branch"] if on_branch(p) else ""}">GitHub</a>'
 
 
 def state_summary(d):
@@ -184,7 +192,7 @@ def state_summary(d):
 
 
 def branch_note(d):
-    names = [esc(p["name"]) for p in d["pipeline"] if p["branch"] != "main"]
+    names = [esc(p["name"]) for p in d["pipeline"] if on_branch(p)]
     return f'{listed(names)} {"has" if len(names) == 1 else "have"} the format on a branch for now.' if names else ""
 
 
@@ -294,7 +302,7 @@ def standard_matrix(d):
     """Which pipeline has which part of the standard. One row for each pipeline, so it can grow."""
     head = "".join(f'<th scope="col">{x}</th>' for x in PARTS_OF_STANDARD.values())
     cells = {"yes": '<td class="yes"><span aria-hidden="true">●</span><span class="sr">yes</span></td>', "no": '<td class="no"><span aria-hidden="true">–</span><span class="sr">not yet</span></td>'}
-    rows = "".join(f'<tr><th scope="row"><a href="/pipelines/{p["id"]}/">{esc(p["name"])}</a>{"" if p["branch"] == "main" else " <small>on a branch</small>"}</th>'
+    rows = "".join(f'<tr><th scope="row"><a href="/pipelines/{p["id"]}/">{esc(p["name"])}</a>{" <small>on a branch</small>" if on_branch(p) else ""}</th>'
                    + "".join(cells.get(p["has"].get(k, "no")) or f'<td class="part">{esc(p["has"][k])}</td>' for k in PARTS_OF_STANDARD) + "</tr>" for p in d["pipeline"])
     return f'<div class="scroll"><table class="matrix"><caption class="sr">The parts of the standard that each pipeline has</caption><thead><tr><th scope="col"><span class="sr">Pipeline</span></th>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
 
@@ -307,10 +315,10 @@ def get_it(p):
     guides = {re.sub(r"^\d+-|\.md$", "", f).replace("-", " "): f"{link}/blob/{branch}/docs/{f}" for f in p["docs"]}
     more = guides | {n: u if u.startswith("http") else f"{link}/blob/{branch}/{u}" for n, u in (p.get("links") or {}).items()}
     help = f'The <a href="{guides["Setup"]}">setup guide</a> goes through all of them.' if "Setup" in guides else f'The <a href="{link}/tree/{branch}#readme">README</a> says more.'
-    old = "" if branch == "main" else "<p>The shared format is on a branch of its own for now. The default branch still has the old layout.</p>"
+    old = "" if not on_branch(p) else "<p>The shared format is on a branch of its own for now. The default branch still has the old layout.</p>"
     report = f'<li><h3>Read the report, and go on</h3><p>It is <code>Rreports/{esc(first["name"])}.pdf</code>. If all looks well, run the next module.</p></li>' if first["report"] else ""
     return f'''{old}<ol class="steps">
-<li><h3>Get the pipeline</h3><pre><code>git clone {"" if branch == "main" else f"-b {branch} "}\\
+<li><h3>Get the pipeline</h3><pre><code>git clone {f"-b {branch} " if on_branch(p) else ""}\\
   {link}</code></pre></li>
 <li><h3>Make a project</h3><pre><code>mkdir my_project; cd my_project
 P=../{esc(p["repo"])}

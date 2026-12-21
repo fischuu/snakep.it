@@ -48,8 +48,16 @@ description: Keeps raw sequencing data, datasets and results in plain folders, w
     <li><h3>Data that are any good</h3><p>One click sends raw data to <a href="/pipelines/qc/">QC</a>. The verdicts come back, and you see them when you choose samples.</p></li>
     <li><h3>Copies</h3><p>To another disk or server, a network drive, Allas, Azure, or whatever else <a href="https://rclone.org">rclone</a> knows. It reminds you when one is missing or hasn't been checked for half a year.</p></li>
     <li><h3>Who may have it</h3><p>Open, internal, confidential or personal. A dataset is never more open than its raw data, and confidential data can't go to a place for internal ones.</p></li>
+    <li><h3>Second thoughts</h3><p>What you remove goes to a trash and can come back, until somebody deletes it there for good, by its name. Earlier versions of each description and table are kept, with who changed them.</p></li>
+    <li><h3>Submission to ENA</h3><p>It checks what ENA asks for, tries it on ENA's test server first, and writes the accession numbers next to the samples.</p></li>
     <li><h3>FAIR, step by step</h3><p>Each page shows what others would need to find, understand and reuse the data, and what is still missing.</p></li>
   </ul>
+</section>
+
+<section class="wrap nest">
+  <h2>When a file is missing</h2>
+  <p class="measure">A delivery rarely fails as a whole. Mostly one file is missing, or one was damaged on its way. Snakenest says which, why, and in which folder it belongs. Put it there and try again: everything else has been copied already.</p>
+  <figure class="shot" style="margin-top:1.5rem"><a href="/img/nest-failed.webp"><img src="/img/nest-failed.webp" alt="A transfer that has failed: one file is missing and one isn't as the provider sent it, each with the folder where it belongs" loading="lazy"></a></figure>
 </section>
 
 <section class="wrap nest">
@@ -86,7 +94,7 @@ python3 -m snakenest</code></pre>
   <h2>What isn't proven yet</h2>
   <div class="prose">
     <p>Snakenest is new: its first version is from December 2026. It has tests, and it was tried on macOS and Linux, over SSH, with two people in one nest, and with object storage that runs on a laptop. It wasn't tried yet with:</p>
-    <ul><li>the real Allas, Azure, or a mounted network drive;</li><li>the folder of a real sequencer;</li><li>quality checks of real data.</li></ul>
+    <ul><li>the real Allas, Azure, or a mounted network drive;</li><li>the folder of a real sequencer;</li><li>the real ENA, only with a stand-in for it;</li><li>quality checks of real data.</li></ul>
     <p>So try each place with a small folder first, and keep the copies that you have until you trust it. The <a href="/roadmap/">roadmap</a> says what comes next.</p>
   </div>
 </section>

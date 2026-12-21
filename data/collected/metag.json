@@ -2,21 +2,17 @@
  "id": "metag",
  "repo": "Snakebite-Holoruminant-MetaG",
  "branch": "main",
- "version": "0.6.14",
- "date": "2026-12-20",
+ "version": "0.7.1",
+ "date": "2026-12-21",
  "licence": null,
  "changes": [
   {
-   "version": "0.6.14",
-   "text": "The resource tables of the reports are complete."
+   "version": "0.7.1",
+   "text": "The profiles Roihu and Migale set max-checksum-file-size: 0."
   },
   {
-   "version": "0.6.13",
-   "text": "mag_annotate goes on when an assembly has no bins."
-  },
-  {
-   "version": "0.6.12",
-   "text": "New: checksums of the results, to check later that a copy or a move of them is complete and correct."
+   "version": "0.7.0",
+   "text": "A revision of the whole pipeline after a review of 0.6.14: mistakes corrected, all rules written the same way, nearly every rule tried again with more resources after a failure, and new settings."
   }
  ],
  "name": "MetaG",
@@ -274,6 +270,10 @@
      "is": "Gene families in all samples"
     },
     {
+     "path": "results/read_annotate/humann/humann_pathabundance.tsv",
+     "is": "Metabolic pathways in all samples"
+    },
+    {
      "path": "results/read_annotate/nonpareil/nonpareil.tsv",
      "is": "Whether the sequencing was deep enough for the diversity of the sample"
     }
@@ -393,7 +393,7 @@
     "assemble__metabat2",
     "assemble__metaspades"
    ],
-   "steps": 16,
+   "steps": 17,
    "report": true
   },
   {
@@ -503,6 +503,11 @@
    ],
    "results": [
     {
+     "path": "results/mag_annotate/summary/mags.tsv",
+     "is": "One line for each genome with its size, quality, taxonomy and RNA genes",
+     "first": true
+    },
+    {
      "path": "results/mag_annotate/gtdbtk/gtdbtk.summary.tsv",
      "is": "The taxonomy of each genome",
      "first": true
@@ -527,14 +532,16 @@
     "mag_annotate__camper",
     "mag_annotate__checkm2",
     "mag_annotate__dram",
+    "mag_annotate__dram_mag",
     "mag_annotate__dram_mags",
     "mag_annotate__eggnog",
     "mag_annotate__gtdbtk",
     "mag_annotate__phylophlan",
     "mag_annotate__proteinortho",
-    "mag_annotate__quast"
+    "mag_annotate__quast",
+    "mag_annotate__summary"
    ],
-   "steps": 15,
+   "steps": 16,
    "report": true
   },
   {

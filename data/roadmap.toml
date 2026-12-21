@@ -2,7 +2,7 @@
 # When something is done, move its [[column.item]] to the column "there". The front page shows the first four of "now" and "next",
 # and the last slide of the introduction shows "there" and "now". `updated` is the day of the last change here.
 
-updated = 2026-12-20
+updated = 2026-12-21
 
 [[column]]
 id = "there"
@@ -12,7 +12,7 @@ note = "You can use these, or ask for access where the code isn't public yet."
 [[column.item]]
 part = "bite"
 title = "One format for all pipelines"
-text = "The same modules, names, configuration files and retries. Worked out in MetaG, and followed by QC, WGS and MetaFungi; RNAseq and miRNA have it on a branch."
+text = "The same modules, names, configuration files and retries. Worked out in MetaG, and followed by all the others: QC, WGS, MetaFungi, RNAseq, GBS and miRNA. Version 2 of RNAseq is new in every part, with salmon, a verdict for each sample and tests for differences."
 [[column.item]]
 part = "bite"
 title = "Pipelines that describe themselves"
@@ -59,7 +59,7 @@ text = "So far, all its variants were planted ones. Next come real genomes on a 
 [[column.item]]
 part = "nest"
 title = "Snakenest on real storage"
-text = "Allas, Azure and a mounted network drive, and the folder of a real sequencer. Until now, all of them were tried with stand-ins."
+text = "Allas, Azure, a mounted network drive, ENA's test server and the folder of a real sequencer. Until now, all of them were tried with stand-ins."
 [[column.item]]
 part = "bite"
 title = "A soil database for MetaFungi"
@@ -77,8 +77,8 @@ note = "Planned, but not started or not finished."
 
 [[column.item]]
 part = "bite"
-title = "RNAseq and miRNA in the shared format"
-text = "Version 2 of RNAseq is new in every part, with salmon, a verdict for each sample and tests for differences. It has run with all its real tools on simulated data, and becomes the main version after a run on real samples. miRNA follows."
+title = "RNAseq, GBS and miRNA on real samples"
+text = "All three have the shared format on their main branches, but none has run on real samples in it yet. RNAseq and GBS have run with all their real tools on simulated data."
 [[column.item]]
 part = "pit"
 title = "A clear licence in every repository"
@@ -105,7 +105,7 @@ note = "Wishes and ideas. Tell us which of them you need."
 [[column.item]]
 part = "bite"
 title = "More pipelines in the format"
-text = "Long reads (Long_metaG, ONTQC), metatranscriptomes (metaT) and genotyping by sequencing (GBS)."
+text = "Long reads (Long_metaG, ONTQC) and metatranscriptomes (metaT)."
 [[column.item]]
 part = "keep"
 title = "Snakekeeper for teams"

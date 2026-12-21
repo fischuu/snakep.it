@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GBS: Which genotypes do my samples have? · Snakepit</title>
+<meta name="description" content="Genotypes of all samples from GBS or ddRAD reads, in a mock reference that is built from the reads themselves, and in a genome if there is one.">
+<link rel="canonical" href="http://snakep.it/pipelines/gbs/">
+<meta property="og:title" content="GBS: Which genotypes do my samples have? · Snakepit">
+<meta property="og:description" content="Genotypes of all samples from GBS or ddRAD reads, in a mock reference that is built from the reads themselves, and in a genome if there is one.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<meta property="og:url" content="http://snakep.it/pipelines/gbs/">
+<meta property="og:site_name" content="Snakepit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b2c37">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="Snakepit news" href="../../news/feed.xml">
+<link rel="preload" href="../../fonts/IBMPlexSansCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/style.css">
+<script src="../../js/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Snakebite-GBS", "description": "Genotypes of all samples from GBS or ddRAD reads, in a mock reference that is built from the reads themselves, and in a genome if there is one.", "version": "0.24.2", "dateModified": "2026-12-21", "programmingLanguage": "Snakemake", "url": "http://snakep.it/pipelines/gbs/", "publisher": {"@type": "Organization", "name": "Natural Resources Institute Finland (Luke)"}, "codeRepository": "https://github.com/fischuu/Snakebite-GBS"}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="../../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Main"><a href="../../snakebite/">The standard</a><a href="../../pipelines/" aria-current="page">Pipelines</a><a href="../../snakekeeper/">Snakekeeper</a><a href="../../snakenest/">Snakenest</a><a href="../../slides/">Slides</a><a href="../../roadmap/">Roadmap</a><a href="../../about/">About</a><a class="cta" href="../../start/">Get started</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<header class="wrap page-head bite">
+  <p class="crumb"><a href="../../pipelines/">Pipelines</a></p>
+  <h1>GBS</h1>
+  <p class="lead">Which genotypes do my samples have, also without a reference genome?</p>
+  <p class="repo"><code>Snakebite-GBS</code></p>
+</header>
+<div class="wrap split">
+  <div class="prose"><p>Genotypes of all samples from GBS or ddRAD reads, in a mock reference that is built from the reads themselves, and in a genome if there is one.</p><p>The reads of a GBS library come from the same small part of the genome in every sample. The pipeline puts similar reads together, takes each group as a piece of a mock reference, and calls the variants in it. It follows GBS-SNP-CROP.</p><p>With a reference genome, it calls the variants there too, and shows which part of the genome the mock reference covers and which fragments the enzymes should have given.</p><ul><li><strong>No genome needed:</strong> the mock reference comes from the samples that you choose, and only keeps the pieces that enough samples have.</li><li><strong>New samples in old variants:</strong> samples that come later can be genotyped at exactly the variants of an earlier project.</li><li><strong>Limits that you can see:</strong> the report shows how many pieces would stay with other limits, before you decide.</li></ul></div>
+  <dl class="facts"><div><dt>State</dt><dd><span class="state state-simulated">Tested on simulated data</span></dd></div><div><dt>Version</dt><dd>0.24.2 <span class="quiet">(21 December 2026)</span></dd></div><div><dt>For</dt><dd>GBS</dd></div><div><dt>Code</dt><dd><a href="https://github.com/fischuu/Snakebite-GBS">GitHub</a></dd></div><div><dt>Licence</dt><dd>GNU GENERAL PUBLIC LICENSE, Version 2, June 1991</dd></div><div><dt>In Snakekeeper</dt><dd>Yes</dd></div></dl>
+</div>
+<section class="wrap halves bite"><div class="prose"><h2>What goes in</h2><ul><li>Reads of a library that was cut with two enzymes, paired or single-end, one or several lanes for each sample</li></ul>
+<p>You also need:</p><ul><li>The recognition sites of both enzymes.</li><li>A reference genome is optional. The mock reference and the variants of an earlier project are too.</li></ul>
+<p class="quiet">Columns of the sample sheet: <code>sample_id</code> <code>library_id</code> <code>forward_filename</code> <code>reverse_filename</code> <code>use_for_mock</code> <code>group</code></p></div>
+<div><h2>What to look at first</h2><ul class="firsts"><li><a href="#mock"><code>mock</code></a><p>The mock reference</p><code class="path">results/<wbr>mock/<wbr>refine/<wbr>mock_reference.fa</code></li><li><a href="#call"><code>call</code></a><p>The genotypes of all samples in the mock reference</p><code class="path">results/<wbr>call/<wbr>vcf/<wbr>mock.filtered.vcf</code></li><li><a href="#call"><code>call</code></a><p>The same in the genome</p><code class="path">results/<wbr>call/<wbr>vcf/<wbr>genome.filtered.vcf</code></li><li><a href="#genotype"><code>genotype</code></a><p>The genotypes at the existing variants</p><code class="path">results/<wbr>genotype/<wbr>vcf/<wbr>genotypes.vcf</code></li></ul></div></section>
+<section class="wrap bite"><h2>Modules</h2>
+<p class="measure">Each square is a tool. A module runs on its own, and brings the earlier ones along that it needs. Open one to see its tools, results and commands.</p>
+<ol class="strip" aria-label="The modules of GBS"><li><a href="#reads" title="Are the raw reads all right?"><span class="cells" aria-hidden="true"><i data-tool="FastQC" title="FastQC"></i></span><span class="label">reads</span><span class="sr">, 1 tool: FastQC</span></a></li><li><a href="#reference" title="Which fragments should the library have?"><span class="cells" aria-hidden="true"><i data-tool="Python" title="Python"></i><i data-tool="SAMtools" title="SAMtools"></i></span><span class="label">reference</span><span class="sr">, 2 tools: Python, SAMtools</span></a></li><li><a href="#preprocess" title="How much of the reads can be used?"><span class="cells" aria-hidden="true"><i data-tool="cutadapt" title="cutadapt"></i><i data-tool="Trimmomatic" title="Trimmomatic"></i><i data-tool="FastQC" title="FastQC"></i><i data-tool="MultiQC" title="MultiQC"></i></span><span class="label">preprocess</span><span class="sr">, 4 tools: cutadapt, Trimmomatic, FastQC, MultiQC</span></a></li><li><a href="#mock" title="Which pieces of the genome do the samples share?"><span class="cells" aria-hidden="true"><i data-tool="GBS-SNP-CROP" title="GBS-SNP-CROP"></i><i data-tool="PEAR" title="PEAR"></i><i data-tool="VSEARCH" title="VSEARCH"></i><i data-tool="Python" title="Python"></i></span><span class="label">mock</span><span class="sr">, 4 tools: GBS-SNP-CROP, PEAR, VSEARCH, Python</span></a></li><li><a href="#align" title="How many reads belong to the mock reference?"><span class="cells" aria-hidden="true"><i data-tool="BWA" title="BWA"></i><i data-tool="SAMtools" title="SAMtools"></i></span><span class="label">align</span><span class="sr">, 2 tools: BWA, SAMtools</span></a></li><li><a href="#call" title="Where do the samples differ?"><span class="cells" aria-hidden="true"><i data-tool="SAMtools" title="SAMtools"></i><i data-tool="GBS-SNP-CROP" title="GBS-SNP-CROP"></i></span><span class="label">call</span><span class="sr">, 2 tools: SAMtools, GBS-SNP-CROP</span></a></li><li><a href="#compare" title="How well does the mock reference fit the genome?"><span class="cells" aria-hidden="true"><i data-tool="minimap2" title="minimap2"></i><i data-tool="BEDTools" title="BEDTools"></i><i data-tool="StringTie" title="StringTie"></i><i data-tool="featureCounts" title="featureCounts"></i><i data-tool="BWA" title="BWA"></i><i data-tool="Python" title="Python"></i></span><span class="label">compare</span><span class="sr">, 6 tools: minimap2, BEDTools, StringTie, featureCounts, BWA, Python</span></a></li><li><a href="#genotype" title="Which genotypes do new samples have at known variants?"><span class="cells" aria-hidden="true"><i data-tool="BWA" title="BWA"></i><i data-tool="SAMtools" title="SAMtools"></i><i data-tool="BCFtools" title="BCFtools"></i></span><span class="label">genotype</span><span class="sr">, 3 tools: BWA, SAMtools, BCFtools</span></a></li></ol>
+<p class="mod-all" hidden><button type="button">Open all</button></p>
+<div class="mods"><details class="mod" id="reads"><summary><h3><code>reads</code></h3><span class="mq">Are the raw reads all right?</span><span class="mc">1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Links the reads under uniform names, and checks them with FastQC.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>reads/<wbr></code> <span>The links, and the report of FastQC next to each</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-GBS.sh reads</code></pre>
+<p class="single">Or one part of it: <code>reads__fastqc</code> <code>reads__link</code> <code>reads__merge</code> </p>
+<p class="quiet">The report is <code>Rreports/reads.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module reads</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a></th><td class="num">0.12.1</td><td>Quality control of the raw reads</td></tr></tbody></table></div>
+</div></details><details class="mod" id="reference"><summary><h3><code>reference</code></h3><span class="mq">Which fragments should the library have?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Cuts the genome with both enzymes in the computer, and selects the fragments with the right length. It runs if you give a genome.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>reference/<wbr>digest/<wbr>fragments.tsv</code> <span>Every fragment with its length, its enzymes, and if it was selected</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-GBS.sh reference</code></pre>
+<p class="single">Or one part of it: <code>reference__digest</code> <code>reference__genome</code> </p>
+<p class="quiet">The report is <code>Rreports/reference.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module reference</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1111/1755-0998.12273">Python</a></th><td class="num">3.12.16</td><td>Predicted fragments of the genome</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/gigascience/giab008">SAMtools</a></th><td class="num">1.18</td><td>Index of the genome</td></tr></tbody></table></div>
+</div></details><details class="mod" id="preprocess"><summary><h3><code>preprocess</code></h3><span class="mq">How much of the reads can be used?</span><span class="mc">4 tools</span></summary>
+<div class="mod-body"><div>
+<p>Removes the recognition sites, the adapters and poor bases, and joins the lanes of each sample.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>preprocess/<wbr>merge/<wbr></code> <span>The trimmed reads of each sample</span></li><li><code>results/<wbr>preprocess/<wbr>multiqc/<wbr>multiqc_report.html</code> <span>All quality reports in one page</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-GBS.sh preprocess</code></pre>
+<p class="single">Or one part of it: <code>preprocess__cutadapt</code> <code>preprocess__fastqc</code> <code>preprocess__fastx</code> <code>preprocess__merge</code> <code>preprocess__multiqc</code> <code>preprocess__trimmomatic</code> </p>
+<p class="quiet">The report is <code>Rreports/preprocess.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module preprocess</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.14806/ej.17.1.200">cutadapt</a></th><td class="num">2.8</td><td>Removal of the enzyme sites</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btu170">Trimmomatic</a></th><td class="num">0.38</td><td>Removal of adapters and poor bases</td></tr><tr><th scope="row"><a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a></th><td class="num">0.12.1</td><td>Quality control of the trimmed reads</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btw354">MultiQC</a></th><td class="num">1.35</td><td>Summary of all quality reports</td></tr></tbody></table></div>
+</div></details><details class="mod" id="mock"><summary><h3><code>mock</code></h3><span class="mq">Which pieces of the genome do the samples share?</span><span class="mc">4 tools</span></summary>
+<div class="mod-body"><div>
+<p>Merges the read pairs, clusters them, and keeps the clusters with enough reads in enough samples as the mock reference.</p>
+<h4>Results</h4><ul class="results"><li class=first><code>results/<wbr>mock/<wbr>refine/<wbr>mock_reference.fa</code> <span>The mock reference</span></li><li><code>results/<wbr>mock/<wbr>refine/<wbr>clusters.tsv</code> <span>The reads and samples of each cluster, and if it was kept</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-GBS.sh mock</code></pre>
+<p class="single">Or one part of it: <code>mock__gbs_snp_crop</code> <code>mock__refine</code> </p>
+<p class="quiet">The report is <code>Rreports/mock.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module mock</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1186/s12859-016-0879-y">GBS-SNP-CROP</a></th><td class="num">4.0</td><td>Draft of the mock reference</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btt593">PEAR</a></th><td class="num">0.9.6</td><td>Merging of read pairs</td></tr><tr><th scope="row"><a href="https://doi.org/10.7717/peerj.2584">VSEARCH</a></th><td class="num">2.11.1</td><td>Clustering of the fragments</td></tr><tr><th scope="row"><a href="https://doi.org/10.1111/1755-0998.12273">Python</a></th><td class="num">3.12.16</td><td>Choice of the clusters</td></tr></tbody></table></div>
+</div></details><details class="mod" id="align"><summary><h3><code>align</code></h3><span class="mq">How many reads belong to the mock reference?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Maps all samples to the mock reference, and to the genome if there is one.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>align/<wbr>bwa/<wbr>mock/<wbr></code> <span>The alignments of each sample, and how many reads each cluster has</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-GBS.sh align</code></pre>
+<p class="single">Or one part of it: <code>align__bwa</code> </p>
+<p class="quiet">The report is <code>Rreports/align.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module align</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btp324">BWA</a></th><td class="num">0.7.17</td><td>Mapping of the reads</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/gigascience/giab008">SAMtools</a></th><td class="num">1.9</td><td>Filtering, sorting and statistics</td></tr></tbody></table></div>
+</div></details><details class="mod" id="call"><summary><h3><code>call</code></h3><span class="mq">Where do the samples differ?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Counts the bases of all samples, chooses the positions that differ, and calls the genotypes.</p>
+<h4>Results</h4><ul class="results"><li class=first><code>results/<wbr>call/<wbr>vcf/<wbr>mock.filtered.vcf</code> <span>The genotypes of all samples in the mock reference</span></li><li class=first><code>results/<wbr>call/<wbr>vcf/<wbr>genome.filtered.vcf</code> <span>The same in the genome</span></li><li><code>results/<wbr>call/<wbr>flanks/<wbr>mock.fa</code> <span>Each variant with the bases around it, such as for primers</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-GBS.sh call</code></pre>
+<p class="single">Or one part of it: <code>call__flanks</code> <code>call__gbs_snp_crop</code> <code>call__samtools</code> <code>call__vcf</code> </p>
+<p class="quiet">The report is <code>Rreports/call.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module call</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1093/gigascience/giab008">SAMtools</a></th><td class="num">1.9</td><td>Pileups</td></tr><tr><th scope="row"><a href="https://doi.org/10.1186/s12859-016-0879-y">GBS-SNP-CROP</a></th><td class="num">4.0</td><td>Variants and genotypes</td></tr></tbody></table></div>
+</div></details><details class="mod" id="compare"><summary><h3><code>compare</code></h3><span class="mq">How well does the mock reference fit the genome?</span><span class="mc">6 tools</span></summary>
+<div class="mod-body"><div>
+<p>Looks for the clusters, the reads and the variants in the genome, and for the recognition sites next to them. It runs if you give a genome.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>compare/<wbr>loci/<wbr>mock.loci.bed</code> <span>The places of the genome that the mock reference covers</span></li><li><code>results/<wbr>compare/<wbr>variants/<wbr>mock.bam</code> <span>Where the variants of the mock reference are in the genome</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-GBS.sh compare</code></pre>
+<p class="single">Or one part of it: <code>compare__loci</code> <code>compare__minimap2</code> <code>compare__read_ends</code> <code>compare__similarity</code> <code>compare__stringtie</code> <code>compare__subread</code> <code>compare__transanno</code> <code>compare__variants</code> </p>
+<p class="quiet">The report is <code>Rreports/compare.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module compare</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/bty191">minimap2</a></th><td class="num">2.26</td><td>Clusters in the genome</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btq033">BEDTools</a></th><td class="num">2.31.1</td><td>Places and the bases next to them</td></tr><tr><th scope="row"><a href="https://doi.org/10.1186/s13059-019-1910-1">StringTie</a></th><td class="num">2.2.1</td><td>Loci of each sample in the genome</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btt656">featureCounts</a></th><td class="num">subread 2.0.1</td><td>Reads of each sample at the loci</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btp324">BWA</a></th><td class="num">0.7.17</td><td>Variants in the genome</td></tr><tr><th scope="row"><a href="https://doi.org/10.1111/1755-0998.12273">Python</a></th><td class="num">3.12.16</td><td>Table of the main numbers</td></tr></tbody></table></div>
+</div></details><details class="mod" id="genotype"><summary><h3><code>genotype</code></h3><span class="mq">Which genotypes do new samples have at known variants?</span><span class="mc">3 tools</span></summary>
+<div class="mod-body"><div>
+<p>Genotypes the samples at the variants of an earlier project, in its mock reference. It runs if you give both.</p>
+<h4>Results</h4><ul class="results"><li class=first><code>results/<wbr>genotype/<wbr>vcf/<wbr>genotypes.vcf</code> <span>The genotypes at the existing variants</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-GBS.sh genotype</code></pre>
+<p class="single">Or one part of it: <code>genotype__bcftools</code> <code>genotype__reference</code> </p>
+<p class="quiet">The report is <code>Rreports/genotype.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module genotype</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btp324">BWA</a></th><td class="num">0.7.17</td><td>Mapping of the reads</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/gigascience/giab008">SAMtools</a></th><td class="num">1.9</td><td>Pileups</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/gigascience/giab008">BCFtools</a></th><td class="num">1.9</td><td>Genotypes at the existing variants</td></tr></tbody></table></div>
+</div></details></div></section>
+<section class="wrap"><h2>The whole flow</h2><figure class="chart"><a href="../../img/flow-gbs.svg"><img src="../../img/flow-gbs.svg" alt="Flow diagram of GBS" loading="lazy" width="757" height="752"></a><figcaption>Reads are trimmed and clustered to a mock reference, all samples are mapped to it and their genotypes are called, and each module makes a report. The yellow steps need a genome or the results of an earlier project. Open the picture to see it in full size.</figcaption></figure></section>
+<section class="wrap halves bite"><div class="prose"><h2>How well is it tested?</h2><p><span class="state state-simulated">Tested on simulated data</span></p><p>Version 0.23 and earlier were in use. Version 0.24 has the same analysis in a new layout, and nobody has run it with real data or on a cluster yet.</p><p>With simulated reads of eight samples and the pipeline&#x27;s own containers, the calls in the genome found every variant that the method can find, and all were right. The mock reference found 87 % of them with paired reads and 86 % with single-end reads, and 2 of its 220 calls with paired reads were wrong. Known problems of the method explain both.</p></div>
+<div class="prose"><h2>What it isn't for</h2><ul><li>Whole genomes. Take Snakebite-WGS for them.</li><li>Variants where every sample is homozygous. The method only finds a variant if at least one sample has both alleles.</li><li>Species with more than two copies of their genome, and pools.</li><li>Reads that still have to be sorted into samples.</li></ul></div></section>
+<section class="wrap halves bite"><div class="prose"><h2>Get it, and run it</h2><ol class="steps">
+<li><h3>Get the pipeline</h3><pre><code>git clone \
+  https://github.com/fischuu/Snakebite-GBS</code></pre></li>
+<li><h3>Make a project</h3><pre><code>mkdir my_project; cd my_project
+P=../Snakebite-GBS
+cp -r $P/config .
+cp $P/run_Snakebite-GBS.sh .</code></pre></li>
+<li><h3>Fill in config/</h3><p>The samples, the genomes and databases, the folder of the pipeline, and the paths at the top of the run script. The <a href="https://github.com/fischuu/Snakebite-GBS/blob/main/docs/03-Setup.md">setup guide</a> goes through all of them.</p></li>
+<li><h3>Look first, then run</h3><pre><code>bash run_Snakebite-GBS.sh reads -np
+bash run_Snakebite-GBS.sh reads</code></pre></li>
+<li><h3>Read the report, and go on</h3><p>It is <code>Rreports/reads.pdf</code>. If all looks well, run the next module.</p></li></ol><p>Guides: <a href="https://github.com/fischuu/Snakebite-GBS/blob/main/docs/01-Overview.md">Overview</a>, <a href="https://github.com/fischuu/Snakebite-GBS/blob/main/docs/02-Installation.md">Installation</a>, <a href="https://github.com/fischuu/Snakebite-GBS/blob/main/docs/03-Setup.md">Setup</a>, <a href="https://github.com/fischuu/Snakebite-GBS/blob/main/docs/04-Usage.md">Usage</a>, <a href="https://github.com/fischuu/Snakebite-GBS/blob/main/docs/10-Troubleshooting.md">Troubleshooting</a>.</p></div>
+<div class="prose"><h2>What is new</h2><ul class="new"><li><strong>0.24.2:</strong> The profiles Roihu and Migale set max-checksum-file-size: 0, as in Snakebite-Holoruminant-MetaG 0.7.1.</li><li><strong>0.24.1:</strong> The pipeline has the shared layout of the Snakebite pipelines now, taken from Snakebite-Holoruminant-MetaG 0.7.0.</li></ul><p><a href="https://github.com/fischuu/Snakebite-GBS/blob/main/CHANGELOG">All changes</a></p><h2>How to cite it</h2><p class="cite">Snakebite-GBS, version 0.24.2 (21 December 2026). <a href="https://github.com/fischuu/Snakebite-GBS">https://github.com/fischuu/Snakebite-GBS</a></p><p>Name the version that you used. The logs show it.</p><p>Please cite the tools inside too. The <a href="../../pipelines/tools/">list of tools</a> leads to their papers.</p><h2>Where it comes from</h2><p>It extends <a href="https://github.com/halelab/GBS-SNP-CROP">GBS-SNP-CROP</a> of Melo and colleagues, whose scripts call the variants.</p><p>Layout, resource escalation and report code come from <a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG">MetaG</a>, and so does MetaG&#x27;s history, which is told there.</p></div></section>
+
+</main>
+<footer class="site">
+  <div class="wrap feet">
+    <div><a class="brand" href="../../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
+    <nav aria-label="Parts"><a href="../../snakebite/">The standard</a><a href="../../pipelines/">Pipelines</a><a href="../../snakekeeper/">Snakekeeper</a><a href="../../snakenest/">Snakenest</a></nav>
+    <nav aria-label="More"><a href="../../start/">Get started</a><a href="../../faq/">Questions</a><a href="../../slides/">Slides</a><a href="../../roadmap/">Roadmap</a><a href="../../news/">News</a></nav>
+    <nav aria-label="People"><a href="../../about/">About</a><a href="../../about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="../../about/#this-site">This website</a></nav>
+  </div>
+</footer>
+</body>
+</html>

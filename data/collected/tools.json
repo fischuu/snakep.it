@@ -1,10 +1,10 @@
 {
  "snakekeeper": {
-  "version": "0.9.2",
-  "date": "2026-12-20"
+  "version": "0.10.3",
+  "date": "2026-12-21"
  },
  "snakenest": {
-  "version": "0.4.0",
-  "date": "2026-12-20"
+  "version": "0.5.4",
+  "date": "2026-12-21"
  }
 }

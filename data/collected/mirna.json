@@ -1,22 +1,22 @@
 {
  "id": "mirna",
  "repo": "Snakebite-miRNA",
- "branch": "fix/retry-escalation",
- "version": "1.0.6",
- "date": "2026-11-17",
+ "branch": "main",
+ "version": "1.0.12",
+ "date": "2026-12-21",
  "licence": null,
  "changes": [
   {
-   "version": "1.0.6",
-   "text": "Fixed the resource escalation: every resource set of a rule gets one attempt now, and the last one isn't repeated."
+   "version": "1.0.12",
+   "text": "The run script, config.yaml and the profile Roihu have placeholders for the project at CSC and the folders, as in Snakebite-Holoruminant-MetaG, instead of the values of the project that the pipeline was written for."
   },
   {
-   "version": "1.0.5",
-   "text": "The defaults are for CSC's Roihu now, as Puhti and Mahti were retired on 15 October 2026."
+   "version": "1.0.11",
+   "text": "The headings of the old versions in the CHANGELOG have the form \"Version X.Y.*:\" now, and the entries of 0.6 the newest first."
   },
   {
-   "version": "1.0.1",
-   "text": "Complete rewrite onto the Snakebite module/escalation/docker architecture (as used by Snakebite-Holoruminant-MetaG): module-per-directory rule layout, config/ split into …"
+   "version": "1.0.10",
+   "text": "The profile Roihu sets max-checksum-file-size: 0, as in Snakebite-Holoruminant-MetaG 0.7.1."
   }
  ],
  "name": "miRNA",
@@ -34,7 +34,8 @@
  ],
  "highlights": {
   "Two aligners": "Bowtie and STAR run side by side, so you see whether a count depends on the choice.",
-  "Known protocols": "Illumina, NEXTflex, QIAGEN and Lexogen have presets, and others can be described.",
+  "Known protocols": "Illumina, NEXTflex, QIAseq and Lexogen have presets, and others can be described. Copies of a molecule can be taken out by UMIs.",
+  "The right strand": "a read counts only for microRNAs in its own direction, not for their reverse complements.",
   "New microRNAs": "places in the genome with the coverage of a microRNA, but without a known one, are reported as candidates."
  },
  "not_for": [
@@ -46,7 +47,7 @@
   "state": "moving",
   "tested": [
    "Rewritten to the shared format in 2026. The retries were tested on a small test cluster.",
-   "Corrections of the counting are prepared for the next update."
+   "The counting was corrected in 1.0.7 and 1.0.8, and tried on made-up reads. STAR and SAMtools were real, the other tools had stand-ins."
   ]
  },
  "input": [
@@ -114,23 +115,28 @@
    "results": [
     {
      "path": "results/reference/mirbase/",
-     "is": "The microRNAs of your species"
+     "is": "The microRNAs of your species, and a list of those with the same sequence"
     }
    ],
    "targets": [],
-   "steps": 13,
+   "steps": 14,
    "report": true
   },
   {
    "name": "preprocess",
    "question": "How many reads have the adapter, and the length of a small RNA?",
-   "does": "Trims by the protocol of the library, and joins the lanes of each sample.",
+   "does": "Trims by the protocol of the library, and joins the lanes of each sample. If you want, the UMIs are read first.",
    "optional": false,
    "tools": [
     {
      "name": "cutadapt",
      "version": "2.8",
      "purpose": "Trimming of the adapters"
+    },
+    {
+     "name": "UMI-tools",
+     "version": "1.1.6",
+     "purpose": "Reading the UMIs, if you want it"
     },
     {
      "name": "FastQC",
@@ -150,7 +156,7 @@
     }
    ],
    "targets": [],
-   "steps": 6,
+   "steps": 7,
    "report": true
   },
   {
@@ -204,6 +210,11 @@
      "name": "SAMtools",
      "version": "1.9",
      "purpose": "Statistics"
+    },
+    {
+     "name": "UMI-tools",
+     "version": "1.1.6",
+     "purpose": "Taking out copies of a molecule, if you want it"
     }
    ],
    "results": [
@@ -213,7 +224,7 @@
     }
    ],
    "targets": [],
-   "steps": 24,
+   "steps": 25,
    "report": true
   },
   {
@@ -278,7 +289,7 @@
    "results": [
     {
      "path": "results/quantify/star/mirbase/",
-     "is": "Reads on each microRNA, with STAR",
+     "is": "Reads on each microRNA, with STAR. Each read counts once",
      "first": true
     },
     {
@@ -310,6 +321,6 @@
   "checksums": "no",
   "tests": "yes",
   "docs": "no",
-  "register": "no"
+  "register": "yes"
  }
 }
