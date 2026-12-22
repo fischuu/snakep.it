@@ -62,6 +62,11 @@ id = "amplicon"
 repo = "Snakebite-Amplicon"
 private = true
 
+[[pipeline]]
+id = "nanopore"
+repo = "Snakebite-Nanopore"
+private = true
+
 
 # Pipelines that don't have the shared format, and so can't describe themselves. `plan` says what happens with them.
 # `data` and `topics` take the same words as docs/pipeline.yaml, see there

@@ -35,7 +35,7 @@
 <header class="wrap page-head head-pic keep">
   <div><h1>Snakekeeper</h1>
   <p class="lead">Run pipelines on a cluster without living in a terminal. Snakekeeper is a web page on your own computer. It logs in with your SSH key, pulls pipelines, sets up projects, starts runs, and shows every job with what it asked for, what it used, and why it failed.</p>
-  <p class="status-line"><span>Version 0.12.4</span><span>Python 3.9 or newer, nothing else</span><span>In use on CSC's Roihu</span><span>Code not public yet: <a href="mailto:daniel.fischer@luke.fi?subject=Access%20to%20Snakekeeper">ask for access</a></span></p></div>
+  <p class="status-line"><span>Version 0.12.9</span><span>Python 3.9 or newer, nothing else</span><span>In use on CSC's Roihu</span><span>Code not public yet: <a href="mailto:daniel.fischer@luke.fi?subject=Access%20to%20Snakekeeper">ask for access</a></span></p></div>
   <figure class="shot"><a href="../img/keeper-progress.webp"><img src="../img/keeper-progress.webp" alt="The page of a project: a bar with finished, running, queued and waiting jobs, and below it a line for each module with its state" width="1800" height="935"></a><figcaption>A project with all its runs: each line is a module of the pipeline.</figcaption></figure>
 </header>
 
@@ -44,7 +44,7 @@
   <div class="halves" style="margin-top:2rem">
     <ol class="steps">
       <li><h3>Pull a pipeline</h3><p>The cluster fetches exactly the version that you see. Each version has its own folder that is never changed, so a new one can't disturb a running project.</p></li>
-      <li><h3>Set up a project</h3><p>The sample sheet fills itself from a folder of FASTQ files or from a Snakenest dataset. All other settings are forms, made from the pipeline's own files and comments. You see every changed line before it is saved.</p></li>
+      <li><h3>Set up a project</h3><p>The sample sheet fills itself from a folder of FASTQ files, of BAM files and MinKNOW's folders for long reads, or from a Snakenest dataset. All other settings are forms, made from the pipeline's own files and comments. You see every changed line before it is saved.</p></li>
       <li><h3>Look at the dry run</h3><p>Which jobs are new, which would make finished results again, and why. Nothing starts until you say so.</p></li>
       <li><h3>Start</h3><p>Everything, or some modules, tools or rules. Snakemake goes on in a tmux or screen session, or in a SLURM job, when you close your laptop.</p></li>
       <li><h3>Update when you want to</h3><p>It compares the old version, the new one and your project. New settings are added, your own values stay, and changes that could alter results are yours to decide.</p></li>

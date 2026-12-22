@@ -1,0 +1,551 @@
+{
+ "id": "nanopore",
+ "repo": "Snakebite-Nanopore",
+ "branch": "main",
+ "version": "0.1.3",
+ "date": "2026-12-22",
+ "licence": null,
+ "changes": [],
+ "name": "Nanopore",
+ "question": "What do my nanopore reads show: variants of the genome, which transcripts are there and how many, and which bases are modified?",
+ "summary": "From basecalled Oxford Nanopore reads of DNA, cDNA or direct RNA to variants, transcripts with their counts and tests between groups, and modified bases, with a verdict for each sample.",
+ "data": [
+  "long reads"
+ ],
+ "topics": [
+  "variants",
+  "expression",
+  "modifications",
+  "data quality"
+ ],
+ "after": [],
+ "about": [
+  "One project has one kind of data: genomic DNA, cDNA or direct RNA. This choice sets the aligner and the modules. DNA gets small variants, structural variants and modified bases. RNA gets known and new transcripts, their counts, and tests of genes, transcripts and transcript usage between groups. Direct RNA also gets its modified bases and the lengths of the poly(A) tails.",
+  "It follows the logic of nf-core/nanoseq, with tools of today in place of those that are no longer maintained. The reads come basecalled by Dorado or MinKNOW. The tags that Dorado writes into BAM files are kept from the first step to the last."
+ ],
+ "highlights": {
+  "The tags of the reads stay": "Modified bases, poly(A) lengths and the model of the basecalling are kept through cleaning and mapping. Reads are filtered but never cut, so the positions of the modified bases stay right.",
+  "It checks the model of the basecalling": "The model that called the bases is read from the reads, and a model of Clair3 that doesn't fit it gets a warning.",
+  "Long reads tell transcripts apart": "Besides genes, transcripts and the shares of the transcripts of each gene are tested between groups.",
+  "Samples are judged, not thrown out": "One table gives each sample its reads, mapping, identity and depth, with PASS or WARN and the reasons."
+ },
+ "not_for": [
+  "Basecalling. It needs GPUs and the raw signal, and is done before, with Dorado. Modifications that only the raw signal shows are not measured.",
+  "Deciding whether a delivery of reads is good enough to accept. Snakebite-ONTQC is for that.",
+  "Short reads. Snakebite-WGS and Snakebite-RNAseq are for those.",
+  "Assembling genomes de novo, metagenomes, and gene fusions.",
+  "Reads of PacBio, for which it has no presets yet."
+ ],
+ "status": {
+  "state": "simulated data",
+  "tested": [
+   "Every tool except Dorado and MultiQC ran in its real image on simulated reads of DNA, cDNA and direct RNA, with planted variants, structural variants, methylation, changed genes, changed transcript usage, new transcripts, m6A and poly(A) tails. The results were compared with what was planted: Clair3 and DeepVariant found over 95 % of the small variants, Sniffles and cuteSV all structural variants, edgeR all changed genes, bambu all new transcripts, and modkit the methylated region and the m6A sites.",
+   "Not run: separating barcodes with Dorado, and MultiQC. Nothing has run on real reads or on Roihu yet."
+  ]
+ },
+ "input": [
+  "Basecalled reads as BAM (best, from Dorado) or FASTQ, one or several libraries for each sample, such as flow cells",
+  "Or a run with barcodes that is still to be separated, with the name of the barcoding kit"
+ ],
+ "needs": [
+  "A reference genome as FASTA",
+  "For cDNA and direct RNA, the annotation of its genes as GTF",
+  "For tests between groups, a table of the groups of the samples"
+ ],
+ "links": null,
+ "origin": null,
+ "chart": "The basecalled reads, BAM files of Dorado or FASTQ, are separated by barcode with Dorado if a run mixed them, shown dashed as only some runs need it. They are written as FASTQ with all their tags and looked at with NanoPlot, and their tags decide whether minimap2 copies them into the alignments. chopper filters the reads by length, quality and the control strand of the kit without cutting them, minimap2 maps each library to the genome that the module reference prepared, and the libraries are merged per sample. For DNA, Clair3 or DeepVariant call small variants, GLnexus genotypes all samples together, and WhatsHap phases them if asked to; Sniffles and cuteSV find structural variants. For RNA, bambu or StringTie find known and new transcripts, gffcompare compares them with the genes, and bambu counts genes and transcripts; with groups, edgeR tests genes, transcripts and the usage of transcripts, in the dashed module. modkit summarises the modified bases of DNA and direct RNA and compares groups, and direct RNA also gets the lengths of its poly(A) tails. Steps shown yellow need groups. A table judges each sample with PASS or WARN, MultiQC gathers the checks, and each module has its report.",
+ "samples": [
+  "sample_id",
+  "library_id",
+  "forward_filename",
+  "reverse_filename",
+  "barcode"
+ ],
+ "modules": [
+  {
+   "name": "reads",
+   "question": "What did the delivery bring, and what do the reads carry?",
+   "does": "Separates the barcodes with Dorado if needed, takes the reads of each library as FASTQ with all their tags, describes them with NanoPlot, and checks which tags and which model of the basecalling they have.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Dorado",
+     "version": "2.1.1",
+     "purpose": "Separating the reads of the barcodes",
+     "reference": "https://github.com/nanoporetech/dorado"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.25",
+     "purpose": "Reading BAM files, keeping the tags of the reads",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "NanoPlot",
+     "version": "1.48.0",
+     "purpose": "Length and quality of the reads",
+     "reference": "https://doi.org/10.1093/bioinformatics/btad311"
+    },
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Checking the tags of the reads"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reads/nanoplot/",
+     "is": "Numbers and pages of NanoPlot for each library"
+    },
+    {
+     "path": "results/reads/tags/libraries.tsv",
+     "is": "What the reads of each library carry: SAM tags, modified bases, poly(A) lengths, the model of the basecalling"
+    }
+   ],
+   "targets": [
+    "reads__demux",
+    "reads__import",
+    "reads__nanoplot",
+    "reads__tags"
+   ],
+   "steps": 5,
+   "report": true
+  },
+  {
+   "name": "reference",
+   "question": "Are the genome and its genes ready for the mapping?",
+   "does": "Uncompresses and indexes the genome, checks the annotation against it, writes its introns, and builds the index of minimap2 for the preset of the data.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "SAMtools",
+     "version": "1.25",
+     "purpose": "Indexing the genome",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "minimap2",
+     "version": "2.31",
+     "purpose": "Index of the genome, and the introns of the annotation",
+     "reference": "https://doi.org/10.1093/bioinformatics/bty191"
+    },
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Checking the annotation"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reference/",
+     "is": "The genome, the annotation with its tables and introns, and the index of minimap2"
+    }
+   ],
+   "targets": [
+    "reference__annotation",
+    "reference__genome",
+    "reference__minimap2"
+   ],
+   "steps": 5,
+   "report": true
+  },
+  {
+   "name": "preprocess",
+   "question": "Which reads are long and good enough?",
+   "does": "Removes short and poor reads and those of the control strand with chopper. Reads are never cut, so that the positions of their modified bases stay right.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "chopper",
+     "version": "0.15.0",
+     "purpose": "Removing short and poor reads, and those of the control strand",
+     "reference": "https://doi.org/10.1093/bioinformatics/btad311"
+    },
+    {
+     "name": "NanoPlot",
+     "version": "1.48.0",
+     "purpose": "Length and quality of the cleaned reads",
+     "reference": "https://doi.org/10.1093/bioinformatics/btad311"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/preprocess/chopper/",
+     "is": "The cleaned reads of each library, with their tags"
+    },
+    {
+     "path": "results/preprocess/nanoplot/",
+     "is": "Numbers of NanoPlot after the cleaning"
+    }
+   ],
+   "targets": [
+    "preprocess__chopper",
+    "preprocess__nanoplot"
+   ],
+   "steps": 2,
+   "report": true
+  },
+  {
+   "name": "align",
+   "question": "Where do the reads belong in the genome, and how well do they fit?",
+   "does": "Maps the reads with minimap2 for DNA, cDNA or direct RNA, keeps their tags, merges the libraries of each sample, and measures mapping, identity and depth.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "minimap2",
+     "version": "2.31",
+     "purpose": "Mapping the reads",
+     "reference": "https://doi.org/10.1093/bioinformatics/bty191"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.23.1",
+     "purpose": "Sorting the alignments",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.25",
+     "purpose": "Merging and statistics of the alignments",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "cramino",
+     "version": "2.1.0",
+     "purpose": "Identity and lengths of the alignments",
+     "reference": "https://doi.org/10.1093/bioinformatics/btad311"
+    },
+    {
+     "name": "mosdepth",
+     "version": "0.3.14",
+     "purpose": "Depth along the genome",
+     "reference": "https://doi.org/10.1093/bioinformatics/btx699"
+    },
+    {
+     "name": "deepTools",
+     "version": "4.1.0",
+     "purpose": "Tracks of the coverage",
+     "reference": "https://doi.org/10.1093/nar/gkw257"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/align/bam/",
+     "is": "The alignments of each sample, with the tags of the reads"
+    },
+    {
+     "path": "results/align/coverage/",
+     "is": "Tracks of the coverage for a genome browser"
+    }
+   ],
+   "targets": [
+    "align__coverage",
+    "align__cramino",
+    "align__minimap2",
+    "align__mosdepth",
+    "align__samtools"
+   ],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "call",
+   "question": "Which small variants do the samples carry?",
+   "does": "Calls SNPs and indels in each sample with Clair3 or DeepVariant, genotypes all samples together with GLnexus, and can phase them with WhatsHap.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Clair3",
+     "version": "2.0.6",
+     "purpose": "Small variants of each sample",
+     "reference": "https://doi.org/10.1038/s43588-022-00387-x"
+    },
+    {
+     "name": "DeepVariant",
+     "version": "1.10.0",
+     "purpose": "Small variants of each sample",
+     "reference": "https://doi.org/10.1038/nbt.4235"
+    },
+    {
+     "name": "GLnexus",
+     "version": "1.4.1",
+     "purpose": "Genotyping all samples together",
+     "reference": "https://doi.org/10.1093/bioinformatics/btaa1081"
+    },
+    {
+     "name": "BCFtools",
+     "version": "1.25",
+     "purpose": "Compressing and describing the joint calls",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "WhatsHap",
+     "version": "2.8",
+     "purpose": "Phasing, and marking the reads with their haplotype",
+     "reference": "https://doi.org/10.1101/085050"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/call/joint/",
+     "is": "The joint calls of all samples, one file for each caller",
+     "first": true
+    },
+    {
+     "path": "results/call/whatshap/",
+     "is": "Phased calls, and the alignments marked with their haplotype"
+    }
+   ],
+   "targets": [
+    "call__bcftools",
+    "call__clair3",
+    "call__deepvariant",
+    "call__glnexus",
+    "call__whatshap"
+   ],
+   "steps": 7,
+   "report": true
+  },
+  {
+   "name": "sv",
+   "question": "Which larger changes, such as deletions, insertions and inversions, do the samples carry?",
+   "does": "Calls structural variants with Sniffles and genotypes them in all samples together, and with cuteSV in each sample.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Sniffles",
+     "version": "2.8.0",
+     "purpose": "Structural variants, and genotyping them in all samples",
+     "reference": "https://doi.org/10.1038/s41587-023-02024-y"
+    },
+    {
+     "name": "cuteSV",
+     "version": "2.1.4",
+     "purpose": "Structural variants of each sample",
+     "reference": "https://doi.org/10.1186/s13059-020-02107-y"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/sv/sniffles/all.vcf.gz",
+     "is": "The structural variants of all samples",
+     "first": true
+    },
+    {
+     "path": "results/sv/cutesv/",
+     "is": "The calls of cuteSV, one file for each sample"
+    }
+   ],
+   "targets": [
+    "sv__cutesv",
+    "sv__sniffles"
+   ],
+   "steps": 3,
+   "report": true
+  },
+  {
+   "name": "assemble",
+   "question": "Which transcripts are there, also those that the annotation lacks?",
+   "does": "Finds known and new transcripts with bambu or StringTie, and compares them with the annotation with gffcompare.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "bambu",
+     "version": "3.12.1",
+     "purpose": "Read classes and new transcripts",
+     "reference": "https://doi.org/10.1038/s41592-023-01908-w"
+    },
+    {
+     "name": "StringTie",
+     "version": "3.0.3",
+     "purpose": "Transcripts of each sample, and the joint set",
+     "reference": "https://doi.org/10.1186/s13059-019-1910-1"
+    },
+    {
+     "name": "gffcompare",
+     "version": "0.12.10",
+     "purpose": "Comparing the transcripts with the annotation",
+     "reference": "https://doi.org/10.12688/f1000research.23297.2"
+    },
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Tables of the transcripts"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/assemble/gffcompare/",
+     "is": "Tables of the transcripts and genes, each marked as known, new isoform, new gene or likely artefact"
+    }
+   ],
+   "targets": [
+    "assemble__bambu",
+    "assemble__gffcompare",
+    "assemble__stringtie"
+   ],
+   "steps": 7,
+   "report": true
+  },
+  {
+   "name": "quantify",
+   "question": "How many reads does each gene and each transcript have?",
+   "does": "Counts the reads of each transcript and gene with bambu, on its own set of transcripts or on that of StringTie.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "bambu",
+     "version": "3.12.1",
+     "purpose": "Counting reads of transcripts and genes",
+     "reference": "https://doi.org/10.1038/s41592-023-01908-w"
+    },
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Tables of the counts"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/quantify/tables/",
+     "is": "Counts of genes and of transcripts, one column for each sample",
+     "first": true
+    }
+   ],
+   "targets": [
+    "quantify__bambu",
+    "quantify__tables"
+   ],
+   "steps": 2,
+   "report": true
+  },
+  {
+   "name": "differential",
+   "question": "Which genes and transcripts differ between groups, and where do the shares of the transcripts of a gene change?",
+   "does": "Tests all comparisons with one model of edgeR, for genes, for transcripts, and for the usage of transcripts.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "edgeR",
+     "version": "4.10.7",
+     "purpose": "Testing genes, transcripts and transcript usage",
+     "reference": "https://doi.org/10.1093/nar/gkaf018"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/differential/edger/",
+     "is": "A table of genes, of transcripts and of transcript usage for each comparison",
+     "first": true
+    }
+   ],
+   "targets": [
+    "differential__edger"
+   ],
+   "steps": 2,
+   "report": true
+  },
+  {
+   "name": "modifications",
+   "question": "Which bases are modified, and where do groups differ? How long are the poly(A) tails?",
+   "does": "Summarises the modified bases of each sample and counts them at each site with modkit, compares groups site by site, and reads the lengths of the poly(A) tails of direct RNA.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "modkit",
+     "version": "0.6.4",
+     "purpose": "Modified bases of each sample, and comparing groups",
+     "reference": "https://github.com/nanoporetech/modkit"
+    },
+    {
+     "name": "bgzip (HTSlib)",
+     "version": "1.25",
+     "purpose": "Compressing and indexing the tables of sites",
+     "reference": "https://doi.org/10.1093/gigascience/giab007"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.25",
+     "purpose": "Lengths of the poly(A) tails",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/modifications/modkit/",
+     "is": "A bedMethyl file for each sample"
+    },
+    {
+     "path": "results/modifications/modkit_dmr/",
+     "is": "The comparison of the groups, site by site"
+    },
+    {
+     "path": "results/modifications/polya/",
+     "is": "The lengths of the poly(A) tails of each sample"
+    }
+   ],
+   "targets": [
+    "modifications__modkit",
+    "modifications__polya"
+   ],
+   "steps": 5,
+   "report": true
+  },
+  {
+   "name": "qc",
+   "question": "Which samples can be trusted?",
+   "does": "Puts the numbers of all samples on one page with MultiQC, and gives each sample PASS or WARN with the reasons.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "MultiQC",
+     "version": "1.35",
+     "purpose": "One page with the numbers of all samples",
+     "reference": "https://doi.org/10.1093/bioinformatics/btw354"
+    },
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "The table of the samples"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/qc/samples/samples.tsv",
+     "is": "The verdict and the main numbers of each sample",
+     "first": true
+    },
+    {
+     "path": "results/qc/multiqc/multiqc_report.html",
+     "is": "MultiQC's page"
+    }
+   ],
+   "targets": [
+    "qc__multiqc",
+    "qc__samples"
+   ],
+   "steps": 2,
+   "report": true
+  }
+ ],
+ "docs": [
+  "01-Overview.md",
+  "02-Installation.md",
+  "03-Setup.md",
+  "04-Usage.md",
+  "10-Troubleshooting.md"
+ ],
+ "run": "run_Snakebite-Nanopore.sh",
+ "has": {
+  "layout": "yes",
+  "containers": "yes",
+  "escalation": "yes",
+  "reports": "yes",
+  "checksums": "yes",
+  "tests": "yes",
+  "docs": "yes",
+  "register": "yes"
+ },
+ "flowchart": "flow-nanopore.svg"
+}

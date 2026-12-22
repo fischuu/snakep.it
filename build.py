@@ -384,7 +384,7 @@ def pipeline_page(p, d):
     chart = ""
     if p.get("flowchart"):
         chart = (f'<section class="wrap"><h2>The whole flow</h2><figure class="chart"><a href="/img/{p["flowchart"]}"><img src="/img/{p["flowchart"]}" alt="Flow diagram of {esc(p["name"])}" loading="lazy"></a>'
-                 f'<figcaption>{md(p["chart"])}. Open the picture to see it in full size.</figcaption></figure></section>')
+                 f'<figcaption>{md(p["chart"].rstrip("."))}. Open the picture to see it in full size.</figcaption></figure></section>')
     after = [x for x in d["pipeline"] if x["repo"] in (p.get("after") or [])]
     then = [x for x in d["pipeline"] if p["repo"] in (x.get("after") or [])]
     link = lambda xs: ", ".join(f'<a href="/pipelines/{x["id"]}/">{esc(x["name"])}</a>' for x in xs)
