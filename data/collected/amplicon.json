@@ -1,0 +1,493 @@
+{
+ "id": "amplicon",
+ "repo": "Snakebite-Amplicon",
+ "branch": "main",
+ "version": "0.1.2",
+ "date": "2026-12-22",
+ "licence": null,
+ "changes": [],
+ "name": "Amplicon",
+ "question": "Which organisms are in my samples, how diverse are the communities, and which taxa differ between my groups?",
+ "summary": "From amplicon reads of 16S, 18S, ITS or another marker to exact sequence variants, their taxa, the diversity of the samples and the taxa that differ between groups.",
+ "data": [
+  "amplicon"
+ ],
+ "topics": [
+  "identity",
+  "community"
+ ],
+ "after": [],
+ "about": [
+  "The pipeline follows the logic of nf-core/ampliseq 3.2.0: cutadapt removes the primers, DADA2 finds the exact sequence variants (ASVs) of each sequencing run, and DADA2's classifier or SINTAX names their taxa against a database that you choose. Filters for chimeras, kingdoms, lengths, codons, the ITS region and contaminants are settings, and a table says why each ASV was removed.",
+  "After the taxonomy, R takes the place of QIIME 2: tables per rank, bar plots, phyloseq and TreeSummarizedExperiment objects, alpha and beta diversity over many rarefactions with their tests, and three methods for differential abundance (ANCOM-BC2, MaAsLin 3 and a linear model) with a table of where they agree. PICRUSt2 predicts functions of 16S communities on request.",
+  "A design table gives each sample a role, so that blanks go to decontam and mock communities are compared with what they should contain."
+ ],
+ "highlights": null,
+ "not_for": [
+  "Shotgun metagenomes: take Snakebite-Holoruminant-MetaG.",
+  "Nanopore amplicons: they come in a later version.",
+  "Several regions of one marker in the same library (the multi-region analysis of ampliseq)."
+ ],
+ "status": {
+  "state": "in development",
+  "tested": [
+   "With the real images on simulated reads whose sequences and taxa are known, every module but function: every planted sequence found, and no other, the chimera removed, every genus right with DADA2 and with SINTAX, the mock complete, and the three planted genera found by all three tests for differences, and nothing else by two.",
+   "Not yet run: PICRUSt2, which needs more memory than the test computer had. No real data yet."
+  ]
+ },
+ "input": [
+  "Amplicon reads: paired or single Illumina reads, or PacBio HiFi reads, one or several libraries per sample, with the sequencing run of each library.",
+  "A design table with the role of each sample (sample, blank, mock) and their groups."
+ ],
+ "needs": [
+  "A taxonomy database in the format of DADA2, such as SILVA, GTDB or UNITE. The pipeline has no default.",
+  "The sequences of the primers."
+ ],
+ "links": null,
+ "origin": null,
+ "chart": "The primers are cut from the reads, and DADA2 learns the errors of each sequencing run and finds the exact sequence variants (ASVs) and their chimeras. Curate can join similar ASVs, shown yellow and dashed as it is optional, and removes further chimeras, ASVs of other kingdoms, wrong lengths and frames, and contaminants found from the blanks. Classify names the taxa of the ASVs with DADA2 and SINTAX against databases cut to the amplicon. Community keeps the samples and makes the tables, the bar plots and the check of the mock; diversity, differential and the optional, dashed PICRUSt2 start from it, and each module has its report.",
+ "samples": [
+  "sample_id",
+  "library_id",
+  "forward_filename",
+  "reverse_filename",
+  "run"
+ ],
+ "modules": [
+  {
+   "name": "reads",
+   "question": "Are the reads there, and how good are they?",
+   "does": "Links the reads of each library under a common name, checks that they are gzipped, and runs FastQC.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "FastQC",
+     "version": "0.12.1",
+     "purpose": "Quality control of the raw reads",
+     "reference": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/"
+    },
+    {
+     "name": "FastQC",
+     "version": "0.12.1",
+     "purpose": "Quality control of the raw reads",
+     "reference": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reads/",
+     "is": "Links to the reads, and their FastQC reports."
+    }
+   ],
+   "targets": [
+    "reads__fastqc",
+    "reads__link"
+   ],
+   "steps": 1,
+   "report": true
+  },
+  {
+   "name": "reference",
+   "question": "Can the classifiers use the databases?",
+   "does": "Checks each database, cuts it to the amplicon if wanted, and writes it for SINTAX.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "R",
+     "version": "4.5.2",
+     "purpose": "Checking the databases and writing them for SINTAX",
+     "reference": "https://www.R-project.org/"
+    },
+    {
+     "name": "cutadapt",
+     "version": "5.2",
+     "purpose": "Cutting the databases to the amplicon",
+     "reference": "https://doi.org/10.14806/ej.17.1.200"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reference/check/",
+     "is": "Sequences, ranks and taxonomy strings of each database."
+    }
+   ],
+   "targets": [
+    "reference__check",
+    "reference__cutadapt",
+    "reference__sintax"
+   ],
+   "steps": 3,
+   "report": true
+  },
+  {
+   "name": "preprocess",
+   "question": "How many reads have the primers?",
+   "does": "Removes the primers with cutadapt and the reads without them, optionally poly-G tails and primer dimers, and counts the reads after each step.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "fastp",
+     "version": "1.4.0",
+     "purpose": "Removing poly-G tails",
+     "reference": "https://doi.org/10.1002/imt2.107"
+    },
+    {
+     "name": "cutadapt",
+     "version": "5.2",
+     "purpose": "Removing the primers",
+     "reference": "https://doi.org/10.14806/ej.17.1.200"
+    },
+    {
+     "name": "FastQC",
+     "version": "0.12.1",
+     "purpose": "Quality of the reads without primers",
+     "reference": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/"
+    },
+    {
+     "name": "MultiQC",
+     "version": "1.35",
+     "purpose": "One page of all quality reports",
+     "reference": "https://doi.org/10.1093/bioinformatics/btw354"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/preprocess/counts/read_counts.tsv",
+     "is": "The reads of each library after each step."
+    },
+    {
+     "path": "results/preprocess/multiqc/multiqc_report.html",
+     "is": "One page with all quality reports."
+    }
+   ],
+   "targets": [
+    "preprocess__counts",
+    "preprocess__cutadapt",
+    "preprocess__fastp",
+    "preprocess__fastqc",
+    "preprocess__multiqc"
+   ],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "denoise",
+   "question": "Which exact sequences are in the samples, and how many reads has each?",
+   "does": "DADA2: filtering, an error model per sequencing run, the ASVs, merged pairs and chimeras, then the libraries of each sample added up.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "DADA2",
+     "version": "1.38.0",
+     "purpose": "Filtering, error models, ASVs, merging of pairs and chimeras",
+     "reference": "https://doi.org/10.1038/nmeth.3869"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/denoise/dada2/table/",
+     "first": true,
+     "is": "The ASVs (asv.fa), their reads per sample (asv_counts.tsv), and the reads of each library through DADA2."
+    },
+    {
+     "path": "results/denoise/dada2/quality/",
+     "is": "Quality profiles and the chosen truncation."
+    }
+   ],
+   "targets": [
+    "denoise__dada2"
+   ],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "curate",
+   "question": "Which ASVs are real amplicons of the target?",
+   "does": "Optional clusters, MUMU and a second search for chimeras; filters for kingdom, length, codons and the ITS region; contaminants from blanks.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "vsearch",
+     "version": "2.31.0",
+     "purpose": "Clusters of ASVs and a second search for chimeras",
+     "reference": "https://doi.org/10.7717/peerj.2584"
+    },
+    {
+     "name": "MUMU",
+     "version": "1.2.0",
+     "purpose": "Joining ASVs that LULU would join",
+     "reference": "https://github.com/frederic-mahe/mumu"
+    },
+    {
+     "name": "Barrnap",
+     "version": "0.9",
+     "purpose": "The kingdom of the rRNA of each ASV",
+     "reference": "https://github.com/tseemann/barrnap"
+    },
+    {
+     "name": "ITSx",
+     "version": "1.1.3",
+     "purpose": "Cutting out the ITS region",
+     "reference": "https://doi.org/10.1111/2041-210X.12073"
+    },
+    {
+     "name": "decontam",
+     "version": "1.30.0",
+     "purpose": "Finding contaminants from blanks and DNA concentrations",
+     "reference": "https://doi.org/10.1186/s40168-018-0605-2"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/curate/final/",
+     "is": "The ASVs that passed, and a table that says for each ASV which filter removed it."
+    }
+   ],
+   "targets": [
+    "curate__barrnap",
+    "curate__codon",
+    "curate__decontam",
+    "curate__final",
+    "curate__itsx",
+    "curate__length",
+    "curate__mumu",
+    "curate__uchime",
+    "curate__vsearch"
+   ],
+   "steps": 17,
+   "report": true
+  },
+  {
+   "name": "classify",
+   "question": "Which taxa are the ASVs?",
+   "does": "DADA2's classifier with exact species, or SINTAX, against every database named in the settings.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "DADA2",
+     "version": "1.38.0",
+     "purpose": "Naive Bayes classifier and exact species",
+     "reference": "https://doi.org/10.1038/nmeth.3869"
+    },
+    {
+     "name": "SINTAX",
+     "version": "vsearch 2.31.0",
+     "purpose": "Taxonomy with SINTAX",
+     "reference": "https://doi.org/10.1101/074161"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/classify/final/taxonomy.tsv",
+     "first": true,
+     "is": "The taxonomy that the later modules use, with the confidence of each ASV."
+    },
+    {
+     "path": "results/classify/",
+     "is": "The taxonomy of each classifier and database."
+    }
+   ],
+   "targets": [
+    "classify__dada2",
+    "classify__final",
+    "classify__sintax"
+   ],
+   "steps": 4,
+   "report": true
+  },
+  {
+   "name": "community",
+   "question": "What are the communities made of?",
+   "does": "Tables and bar plots per rank, R objects, the mock samples, and the reads of each sample through every step.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "phyloseq",
+     "version": "1.54.2",
+     "purpose": "The community as an object for R",
+     "reference": "https://doi.org/10.1371/journal.pone.0061217"
+    },
+    {
+     "name": "TreeSummarizedExperiment",
+     "version": "2.18.0",
+     "purpose": "The community as an object of Bioconductor",
+     "reference": "https://doi.org/10.12688/f1000research.26669.2"
+    },
+    {
+     "name": "ggplot2",
+     "version": "4.0.5",
+     "purpose": "Bar plots",
+     "reference": "https://ggplot2.tidyverse.org"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/community/tables/",
+     "first": true,
+     "is": "Counts and shares of the ASVs and of each rank."
+    },
+    {
+     "path": "results/community/objects/",
+     "is": "phyloseq and TreeSummarizedExperiment objects and a BIOM table."
+    },
+    {
+     "path": "results/community/tracking/read_tracking.tsv",
+     "is": "The reads of each sample after every step."
+    }
+   ],
+   "targets": [
+    "community__barplot",
+    "community__filter",
+    "community__mock",
+    "community__objects",
+    "community__tables",
+    "community__tracking"
+   ],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "diversity",
+   "question": "How diverse are the samples, and do the groups differ?",
+   "does": "A tree of the ASVs, alpha and beta diversity over many rarefactions, PCoA, PERMANOVA and the dispersion of the groups.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "MAFFT",
+     "version": "7.525",
+     "purpose": "Alignment of the ASVs",
+     "reference": "https://doi.org/10.1093/molbev/mst010"
+    },
+    {
+     "name": "FastTree",
+     "version": "2.2.0",
+     "purpose": "The tree of the ASVs",
+     "reference": "https://doi.org/10.1371/journal.pone.0009490"
+    },
+    {
+     "name": "vegan",
+     "version": "2.7-5",
+     "purpose": "Distances, PERMANOVA and dispersion",
+     "reference": "https://CRAN.R-project.org/package=vegan"
+    },
+    {
+     "name": "phyloseq",
+     "version": "1.54.2",
+     "purpose": "UniFrac distances",
+     "reference": "https://doi.org/10.1371/journal.pone.0061217"
+    },
+    {
+     "name": "iNEXT",
+     "version": "3.0.2",
+     "purpose": "Hill numbers at equal coverage",
+     "reference": "https://doi.org/10.1111/2041-210X.12613"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/diversity/alpha/",
+     "is": "Alpha diversity of each sample and its tests."
+    },
+    {
+     "path": "results/diversity/beta/",
+     "is": "Distances, PCoA, PERMANOVA and dispersion."
+    }
+   ],
+   "targets": [
+    "diversity__alpha",
+    "diversity__beta",
+    "diversity__fasttree",
+    "diversity__hill",
+    "diversity__mafft",
+    "diversity__objects",
+    "diversity__rarefaction"
+   ],
+   "steps": 8,
+   "report": true
+  },
+  {
+   "name": "differential",
+   "question": "Which taxa are more or less abundant between the groups?",
+   "does": "ANCOM-BC2, MaAsLin 3 and a linear model for each comparison of the settings, and where they agree.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "ANCOM-BC2",
+     "version": "2.14.0",
+     "purpose": "Differential abundance with correction of the bias of each sample",
+     "reference": "https://doi.org/10.1038/s41592-023-02092-7"
+    },
+    {
+     "name": "MaAsLin 3",
+     "version": "1.2.0",
+     "purpose": "Differential abundance and prevalence",
+     "reference": "https://doi.org/10.1038/s41592-025-02923-9"
+    },
+    {
+     "name": "R",
+     "version": "4.5.3",
+     "purpose": "Linear models of the centred log-ratios",
+     "reference": "https://www.R-project.org/"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/differential/agreement/",
+     "is": "Every taxon with the result of each method."
+    }
+   ],
+   "targets": [
+    "differential__agreement",
+    "differential__ancombc2",
+    "differential__linear",
+    "differential__maaslin3"
+   ],
+   "steps": 4,
+   "report": true
+  },
+  {
+   "name": "function",
+   "question": "Which genes and pathways might the community have?",
+   "does": "PICRUSt2 predicts them from the nearest genomes of the 16S ASVs.",
+   "optional": true,
+   "tools": [
+    {
+     "name": "PICRUSt2",
+     "version": "2.6.3",
+     "purpose": "Predicted genes and pathways",
+     "reference": "https://doi.org/10.1038/s41587-020-0548-6"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/function/picrust2/",
+     "is": "Predicted EC numbers, KEGG orthologs and MetaCyc pathways per sample."
+    }
+   ],
+   "targets": [
+    "function__picrust2"
+   ],
+   "steps": 2,
+   "report": true
+  }
+ ],
+ "docs": [
+  "01-Overview.md",
+  "02-Installation.md",
+  "03-Setup.md",
+  "04-Usage.md",
+  "10-Troubleshooting.md"
+ ],
+ "run": "run_Snakebite-Amplicon.sh",
+ "has": {
+  "layout": "yes",
+  "containers": "yes",
+  "escalation": "yes",
+  "reports": "yes",
+  "checksums": "yes",
+  "tests": "yes",
+  "docs": "yes",
+  "register": "yes"
+ },
+ "flowchart": "flow-amplicon.svg"
+}

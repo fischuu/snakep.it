@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snakebite-Amplicon · Snakepit</title>
+<meta name="description" content="From amplicon reads of 16S, 18S, ITS or another marker to exact sequence variants, their taxa, the diversity of the samples and the taxa that differ between…">
+<link rel="canonical" href="http://snakep.it/pipelines/amplicon/">
+<meta property="og:title" content="Snakebite-Amplicon · Snakepit">
+<meta property="og:description" content="From amplicon reads of 16S, 18S, ITS or another marker to exact sequence variants, their taxa, the diversity of the samples and the taxa that differ between…">
+<meta property="og:type" content="website">
+<meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<meta property="og:url" content="http://snakep.it/pipelines/amplicon/">
+<meta property="og:site_name" content="Snakepit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b2c37" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d171d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="Snakepit news" href="../../news/feed.xml">
+<link rel="preload" href="../../fonts/IBMPlexSansCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/style.css">
+<script src="../../js/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Snakebite-Amplicon", "description": "From amplicon reads of 16S, 18S, ITS or another marker to exact sequence variants, their taxa, the diversity of the samples and the taxa that differ between groups.", "version": "0.1.2", "dateModified": "2026-12-22", "programmingLanguage": "Snakemake", "url": "http://snakep.it/pipelines/amplicon/", "publisher": {"@type": "Organization", "name": "Natural Resources Institute Finland (Luke)"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="../../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Main"><a href="../../snakebite/">The standard</a><a href="../../pipelines/" aria-current="page">Pipelines</a><a href="../../snakekeeper/">Snakekeeper</a><a href="../../snakenest/">Snakenest</a><a href="../../slides/">Slides</a><a href="../../roadmap/">Roadmap</a><a href="../../about/">About</a><a class="cta" href="../../start/">Get started</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<header class="wrap page-head bite">
+  <p class="crumb"><a href="../../pipelines/">Pipelines</a></p>
+  <h1>Amplicon</h1>
+  <p class="lead">Which organisms are in my samples, how diverse are the communities, and which taxa differ between my groups?</p>
+  <p class="repo"><code>Snakebite-Amplicon</code></p>
+</header>
+<div class="wrap split">
+  <div class="prose"><p>From amplicon reads of 16S, 18S, ITS or another marker to exact sequence variants, their taxa, the diversity of the samples and the taxa that differ between groups.</p><p>The pipeline follows the logic of nf-core/ampliseq 3.2.0: cutadapt removes the primers, DADA2 finds the exact sequence variants (ASVs) of each sequencing run, and DADA2&#x27;s classifier or SINTAX names their taxa against a database that you choose. Filters for chimeras, kingdoms, lengths, codons, the ITS region and contaminants are settings, and a table says why each ASV was removed.</p><p>After the taxonomy, R takes the place of QIIME 2: tables per rank, bar plots, phyloseq and TreeSummarizedExperiment objects, alpha and beta diversity over many rarefactions with their tests, and three methods for differential abundance (ANCOM-BC2, MaAsLin 3 and a linear model) with a table of where they agree. PICRUSt2 predicts functions of 16S communities on request.</p><p>A design table gives each sample a role, so that blanks go to decontam and mock communities are compared with what they should contain.</p></div>
+  <dl class="facts"><div><dt>State</dt><dd><span class="state state-dev">In development</span></dd></div><div><dt>Version</dt><dd>0.1.2 <span class="quiet">(22 December 2026)</span></dd></div><div><dt>For</dt><dd>Amplicons</dd></div><div><dt>Code</dt><dd><span class="quiet">Not public yet</span></dd></div><div><dt>Licence</dt><dd>Not decided yet, <a href="../../about/#licences">please ask</a></dd></div><div><dt>In Snakekeeper</dt><dd>Yes</dd></div></dl>
+</div>
+<section class="wrap halves bite"><div class="prose"><h2>What goes in</h2><ul><li>Amplicon reads: paired or single Illumina reads, or PacBio HiFi reads, one or several libraries per sample, with the sequencing run of each library.</li><li>A design table with the role of each sample (sample, blank, mock) and their groups.</li></ul>
+<p>You also need:</p><ul><li>A taxonomy database in the format of DADA2, such as SILVA, GTDB or UNITE. The pipeline has no default.</li><li>The sequences of the primers.</li></ul>
+<p class="quiet">Columns of the sample sheet: <code>sample_id</code> <code>library_id</code> <code>forward_filename</code> <code>reverse_filename</code> <code>run</code></p></div>
+<div><h2>What to look at first</h2><ul class="firsts"><li><a href="#denoise"><code>denoise</code></a><p>The ASVs (asv.fa), their reads per sample (asv_counts.tsv), and the reads of each library through DADA2.</p><code class="path">results/<wbr>denoise/<wbr>dada2/<wbr>table/<wbr></code></li><li><a href="#classify"><code>classify</code></a><p>The taxonomy that the later modules use, with the confidence of each ASV.</p><code class="path">results/<wbr>classify/<wbr>final/<wbr>taxonomy.tsv</code></li><li><a href="#community"><code>community</code></a><p>Counts and shares of the ASVs and of each rank.</p><code class="path">results/<wbr>community/<wbr>tables/<wbr></code></li></ul></div></section>
+<section class="wrap bite"><h2>Modules</h2>
+<p class="measure">Each square is a tool. A module runs on its own, and brings the earlier ones along that it needs. Open one to see its tools, results and commands.</p>
+<ol class="strip" aria-label="The modules of Amplicon"><li><a href="#reads" title="Are the reads there, and how good are they?"><span class="cells" aria-hidden="true"><i data-tool="FastQC" title="FastQC"></i><i data-tool="FastQC" title="FastQC"></i></span><span class="label">reads</span><span class="sr">, 2 tools: FastQC, FastQC</span></a></li><li><a href="#reference" title="Can the classifiers use the databases?"><span class="cells" aria-hidden="true"><i data-tool="R" title="R"></i><i data-tool="cutadapt" title="cutadapt"></i></span><span class="label">reference</span><span class="sr">, 2 tools: R, cutadapt</span></a></li><li><a href="#preprocess" title="How many reads have the primers?"><span class="cells" aria-hidden="true"><i data-tool="fastp" title="fastp"></i><i data-tool="cutadapt" title="cutadapt"></i><i data-tool="FastQC" title="FastQC"></i><i data-tool="MultiQC" title="MultiQC"></i></span><span class="label">preprocess</span><span class="sr">, 4 tools: fastp, cutadapt, FastQC, MultiQC</span></a></li><li><a href="#denoise" title="Which exact sequences are in the samples, and how many reads has each?"><span class="cells" aria-hidden="true"><i data-tool="DADA2" title="DADA2"></i></span><span class="label">denoise</span><span class="sr">, 1 tool: DADA2</span></a></li><li><a href="#curate" title="Which ASVs are real amplicons of the target?"><span class="cells" aria-hidden="true"><i data-tool="vsearch" title="vsearch"></i><i data-tool="MUMU" title="MUMU"></i><i data-tool="Barrnap" title="Barrnap"></i><i data-tool="ITSx" title="ITSx"></i><i data-tool="decontam" title="decontam"></i></span><span class="label">curate</span><span class="sr">, 5 tools: vsearch, MUMU, Barrnap, ITSx, decontam</span></a></li><li><a href="#classify" title="Which taxa are the ASVs?"><span class="cells" aria-hidden="true"><i data-tool="DADA2" title="DADA2"></i><i data-tool="SINTAX" title="SINTAX"></i></span><span class="label">classify</span><span class="sr">, 2 tools: DADA2, SINTAX</span></a></li><li><a href="#community" title="What are the communities made of?"><span class="cells" aria-hidden="true"><i data-tool="phyloseq" title="phyloseq"></i><i data-tool="TreeSummarizedExperiment" title="TreeSummarizedExperiment"></i><i data-tool="ggplot2" title="ggplot2"></i></span><span class="label">community</span><span class="sr">, 3 tools: phyloseq, TreeSummarizedExperiment, ggplot2</span></a></li><li><a href="#diversity" title="How diverse are the samples, and do the groups differ?"><span class="cells" aria-hidden="true"><i data-tool="MAFFT" title="MAFFT"></i><i data-tool="FastTree" title="FastTree"></i><i data-tool="vegan" title="vegan"></i><i data-tool="phyloseq" title="phyloseq"></i><i data-tool="iNEXT" title="iNEXT"></i></span><span class="label">diversity</span><span class="sr">, 5 tools: MAFFT, FastTree, vegan, phyloseq, iNEXT</span></a></li><li><a href="#differential" title="Which taxa are more or less abundant between the groups?"><span class="cells" aria-hidden="true"><i data-tool="ANCOM-BC2" title="ANCOM-BC2"></i><i data-tool="MaAsLin 3" title="MaAsLin 3"></i><i data-tool="R" title="R"></i></span><span class="label">differential</span><span class="sr">, 3 tools: ANCOM-BC2, MaAsLin 3, R</span></a></li><li class=opt><a href="#function" title="Which genes and pathways might the community have?"><span class="cells" aria-hidden="true"><i data-tool="PICRUSt2" title="PICRUSt2"></i></span><span class="label">function</span><span class="sr">, 1 tool: PICRUSt2</span></a></li></ol>
+<p class="mod-all" hidden><button type="button">Open all</button></p>
+<div class="mods"><details class="mod" id="reads"><summary><h3><code>reads</code></h3><span class="mq">Are the reads there, and how good are they?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Links the reads of each library under a common name, checks that they are gzipped, and runs FastQC.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>reads/<wbr></code> <span>Links to the reads, and their FastQC reports.</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-Amplicon.sh reads</code></pre>
+<p class="single">Or one part of it: <code>reads__fastqc</code> <code>reads__link</code> </p>
+<p class="quiet">The report is <code>Rreports/reads.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module reads</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a></th><td class="num">0.12.1</td><td>Quality control of the raw reads</td></tr><tr><th scope="row"><a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a></th><td class="num">0.12.1</td><td>Quality control of the raw reads</td></tr></tbody></table></div>
+</div></details><details class="mod" id="reference"><summary><h3><code>reference</code></h3><span class="mq">Can the classifiers use the databases?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>Checks each database, cuts it to the amplicon if wanted, and writes it for SINTAX.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>reference/<wbr>check/<wbr></code> <span>Sequences, ranks and taxonomy strings of each database.</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-Amplicon.sh reference</code></pre>
+<p class="single">Or one part of it: <code>reference__check</code> <code>reference__cutadapt</code> <code>reference__sintax</code> </p>
+<p class="quiet">The report is <code>Rreports/reference.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module reference</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://www.R-project.org/">R</a></th><td class="num">4.5.2</td><td>Checking the databases and writing them for SINTAX</td></tr><tr><th scope="row"><a href="https://doi.org/10.14806/ej.17.1.200">cutadapt</a></th><td class="num">5.2</td><td>Cutting the databases to the amplicon</td></tr></tbody></table></div>
+</div></details><details class="mod" id="preprocess"><summary><h3><code>preprocess</code></h3><span class="mq">How many reads have the primers?</span><span class="mc">4 tools</span></summary>
+<div class="mod-body"><div>
+<p>Removes the primers with cutadapt and the reads without them, optionally poly-G tails and primer dimers, and counts the reads after each step.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>preprocess/<wbr>counts/<wbr>read_counts.tsv</code> <span>The reads of each library after each step.</span></li><li><code>results/<wbr>preprocess/<wbr>multiqc/<wbr>multiqc_report.html</code> <span>One page with all quality reports.</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-Amplicon.sh preprocess</code></pre>
+<p class="single">Or one part of it: <code>preprocess__counts</code> <code>preprocess__cutadapt</code> <code>preprocess__fastp</code> <code>preprocess__fastqc</code> <code>preprocess__multiqc</code> </p>
+<p class="quiet">The report is <code>Rreports/preprocess.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module preprocess</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1002/imt2.107">fastp</a></th><td class="num">1.4.0</td><td>Removing poly-G tails</td></tr><tr><th scope="row"><a href="https://doi.org/10.14806/ej.17.1.200">cutadapt</a></th><td class="num">5.2</td><td>Removing the primers</td></tr><tr><th scope="row"><a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a></th><td class="num">0.12.1</td><td>Quality of the reads without primers</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btw354">MultiQC</a></th><td class="num">1.35</td><td>One page of all quality reports</td></tr></tbody></table></div>
+</div></details><details class="mod" id="denoise"><summary><h3><code>denoise</code></h3><span class="mq">Which exact sequences are in the samples, and how many reads has each?</span><span class="mc">1 tool</span></summary>
+<div class="mod-body"><div>
+<p>DADA2: filtering, an error model per sequencing run, the ASVs, merged pairs and chimeras, then the libraries of each sample added up.</p>
+<h4>Results</h4><ul class="results"><li class=first><code>results/<wbr>denoise/<wbr>dada2/<wbr>table/<wbr></code> <span>The ASVs (asv.fa), their reads per sample (asv_counts.tsv), and the reads of each library through DADA2.</span></li><li><code>results/<wbr>denoise/<wbr>dada2/<wbr>quality/<wbr></code> <span>Quality profiles and the chosen truncation.</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-Amplicon.sh denoise</code></pre>
+<p class="single">Or one part of it: <code>denoise__dada2</code> </p>
+<p class="quiet">The report is <code>Rreports/denoise.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module denoise</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1038/nmeth.3869">DADA2</a></th><td class="num">1.38.0</td><td>Filtering, error models, ASVs, merging of pairs and chimeras</td></tr></tbody></table></div>
+</div></details><details class="mod" id="curate"><summary><h3><code>curate</code></h3><span class="mq">Which ASVs are real amplicons of the target?</span><span class="mc">5 tools</span></summary>
+<div class="mod-body"><div>
+<p>Optional clusters, MUMU and a second search for chimeras; filters for kingdom, length, codons and the ITS region; contaminants from blanks.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>curate/<wbr>final/<wbr></code> <span>The ASVs that passed, and a table that says for each ASV which filter removed it.</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-Amplicon.sh curate</code></pre>
+<p class="single">Or one part of it: <code>curate__barrnap</code> <code>curate__codon</code> <code>curate__decontam</code> <code>curate__final</code> <code>curate__itsx</code> <code>curate__length</code> <code>curate__mumu</code> <code>curate__uchime</code> <code>curate__vsearch</code> </p>
+<p class="quiet">The report is <code>Rreports/curate.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module curate</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.7717/peerj.2584">vsearch</a></th><td class="num">2.31.0</td><td>Clusters of ASVs and a second search for chimeras</td></tr><tr><th scope="row"><a href="https://github.com/frederic-mahe/mumu">MUMU</a></th><td class="num">1.2.0</td><td>Joining ASVs that LULU would join</td></tr><tr><th scope="row"><a href="https://github.com/tseemann/barrnap">Barrnap</a></th><td class="num">0.9</td><td>The kingdom of the rRNA of each ASV</td></tr><tr><th scope="row"><a href="https://doi.org/10.1111/2041-210X.12073">ITSx</a></th><td class="num">1.1.3</td><td>Cutting out the ITS region</td></tr><tr><th scope="row"><a href="https://doi.org/10.1186/s40168-018-0605-2">decontam</a></th><td class="num">1.30.0</td><td>Finding contaminants from blanks and DNA concentrations</td></tr></tbody></table></div>
+</div></details><details class="mod" id="classify"><summary><h3><code>classify</code></h3><span class="mq">Which taxa are the ASVs?</span><span class="mc">2 tools</span></summary>
+<div class="mod-body"><div>
+<p>DADA2&#x27;s classifier with exact species, or SINTAX, against every database named in the settings.</p>
+<h4>Results</h4><ul class="results"><li class=first><code>results/<wbr>classify/<wbr>final/<wbr>taxonomy.tsv</code> <span>The taxonomy that the later modules use, with the confidence of each ASV.</span></li><li><code>results/<wbr>classify/<wbr></code> <span>The taxonomy of each classifier and database.</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-Amplicon.sh classify</code></pre>
+<p class="single">Or one part of it: <code>classify__dada2</code> <code>classify__final</code> <code>classify__sintax</code> </p>
+<p class="quiet">The report is <code>Rreports/classify.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module classify</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1038/nmeth.3869">DADA2</a></th><td class="num">1.38.0</td><td>Naive Bayes classifier and exact species</td></tr><tr><th scope="row"><a href="https://doi.org/10.1101/074161">SINTAX</a></th><td class="num">vsearch 2.31.0</td><td>Taxonomy with SINTAX</td></tr></tbody></table></div>
+</div></details><details class="mod" id="community"><summary><h3><code>community</code></h3><span class="mq">What are the communities made of?</span><span class="mc">3 tools</span></summary>
+<div class="mod-body"><div>
+<p>Tables and bar plots per rank, R objects, the mock samples, and the reads of each sample through every step.</p>
+<h4>Results</h4><ul class="results"><li class=first><code>results/<wbr>community/<wbr>tables/<wbr></code> <span>Counts and shares of the ASVs and of each rank.</span></li><li><code>results/<wbr>community/<wbr>objects/<wbr></code> <span>phyloseq and TreeSummarizedExperiment objects and a BIOM table.</span></li><li><code>results/<wbr>community/<wbr>tracking/<wbr>read_tracking.tsv</code> <span>The reads of each sample after every step.</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-Amplicon.sh community</code></pre>
+<p class="single">Or one part of it: <code>community__barplot</code> <code>community__filter</code> <code>community__mock</code> <code>community__objects</code> <code>community__tables</code> <code>community__tracking</code> </p>
+<p class="quiet">The report is <code>Rreports/community.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module community</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1371/journal.pone.0061217">phyloseq</a></th><td class="num">1.54.2</td><td>The community as an object for R</td></tr><tr><th scope="row"><a href="https://doi.org/10.12688/f1000research.26669.2">TreeSummarizedExperiment</a></th><td class="num">2.18.0</td><td>The community as an object of Bioconductor</td></tr><tr><th scope="row"><a href="https://ggplot2.tidyverse.org">ggplot2</a></th><td class="num">4.0.5</td><td>Bar plots</td></tr></tbody></table></div>
+</div></details><details class="mod" id="diversity"><summary><h3><code>diversity</code></h3><span class="mq">How diverse are the samples, and do the groups differ?</span><span class="mc">5 tools</span></summary>
+<div class="mod-body"><div>
+<p>A tree of the ASVs, alpha and beta diversity over many rarefactions, PCoA, PERMANOVA and the dispersion of the groups.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>diversity/<wbr>alpha/<wbr></code> <span>Alpha diversity of each sample and its tests.</span></li><li><code>results/<wbr>diversity/<wbr>beta/<wbr></code> <span>Distances, PCoA, PERMANOVA and dispersion.</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-Amplicon.sh diversity</code></pre>
+<p class="single">Or one part of it: <code>diversity__alpha</code> <code>diversity__beta</code> <code>diversity__fasttree</code> <code>diversity__hill</code> <code>diversity__mafft</code> <code>diversity__objects</code> <code>diversity__rarefaction</code> </p>
+<p class="quiet">The report is <code>Rreports/diversity.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module diversity</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1093/molbev/mst010">MAFFT</a></th><td class="num">7.525</td><td>Alignment of the ASVs</td></tr><tr><th scope="row"><a href="https://doi.org/10.1371/journal.pone.0009490">FastTree</a></th><td class="num">2.2.0</td><td>The tree of the ASVs</td></tr><tr><th scope="row"><a href="https://CRAN.R-project.org/package=vegan">vegan</a></th><td class="num">2.7-5</td><td>Distances, PERMANOVA and dispersion</td></tr><tr><th scope="row"><a href="https://doi.org/10.1371/journal.pone.0061217">phyloseq</a></th><td class="num">1.54.2</td><td>UniFrac distances</td></tr><tr><th scope="row"><a href="https://doi.org/10.1111/2041-210X.12613">iNEXT</a></th><td class="num">3.0.2</td><td>Hill numbers at equal coverage</td></tr></tbody></table></div>
+</div></details><details class="mod" id="differential"><summary><h3><code>differential</code></h3><span class="mq">Which taxa are more or less abundant between the groups?</span><span class="mc">3 tools</span></summary>
+<div class="mod-body"><div>
+<p>ANCOM-BC2, MaAsLin 3 and a linear model for each comparison of the settings, and where they agree.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>differential/<wbr>agreement/<wbr></code> <span>Every taxon with the result of each method.</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-Amplicon.sh differential</code></pre>
+<p class="single">Or one part of it: <code>differential__agreement</code> <code>differential__ancombc2</code> <code>differential__linear</code> <code>differential__maaslin3</code> </p>
+<p class="quiet">The report is <code>Rreports/differential.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module differential</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1038/s41592-023-02092-7">ANCOM-BC2</a></th><td class="num">2.14.0</td><td>Differential abundance with correction of the bias of each sample</td></tr><tr><th scope="row"><a href="https://doi.org/10.1038/s41592-025-02923-9">MaAsLin 3</a></th><td class="num">1.2.0</td><td>Differential abundance and prevalence</td></tr><tr><th scope="row"><a href="https://www.R-project.org/">R</a></th><td class="num">4.5.3</td><td>Linear models of the centred log-ratios</td></tr></tbody></table></div>
+</div></details><details class="mod" id="function"><summary><h3><code>function</code></h3><span class="mq">Which genes and pathways might the community have?</span><span class="mc">Optional, 1 tool</span></summary>
+<div class="mod-body"><div>
+<p>PICRUSt2 predicts them from the nearest genomes of the 16S ASVs.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>function/<wbr>picrust2/<wbr></code> <span>Predicted EC numbers, KEGG orthologs and MetaCyc pathways per sample.</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-Amplicon.sh function</code></pre>
+<p class="single">Or one part of it: <code>function__picrust2</code> </p>
+<p class="quiet">The report is <code>Rreports/function.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module function</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1038/s41587-020-0548-6">PICRUSt2</a></th><td class="num">2.6.3</td><td>Predicted genes and pathways</td></tr></tbody></table></div>
+</div></details></div></section>
+<section class="wrap"><h2>The whole flow</h2><figure class="chart"><a href="../../img/flow-amplicon.svg"><img src="../../img/flow-amplicon.svg" alt="Flow diagram of Amplicon" loading="lazy" width="812" height="791"></a><figcaption>The primers are cut from the reads, and DADA2 learns the errors of each sequencing run and finds the exact sequence variants (ASVs) and their chimeras. Curate can join similar ASVs, shown yellow and dashed as it is optional, and removes further chimeras, ASVs of other kingdoms, wrong lengths and frames, and contaminants found from the blanks. Classify names the taxa of the ASVs with DADA2 and SINTAX against databases cut to the amplicon. Community keeps the samples and makes the tables, the bar plots and the check of the mock; diversity, differential and the optional, dashed PICRUSt2 start from it, and each module has its report.. Open the picture to see it in full size.</figcaption></figure></section>
+<section class="wrap halves bite"><div class="prose"><h2>How well is it tested?</h2><p><span class="state state-dev">In development</span></p><p>With the real images on simulated reads whose sequences and taxa are known, every module but function: every planted sequence found, and no other, the chimera removed, every genus right with DADA2 and with SINTAX, the mock complete, and the three planted genera found by all three tests for differences, and nothing else by two.</p><p>Not yet run: PICRUSt2, which needs more memory than the test computer had. No real data yet.</p></div>
+<div class="prose"><h2>What it isn't for</h2><ul><li>Shotgun metagenomes: take Snakebite-Holoruminant-MetaG.</li><li>Nanopore amplicons: they come in a later version.</li><li>Several regions of one marker in the same library (the multi-region analysis of ampliseq).</li></ul></div></section>
+<section class="wrap halves bite"><div class="prose"><h2>Get it</h2><p>The repository isn't public yet. <a href="mailto:daniel.fischer@luke.fi?subject=Access%20to%20Snakebite-Amplicon">Write to us</a> if you'd like to try it early.</p></div>
+<div class="prose"><h2>How to cite it</h2><p>Snakebite-Amplicon, version 0.1.2 (22 December 2026). Not public yet, so please ask us before you cite it.</p><p>Please cite the tools inside too. The <a href="../../pipelines/tools/">list of tools</a> leads to their papers.</p></div></section>
+
+</main>
+<footer class="site">
+  <div class="wrap feet">
+    <div><a class="brand" href="../../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
+    <nav aria-label="Parts"><a href="../../snakebite/">The standard</a><a href="../../pipelines/">Pipelines</a><a href="../../snakekeeper/">Snakekeeper</a><a href="../../snakenest/">Snakenest</a></nav>
+    <nav aria-label="More"><a href="../../start/">Get started</a><a href="../../faq/">Questions</a><a href="../../slides/">Slides</a><a href="../../roadmap/">Roadmap</a><a href="../../news/">News</a></nav>
+    <nav aria-label="People"><a href="../../about/">About</a><a href="../../about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="../../about/#this-site">This website</a></nav>
+  </div>
+</footer>
+</body>
+</html>
