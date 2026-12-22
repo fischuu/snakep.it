@@ -1,6 +1,17 @@
 # News, the newest first. `id` is the address of a post (news/#id). Texts are HTML.
 
 [[post]]
+id = "snakenest-0-7"
+date = "22 December 2026"
+title = "Snakenest 0.7: copies to S3 storage, with keys or public"
+text = """<p>A place for copies can now be a bucket in any S3 storage: that of your institute, Allas, AWS or MinIO. You give its address, the bucket and the keys on the page, and Snakenest sets it up on the computer that copies. If that is the nest's computer, such as a NAS, it copies by itself, and you can switch your laptop off.
+The keys go to the settings of rclone on that computer, and are kept nowhere else.</p>
+<p>A place says who can read its bucket: only who has keys, or everybody. Snakenest tries this before every copy, and a bucket that everybody can read gets nothing unless its place says so. A public bucket takes only open data, and of each folder only what is meant for everybody: the files, the tables and the description, but not the history.
+It was tried with an S3 server on a laptop, not yet with a real storage.</p>
+<p>Since 0.7.1, the folder that a delivery came from can count as a copy too, if it stays where it is: for example on the server where it arrived, while the nest is on a NAS. Snakenest checks it like the other copies and can bring files back from it, but never changes anything there.
+This was tried with two servers in containers. <a href="/snakenest/">More about Snakenest</a></p>"""
+
+[[post]]
 id = "snakekeeper-0-12"
 date = "21 December 2026"
 title = "Snakekeeper 0.12: start a project all over"
