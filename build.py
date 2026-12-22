@@ -45,9 +45,10 @@ STATES = {"use": "In use", "first": "First runs", "simulated": "Tested on simula
 # The words of docs/pipeline.yaml, and how the website says them. The order here is the one on the website
 STATE_KEYS = {"in use": "use", "first runs": "first", "simulated data": "simulated", "in development": "dev", "moving": "moving", "retired": "retired"}
 DATA = {"shotgun metagenome": "Shotgun metagenomes", "metatranscriptome": "Metatranscriptomes", "amplicon": "Amplicons", "whole genome": "Whole genomes", "GBS": "GBS", "RNA-seq": "RNA-seq",
-        "small RNA": "Small RNA", "long reads": "Long reads"}
+        "small RNA": "Small RNA", "long reads": "Long reads", "ChIP-seq": "ChIP-seq", "ATAC-seq": "ATAC-seq"}
 TOPICS = {"data quality": "Are the data good?", "identity": "Are the samples who they should be?", "community": "Who is in there?", "function": "What can they do?", "genomes": "Which genomes are in there?",
-          "variants": "Which variants are there?", "expression": "Which genes are active?"}
+          "variants": "Which variants are there?", "expression": "Which genes are active?",
+          "modifications": "Which bases are modified?", "regulation": "Where do proteins bind, and is the chromatin open?"}
 PARTS_OF_STANDARD = {"layout": "Shared layout", "containers": "Tools in containers", "escalation": "Retries with more memory", "reports": "Report for each module", "checksums": "Checksums of results", "tests": "A test for each function",
                      "docs": "Guides", "register": "Runs from Snakekeeper"}
 SPELLING = {"kraken2": "Kraken 2", "bowtie2": "Bowtie 2", "samtools": "SAMtools", "metabat2": "MetaBAT 2", "maxbin2": "MaxBin2", "md5sum": "md5sum", "bgzip": "bgzip"}

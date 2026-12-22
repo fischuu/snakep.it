@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATACseq: Where is the chromatin of these samples open? · Snakepit</title>
+<meta name="description" content="From paired ATAC-seq reads to clean alignments, tracks, peaks, regions that all samples share with their counts, a verdict on each library by the standards of…">
+<link rel="canonical" href="http://snakep.it/pipelines/atacseq/">
+<meta property="og:title" content="ATACseq: Where is the chromatin of these samples open? · Snakepit">
+<meta property="og:description" content="From paired ATAC-seq reads to clean alignments, tracks, peaks, regions that all samples share with their counts, a verdict on each library by the standards of…">
+<meta property="og:type" content="website">
+<meta property="og:image" content="http://snakep.it/img/deck-intro.png">
+<meta property="og:url" content="http://snakep.it/pipelines/atacseq/">
+<meta property="og:site_name" content="Snakepit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b2c37" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d171d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="Snakepit news" href="../../news/feed.xml">
+<link rel="preload" href="../../fonts/IBMPlexSansCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/style.css">
+<script src="../../js/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Snakebite-ATACseq", "description": "From paired ATAC-seq reads to clean alignments, tracks, peaks, regions that all samples share with their counts, a verdict on each library by the standards of ENCODE, and optional tests between groups.", "version": "0.1.3", "dateModified": "2026-12-22", "programmingLanguage": "Snakemake", "url": "http://snakep.it/pipelines/atacseq/", "publisher": {"@type": "Organization", "name": "Natural Resources Institute Finland (Luke)"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="../../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Main"><a href="../../snakebite/">The standard</a><a href="../../pipelines/" aria-current="page">Pipelines</a><a href="../../snakekeeper/">Snakekeeper</a><a href="../../snakenest/">Snakenest</a><a href="../../slides/">Slides</a><a href="../../roadmap/">Roadmap</a><a href="../../about/">About</a><a class="cta" href="../../start/">Get started</a></nav>
+  </div>
+</header>
+<main id="main">
+
+<header class="wrap page-head bite">
+  <p class="crumb"><a href="../../pipelines/">Pipelines</a></p>
+  <h1>ATACseq</h1>
+  <p class="lead">Where is the chromatin of these samples open, and does it differ between groups?</p>
+  <p class="repo"><code>Snakebite-ATACseq</code></p>
+</header>
+<div class="wrap split">
+  <div class="prose"><p>From paired ATAC-seq reads to clean alignments, tracks, peaks, regions that all samples share with their counts, a verdict on each library by the standards of ENCODE, and optional tests between groups.</p><p>It follows the logic of <a href="https://github.com/nf-core/atacseq">nf-core/atacseq</a> 2.1.2, re-implemented, with newer defaults where they are better established. Each setting where nf-core differs names its value, so its results can be had back.</p><p>Peaks come from the cut sites of the transposase, and the regions that all samples share are of a fixed width around the strongest summits, so their counts can be compared. Samples are judged by usable pairs, FRiP, TSS enrichment and library complexity, but never removed.</p><ul><li><strong>Numbers that tell a good library:</strong> NRF, PBC, FRiP and TSS enrichment as ENCODE asks for them, with ataqv and a verdict for each sample.</li><li><strong>Replicates that agree:</strong> groups are pooled, and a peak stays only where the samples show it too.</li><li><strong>Ready to look at:</strong> tracks of each sample and group, and a session of IGV with all of them.</li></ul></div>
+  <dl class="facts"><div><dt>State</dt><dd><span class="state state-simulated">Tested on simulated data</span></dd></div><div><dt>Version</dt><dd>0.1.3 <span class="quiet">(22 December 2026)</span></dd></div><div><dt>For</dt><dd>ATAC-seq</dd></div><div><dt>Code</dt><dd><span class="quiet">Not public yet</span></dd></div><div><dt>Licence</dt><dd>Not decided yet, <a href="../../about/#licences">please ask</a></dd></div><div><dt>In Snakekeeper</dt><dd>Yes</dd></div></dl>
+</div>
+<section class="wrap halves bite"><div class="prose"><h2>What goes in</h2><ul><li>Paired short reads of ATAC-seq, one or several lanes for each sample</li><li>A table of the groups of the samples, and their controls if there are any</li></ul>
+<p>You also need:</p><ul><li>A reference genome as FASTA, and its genes as GTF. A blacklist where one exists (human, mouse, fly, worm).</li></ul>
+<p class="quiet">Columns of the sample sheet: <code>sample_id</code> <code>library_id</code> <code>forward_filename</code> <code>reverse_filename</code> <code>forward_adapter</code> <code>reverse_adapter</code></p></div>
+<div><h2>What to look at first</h2><ul class="firsts"><li><a href="#consensus"><code>consensus</code></a><p>The read pairs of each sample in each region</p><code class="path">results/<wbr>consensus/<wbr>featurecounts/<wbr>counts.tsv</code></li><li><a href="#qc"><code>qc</code></a><p>The main numbers and a verdict for each sample</p><code class="path">results/<wbr>qc/<wbr>samples/<wbr>samples.tsv</code></li></ul></div></section>
+<section class="wrap bite"><h2>Modules</h2>
+<p class="measure">Each square is a tool. A module runs on its own, and brings the earlier ones along that it needs. Open one to see its tools, results and commands.</p>
+<ol class="strip" aria-label="The modules of ATACseq"><li><a href="#reads" title="Are the raw reads all right?"><span class="cells" aria-hidden="true"><i data-tool="FastQC" title="FastQC"></i></span><span class="label">reads</span><span class="sr">, 1 tool: FastQC</span></a></li><li><a href="#reference" title="Do the genome, the genes and the blacklist belong together?"><span class="cells" aria-hidden="true"><i data-tool="Python" title="Python"></i><i data-tool="khmer" title="khmer"></i><i data-tool="bwa-mem2" title="bwa-mem2"></i><i data-tool="Bowtie 2" title="Bowtie 2"></i><i data-tool="SAMtools" title="SAMtools"></i></span><span class="label">reference</span><span class="sr">, 5 tools: Python, khmer, bwa-mem2, Bowtie 2, SAMtools</span></a></li><li><a href="#preprocess" title="How much of the reads can be used?"><span class="cells" aria-hidden="true"><i data-tool="fastp" title="fastp"></i></span><span class="label">preprocess</span><span class="sr">, 1 tool: fastp</span></a></li><li><a href="#align" title="How many clean pairs does each library give, and is it a good library?"><span class="cells" aria-hidden="true"><i data-tool="bwa-mem2" title="bwa-mem2"></i><i data-tool="Bowtie 2" title="Bowtie 2"></i><i data-tool="SAMtools" title="SAMtools"></i><i data-tool="ataqv" title="ataqv"></i><i data-tool="Preseq" title="Preseq"></i></span><span class="label">align</span><span class="sr">, 5 tools: bwa-mem2, Bowtie 2, SAMtools, ataqv, Preseq</span></a></li><li><a href="#signal" title="How does the openness look along the genome?"><span class="cells" aria-hidden="true"><i data-tool="deepTools" title="deepTools"></i></span><span class="label">signal</span><span class="sr">, 1 tool: deepTools</span></a></li><li><a href="#peaks" title="Where is the chromatin of each sample open?"><span class="cells" aria-hidden="true"><i data-tool="MACS3" title="MACS3"></i><i data-tool="BEDTools" title="BEDTools"></i><i data-tool="HOMER" title="HOMER"></i><i data-tool="Python" title="Python"></i></span><span class="label">peaks</span><span class="sr">, 4 tools: MACS3, BEDTools, HOMER, Python</span></a></li><li><a href="#consensus" title="Which regions do the samples share, and how many reads does each have there?"><span class="cells" aria-hidden="true"><i data-tool="Python" title="Python"></i><i data-tool="Fixed-width regions" title="Fixed-width regions"></i><i data-tool="featureCounts" title="featureCounts"></i><i data-tool="HOMER" title="HOMER"></i><i data-tool="edgeR" title="edgeR"></i></span><span class="label">consensus</span><span class="sr">, 5 tools: Python, Fixed-width regions, featureCounts, HOMER, edgeR</span></a></li><li><a href="#pooled" title="Which peaks do the replicates of a group agree on?"><span class="cells" aria-hidden="true"><i data-tool="MACS3" title="MACS3"></i><i data-tool="deepTools" title="deepTools"></i><i data-tool="BEDTools" title="BEDTools"></i><i data-tool="HOMER" title="HOMER"></i><i data-tool="Python" title="Python"></i></span><span class="label">pooled</span><span class="sr">, 5 tools: MACS3, deepTools, BEDTools, HOMER, Python</span></a></li><li><a href="#qc" title="Which libraries are good enough?"><span class="cells" aria-hidden="true"><i data-tool="Python" title="Python"></i><i data-tool="ataqv" title="ataqv"></i><i data-tool="MultiQC" title="MultiQC"></i></span><span class="label">qc</span><span class="sr">, 3 tools: Python, ataqv, MultiQC</span></a></li><li class=opt><a href="#differential" title="Which regions are more or less open between groups?"><span class="cells" aria-hidden="true"><i data-tool="edgeR" title="edgeR"></i></span><span class="label">differential</span><span class="sr">, 1 tool: edgeR</span></a></li></ol>
+<p class="mod-all" hidden><button type="button">Open all</button></p>
+<div class="mods"><details class="mod" id="reads"><summary><h3><code>reads</code></h3><span class="mq">Are the raw reads all right?</span><span class="mc">1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Links the reads under uniform names, and checks them with FastQC.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>reads/<wbr></code> <span>The links, and the report of FastQC next to each</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-ATACseq.sh reads</code></pre>
+<p class="single">Or one part of it: <code>reads__fastqc</code> <code>reads__link</code> </p>
+<p class="quiet">The report is <code>Rreports/reads.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module reads</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/">FastQC</a></th><td class="num">0.13.0</td><td>Quality control of the raw reads</td></tr></tbody></table></div>
+</div></details><details class="mod" id="reference"><summary><h3><code>reference</code></h3><span class="mq">Do the genome, the genes and the blacklist belong together?</span><span class="mc">5 tools</span></summary>
+<div class="mod-body"><div>
+<p>Indexes the genome, sorts its contigs, makes the start sites of the genes and the regions where reads may count, and finds the effective size of the genome.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>reference/<wbr>genome/<wbr>contigs.tsv</code> <span>All contigs, and which count as autosomes, sex chromosomes and organelles</span></li><li><code>results/<wbr>reference/<wbr>annotation/<wbr>tss.bed</code> <span>The start sites of the genes</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-ATACseq.sh reference</code></pre>
+<p class="single">Or one part of it: <code>reference__annotation</code> <code>reference__bowtie2</code> <code>reference__bwa_mem2</code> <code>reference__genome</code> <code>reference__genome_size</code> <code>reference__regions</code> </p>
+<p class="quiet">The report is <code>Rreports/reference.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module reference</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1111/1755-0998.12273">Python</a></th><td class="num">3.12.16</td><td>Parts of the genome, genes and start sites, regions to keep</td></tr><tr><th scope="row"><a href="https://doi.org/10.12688/f1000research.6924.1">khmer</a></th><td class="num">3.0.0a3</td><td>Effective size of the genome, if none is given</td></tr><tr><th scope="row"><a href="https://doi.org/10.1109/IPDPS.2019.00041">bwa-mem2</a></th><td class="num">2.2.1</td><td>Index of the genome for the mapping</td></tr><tr><th scope="row"><a href="https://doi.org/10.1038/nmeth.1923">Bowtie 2</a></th><td class="num">2.5.1</td><td>Index of the genome, if bowtie2 maps</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/gigascience/giab008">SAMtools</a></th><td class="num">1.25</td><td>Index of the genome</td></tr></tbody></table></div>
+</div></details><details class="mod" id="preprocess"><summary><h3><code>preprocess</code></h3><span class="mq">How much of the reads can be used?</span><span class="mc">1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Removes adapters and short reads with fastp.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>preprocess/<wbr>fastp/<wbr></code> <span>The reports of fastp for each library</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-ATACseq.sh preprocess</code></pre>
+<p class="single">Or one part of it: <code>preprocess__fastp</code> </p>
+<p class="quiet">The report is <code>Rreports/preprocess.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module preprocess</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1002/imt2.107">fastp</a></th><td class="num">1.4.0</td><td>Adapter trimming and filtering of reads</td></tr></tbody></table></div>
+</div></details><details class="mod" id="align"><summary><h3><code>align</code></h3><span class="mq">How many clean pairs does each library give, and is it a good library?</span><span class="mc">5 tools</span></summary>
+<div class="mod-body"><div>
+<p>Maps the reads, removes duplicates, organelles, the blacklist and poor alignments, and measures complexity, fragment sizes and TSS enrichment.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>align/<wbr>filtered/<wbr></code> <span>The filtered alignments of each sample, which all later steps use</span></li><li><code>results/<wbr>align/<wbr>ataqv/<wbr></code> <span>Fragment sizes and TSS enrichment of each sample</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-ATACseq.sh align</code></pre>
+<p class="single">Or one part of it: <code>align__ataqv</code> <code>align__bowtie2</code> <code>align__bwa_mem2</code> <code>align__complexity</code> <code>align__filter</code> <code>align__samtools</code> </p>
+<p class="quiet">The report is <code>Rreports/align.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module align</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1109/IPDPS.2019.00041">bwa-mem2</a></th><td class="num">2.2.1</td><td>Mapping of the reads</td></tr><tr><th scope="row"><a href="https://doi.org/10.1038/nmeth.1923">Bowtie 2</a></th><td class="num">2.5.1</td><td>Mapping of the reads, if chosen</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/gigascience/giab008">SAMtools</a></th><td class="num">1.25</td><td>Merging, duplicates, filter, statistics</td></tr><tr><th scope="row"><a href="https://doi.org/10.1016/j.cels.2020.02.009">ataqv</a></th><td class="num">1.5.0</td><td>Fragment sizes, TSS enrichment and other numbers of ATAC-seq</td></tr><tr><th scope="row"><a href="https://doi.org/10.1038/nmeth.2375">Preseq</a></th><td class="num">3.2.0</td><td>Complexity of the libraries, if chosen</td></tr></tbody></table></div>
+</div></details><details class="mod" id="signal"><summary><h3><code>signal</code></h3><span class="mq">How does the openness look along the genome?</span><span class="mc">1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Makes a normalised track of each sample, and profiles around the genes.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>signal/<wbr>bigwig/<wbr></code> <span>A track of each sample, for IGV or a genome browser</span></li><li><code>results/<wbr>signal/<wbr>deeptools/<wbr></code> <span>Profiles around the start sites, heatmap and fingerprints</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-ATACseq.sh signal</code></pre>
+<p class="single">Or one part of it: <code>signal__deeptools</code> </p>
+<p class="quiet">The report is <code>Rreports/signal.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module signal</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1093/nar/gkw257">deepTools</a></th><td class="num">4.1.0</td><td>Tracks, profiles around genes, fingerprints</td></tr></tbody></table></div>
+</div></details><details class="mod" id="peaks"><summary><h3><code>peaks</code></h3><span class="mq">Where is the chromatin of each sample open?</span><span class="mc">4 tools</span></summary>
+<div class="mod-body"><div>
+<p>Calls peaks with MACS3 from the cut sites of the transposase, counts the share of reads in them, and finds their nearest genes.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>peaks/<wbr>macs/<wbr></code> <span>The peaks of each sample</span></li><li><code>results/<wbr>peaks/<wbr>summary/<wbr>peaks.tsv</code> <span>Number, width and FRiP of the peaks of all samples</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-ATACseq.sh peaks</code></pre>
+<p class="single">Or one part of it: <code>peaks__frip</code> <code>peaks__homer</code> <code>peaks__macs</code> <code>peaks__summary</code> <code>peaks__tags</code> </p>
+<p class="quiet">The report is <code>Rreports/peaks.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module peaks</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1186/gb-2008-9-9-r137">MACS3</a></th><td class="num">3.1.0</td><td>Open regions of each sample</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btq033">BEDTools</a></th><td class="num">2.31.1</td><td>Reads in peaks</td></tr><tr><th scope="row"><a href="https://doi.org/10.1016/j.molcel.2010.05.004">HOMER</a></th><td class="num">5.1</td><td>Nearest genes of the peaks</td></tr><tr><th scope="row"><a href="https://doi.org/10.1111/1755-0998.12273">Python</a></th><td class="num">3.12.16</td><td>Tables of the peaks</td></tr></tbody></table></div>
+</div></details><details class="mod" id="consensus"><summary><h3><code>consensus</code></h3><span class="mq">Which regions do the samples share, and how many reads does each have there?</span><span class="mc">5 tools</span></summary>
+<div class="mod-body"><div>
+<p>Makes regions of a fixed width around the strongest summits of all samples, counts each sample in them, and compares the samples.</p>
+<h4>Results</h4><ul class="results"><li class=first><code>results/<wbr>consensus/<wbr>featurecounts/<wbr>counts.tsv</code> <span>The read pairs of each sample in each region</span></li><li><code>results/<wbr>consensus/<wbr>regions/<wbr>consensus.bed</code> <span>The regions</span></li><li><code>results/<wbr>consensus/<wbr>comparison/<wbr></code> <span>Correlations, principal and independent components of the samples</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-ATACseq.sh consensus</code></pre>
+<p class="single">Or one part of it: <code>consensus__comparison</code> <code>consensus__featurecounts</code> <code>consensus__homer</code> <code>consensus__regions</code> </p>
+<p class="quiet">The report is <code>Rreports/consensus.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module consensus</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1111/1755-0998.12273">Python</a></th><td class="num">3.12.16</td><td>Regions of all samples together</td></tr><tr><th scope="row"><a href="https://doi.org/10.1126/science.aav1898">Fixed-width regions</a></th><td class="num">Python 3.12.16</td><td>The way of making the regions</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btt656">featureCounts</a></th><td class="num">subread 2.1.1</td><td>Counts of the samples in the regions, part of Subread</td></tr><tr><th scope="row"><a href="https://doi.org/10.1016/j.molcel.2010.05.004">HOMER</a></th><td class="num">5.1</td><td>Nearest genes of the regions</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/nar/gkaf018">edgeR</a></th><td class="num">4.10.7</td><td>Normalisation and comparison of the samples</td></tr></tbody></table></div>
+</div></details><details class="mod" id="pooled"><summary><h3><code>pooled</code></h3><span class="mq">Which peaks do the replicates of a group agree on?</span><span class="mc">5 tools</span></summary>
+<div class="mod-body"><div>
+<p>Calls peaks on the reads of each group together, keeps those that its samples show too, and averages their tracks.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>pooled/<wbr>macs/<wbr></code> <span>The peaks of each group</span></li><li><code>results/<wbr>pooled/<wbr>bigwig/<wbr></code> <span>A track of each group</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-ATACseq.sh pooled</code></pre>
+<p class="single">Or one part of it: <code>pooled__deeptools</code> <code>pooled__frip</code> <code>pooled__homer</code> <code>pooled__macs</code> <code>pooled__summary</code> </p>
+<p class="quiet">The report is <code>Rreports/pooled.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module pooled</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1186/gb-2008-9-9-r137">MACS3</a></th><td class="num">3.1.0</td><td>Open regions of the samples of a group together</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/nar/gkw257">deepTools</a></th><td class="num">4.1.0</td><td>Average track of a group</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btq033">BEDTools</a></th><td class="num">2.31.1</td><td>Reads in peaks</td></tr><tr><th scope="row"><a href="https://doi.org/10.1016/j.molcel.2010.05.004">HOMER</a></th><td class="num">5.1</td><td>Nearest genes of the peaks</td></tr><tr><th scope="row"><a href="https://doi.org/10.1111/1755-0998.12273">Python</a></th><td class="num">3.12.16</td><td>Peaks that the samples show too</td></tr></tbody></table></div>
+</div></details><details class="mod" id="qc"><summary><h3><code>qc</code></h3><span class="mq">Which libraries are good enough?</span><span class="mc">3 tools</span></summary>
+<div class="mod-body"><div>
+<p>Judges each sample by the limits of ENCODE, and collects all tools in MultiQC, the page of ataqv and a session of IGV.</p>
+<h4>Results</h4><ul class="results"><li class=first><code>results/<wbr>qc/<wbr>samples/<wbr>samples.tsv</code> <span>The main numbers and a verdict for each sample</span></li><li><code>results/<wbr>qc/<wbr>igv/<wbr>igv_session.xml</code> <span>A session of IGV with all tracks and peaks</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-ATACseq.sh qc</code></pre>
+<p class="single">Or one part of it: <code>qc__ataqv</code> <code>qc__igv</code> <code>qc__multiqc</code> <code>qc__samples</code> </p>
+<p class="quiet">The report is <code>Rreports/qc.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module qc</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1111/1755-0998.12273">Python</a></th><td class="num">3.12.16</td><td>The table of all samples and the session of IGV</td></tr><tr><th scope="row"><a href="https://doi.org/10.1016/j.cels.2020.02.009">ataqv</a></th><td class="num">1.5.0</td><td>Web page with the numbers of all samples (mkarv)</td></tr><tr><th scope="row"><a href="https://doi.org/10.1093/bioinformatics/btw354">MultiQC</a></th><td class="num">1.35</td><td>Summary of all quality reports</td></tr></tbody></table></div>
+</div></details><details class="mod" id="differential"><summary><h3><code>differential</code></h3><span class="mq">Which regions are more or less open between groups?</span><span class="mc">Optional, 1 tool</span></summary>
+<div class="mod-body"><div>
+<p>Tests the counts in the consensus regions with edgeR, for the comparisons that you give.</p>
+<h4>Results</h4><ul class="results"><li><code>results/<wbr>differential/<wbr>edger/<wbr>regions/<wbr></code> <span>A table of all regions for each comparison, with their nearest genes</span></li></ul>
+<h4>Run it</h4><pre><code>bash run_Snakebite-ATACseq.sh differential</code></pre>
+<p class="single">Or one part of it: <code>differential__edger</code> </p>
+<p class="quiet">The report is <code>Rreports/differential.pdf</code></p>
+</div>
+<div class="scroll"><table><caption class="sr">Tools of the module differential</caption><thead><tr><th>Tool</th><th>Version</th><th>What for</th></tr></thead><tbody><tr><th scope="row"><a href="https://doi.org/10.1093/nar/gkaf018">edgeR</a></th><td class="num">4.10.7</td><td>Tests for differences between groups</td></tr></tbody></table></div>
+</div></details></div></section>
+<section class="wrap"><h2>The whole flow</h2><figure class="chart"><a href="../../img/flow-atacseq.svg"><img src="../../img/flow-atacseq.svg" alt="Flow diagram of ATACseq" loading="lazy" width="673" height="752"></a><figcaption>Reads are trimmed and aligned to the genome, duplicates and unwanted alignments are removed, and the cut sites give tracks and peaks for each sample. The peaks of all samples become shared regions with their counts, the samples of each group are pooled for peaks of their own, and a table judges every sample. The dashed, optional module tests the regions between groups, and each module makes a report. Open the picture to see it in full size.</figcaption></figure></section>
+<section class="wrap halves bite"><div class="prose"><h2>How well is it tested?</h2><p><span class="state state-simulated">Tested on simulated data</span></p><p>The whole pipeline ran with its real containers on simulated ATAC-seq of two tissues, with and without a control, and found the planted open regions, duplicates, mitochondrial reads and the poor sample. MultiQC couldn&#x27;t run on that computer.</p><p>Dry runs of all choices and tests of every function pass. It has not run with real data or on a cluster yet.</p></div>
+<div class="prose"><h2>What it isn't for</h2><ul><li>Single reads. The sizes of the fragments are needed for the checks.</li><li>Footprints of transcription factors and searches for motifs. They are planned, but not there yet.</li><li>Single-cell ATAC-seq.</li></ul></div></section>
+<section class="wrap halves bite"><div class="prose"><h2>Get it</h2><p>The repository isn't public yet. <a href="mailto:daniel.fischer@luke.fi?subject=Access%20to%20Snakebite-ATACseq">Write to us</a> if you'd like to try it early.</p></div>
+<div class="prose"><h2>How to cite it</h2><p>Snakebite-ATACseq, version 0.1.3 (22 December 2026). Not public yet, so please ask us before you cite it.</p><p>Please cite the tools inside too. The <a href="../../pipelines/tools/">list of tools</a> leads to their papers.</p></div></section>
+
+</main>
+<footer class="site">
+  <div class="wrap feet">
+    <div><a class="brand" href="../../"><svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="28.5" y="0.5" width="5.6" height="5.6" rx="1.4" class="head"/><rect x="21.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="0.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="7.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="14.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="21.5" width="5.6" height="5.6" rx="1.4"/><rect x="28.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="21.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="14.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="7.5" y="28.5" width="5.6" height="5.6" rx="1.4"/><rect x="0.5" y="28.5" width="5.6" height="5.6" rx="1.4"/></svg><span>Snakepit</span></a><p>The home of the Snakebite pipelines, Snakekeeper and Snakenest. Developed at the Natural Resources Institute Finland (Luke).</p></div>
+    <nav aria-label="Parts"><a href="../../snakebite/">The standard</a><a href="../../pipelines/">Pipelines</a><a href="../../snakekeeper/">Snakekeeper</a><a href="../../snakenest/">Snakenest</a></nav>
+    <nav aria-label="More"><a href="../../start/">Get started</a><a href="../../faq/">Questions</a><a href="../../slides/">Slides</a><a href="../../roadmap/">Roadmap</a><a href="../../news/">News</a></nav>
+    <nav aria-label="People"><a href="../../about/">About</a><a href="../../about/#contact">Contact</a><a href="https://github.com/fischuu">GitHub</a><a href="../../about/#this-site">This website</a></nav>
+  </div>
+</footer>
+</body>
+</html>

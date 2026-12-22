@@ -1,0 +1,510 @@
+{
+ "id": "atacseq",
+ "repo": "Snakebite-ATACseq",
+ "branch": "main",
+ "version": "0.1.3",
+ "date": "2026-12-22",
+ "licence": null,
+ "changes": [],
+ "name": "ATACseq",
+ "question": "Where is the chromatin of these samples open, and does it differ between groups?",
+ "summary": "From paired ATAC-seq reads to clean alignments, tracks, peaks, regions that all samples share with their counts, a verdict on each library by the standards of ENCODE, and optional tests between groups.",
+ "data": [
+  "ATAC-seq"
+ ],
+ "topics": [
+  "regulation",
+  "data quality"
+ ],
+ "after": [],
+ "about": [
+  "It follows the logic of [nf-core/atacseq](https://github.com/nf-core/atacseq) 2.1.2, re-implemented, with newer defaults where they are better established. Each setting where nf-core differs names its value, so its results can be had back.",
+  "Peaks come from the cut sites of the transposase, and the regions that all samples share are of a fixed width around the strongest summits, so their counts can be compared. Samples are judged by usable pairs, FRiP, TSS enrichment and library complexity, but never removed."
+ ],
+ "highlights": {
+  "Numbers that tell a good library": "NRF, PBC, FRiP and TSS enrichment as ENCODE asks for them, with ataqv and a verdict for each sample.",
+  "Replicates that agree": "groups are pooled, and a peak stays only where the samples show it too.",
+  "Ready to look at": "tracks of each sample and group, and a session of IGV with all of them."
+ },
+ "not_for": [
+  "Single reads. The sizes of the fragments are needed for the checks.",
+  "Footprints of transcription factors and searches for motifs. They are planned, but not there yet.",
+  "Single-cell ATAC-seq."
+ ],
+ "status": {
+  "state": "simulated data",
+  "tested": [
+   "The whole pipeline ran with its real containers on simulated ATAC-seq of two tissues, with and without a control, and found the planted open regions, duplicates, mitochondrial reads and the poor sample. MultiQC couldn't run on that computer.",
+   "Dry runs of all choices and tests of every function pass. It has not run with real data or on a cluster yet."
+  ]
+ },
+ "input": [
+  "Paired short reads of ATAC-seq, one or several lanes for each sample",
+  "A table of the groups of the samples, and their controls if there are any"
+ ],
+ "needs": [
+  "A reference genome as FASTA, and its genes as GTF. A blacklist where one exists (human, mouse, fly, worm)."
+ ],
+ "links": null,
+ "origin": null,
+ "chart": "Reads are trimmed and aligned to the genome, duplicates and unwanted alignments are removed, and the cut sites give tracks and peaks for each sample. The peaks of all samples become shared regions with their counts, the samples of each group are pooled for peaks of their own, and a table judges every sample. The dashed, optional module tests the regions between groups, and each module makes a report",
+ "samples": [
+  "sample_id",
+  "library_id",
+  "forward_filename",
+  "reverse_filename",
+  "forward_adapter",
+  "reverse_adapter"
+ ],
+ "modules": [
+  {
+   "name": "reads",
+   "question": "Are the raw reads all right?",
+   "does": "Links the reads under uniform names, and checks them with FastQC.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "FastQC",
+     "version": "0.13.0",
+     "purpose": "Quality control of the raw reads",
+     "reference": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reads/",
+     "is": "The links, and the report of FastQC next to each"
+    }
+   ],
+   "targets": [
+    "reads__fastqc",
+    "reads__link"
+   ],
+   "steps": 1,
+   "report": true
+  },
+  {
+   "name": "reference",
+   "question": "Do the genome, the genes and the blacklist belong together?",
+   "does": "Indexes the genome, sorts its contigs, makes the start sites of the genes and the regions where reads may count, and finds the effective size of the genome.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Parts of the genome, genes and start sites, regions to keep"
+    },
+    {
+     "name": "khmer",
+     "version": "3.0.0a3",
+     "purpose": "Effective size of the genome, if none is given",
+     "reference": "https://doi.org/10.12688/f1000research.6924.1"
+    },
+    {
+     "name": "bwa-mem2",
+     "version": "2.2.1",
+     "purpose": "Index of the genome for the mapping",
+     "reference": "https://doi.org/10.1109/IPDPS.2019.00041"
+    },
+    {
+     "name": "Bowtie2",
+     "version": "2.5.1",
+     "purpose": "Index of the genome, if bowtie2 maps",
+     "reference": "https://doi.org/10.1038/nmeth.1923"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.25",
+     "purpose": "Index of the genome",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reference/genome/contigs.tsv",
+     "is": "All contigs, and which count as autosomes, sex chromosomes and organelles"
+    },
+    {
+     "path": "results/reference/annotation/tss.bed",
+     "is": "The start sites of the genes"
+    }
+   ],
+   "targets": [
+    "reference__annotation",
+    "reference__bowtie2",
+    "reference__bwa_mem2",
+    "reference__genome",
+    "reference__genome_size",
+    "reference__regions"
+   ],
+   "steps": 7,
+   "report": true
+  },
+  {
+   "name": "preprocess",
+   "question": "How much of the reads can be used?",
+   "does": "Removes adapters and short reads with fastp.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "fastp",
+     "version": "1.4.0",
+     "purpose": "Adapter trimming and filtering of reads",
+     "reference": "https://doi.org/10.1002/imt2.107"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/preprocess/fastp/",
+     "is": "The reports of fastp for each library"
+    }
+   ],
+   "targets": [
+    "preprocess__fastp"
+   ],
+   "steps": 1,
+   "report": true
+  },
+  {
+   "name": "align",
+   "question": "How many clean pairs does each library give, and is it a good library?",
+   "does": "Maps the reads, removes duplicates, organelles, the blacklist and poor alignments, and measures complexity, fragment sizes and TSS enrichment.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "bwa-mem2",
+     "version": "2.2.1",
+     "purpose": "Mapping of the reads",
+     "reference": "https://doi.org/10.1109/IPDPS.2019.00041"
+    },
+    {
+     "name": "Bowtie2",
+     "version": "2.5.1",
+     "purpose": "Mapping of the reads, if chosen",
+     "reference": "https://doi.org/10.1038/nmeth.1923"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.25",
+     "purpose": "Merging, duplicates, filter, statistics",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "ataqv",
+     "version": "1.5.0",
+     "purpose": "Fragment sizes, TSS enrichment and other numbers of ATAC-seq",
+     "reference": "https://doi.org/10.1016/j.cels.2020.02.009"
+    },
+    {
+     "name": "Preseq",
+     "version": "3.2.0",
+     "purpose": "Complexity of the libraries, if chosen",
+     "reference": "https://doi.org/10.1038/nmeth.2375"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/align/filtered/",
+     "is": "The filtered alignments of each sample, which all later steps use"
+    },
+    {
+     "path": "results/align/ataqv/",
+     "is": "Fragment sizes and TSS enrichment of each sample"
+    }
+   ],
+   "targets": [
+    "align__ataqv",
+    "align__bowtie2",
+    "align__bwa_mem2",
+    "align__complexity",
+    "align__filter",
+    "align__samtools"
+   ],
+   "steps": 9,
+   "report": true
+  },
+  {
+   "name": "signal",
+   "question": "How does the openness look along the genome?",
+   "does": "Makes a normalised track of each sample, and profiles around the genes.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "deepTools",
+     "version": "4.1.0",
+     "purpose": "Tracks, profiles around genes, fingerprints",
+     "reference": "https://doi.org/10.1093/nar/gkw257"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/signal/bigwig/",
+     "is": "A track of each sample, for IGV or a genome browser"
+    },
+    {
+     "path": "results/signal/deeptools/",
+     "is": "Profiles around the start sites, heatmap and fingerprints"
+    }
+   ],
+   "targets": [
+    "signal__deeptools"
+   ],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "peaks",
+   "question": "Where is the chromatin of each sample open?",
+   "does": "Calls peaks with MACS3 from the cut sites of the transposase, counts the share of reads in them, and finds their nearest genes.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "MACS3",
+     "version": "3.1.0",
+     "purpose": "Open regions of each sample",
+     "reference": "https://doi.org/10.1186/gb-2008-9-9-r137"
+    },
+    {
+     "name": "BEDTools",
+     "version": "2.31.1",
+     "purpose": "Reads in peaks",
+     "reference": "https://doi.org/10.1093/bioinformatics/btq033"
+    },
+    {
+     "name": "HOMER",
+     "version": "5.1",
+     "purpose": "Nearest genes of the peaks",
+     "reference": "https://doi.org/10.1016/j.molcel.2010.05.004"
+    },
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Tables of the peaks"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/peaks/macs/",
+     "is": "The peaks of each sample"
+    },
+    {
+     "path": "results/peaks/summary/peaks.tsv",
+     "is": "Number, width and FRiP of the peaks of all samples"
+    }
+   ],
+   "targets": [
+    "peaks__frip",
+    "peaks__homer",
+    "peaks__macs",
+    "peaks__summary",
+    "peaks__tags"
+   ],
+   "steps": 5,
+   "report": true
+  },
+  {
+   "name": "consensus",
+   "question": "Which regions do the samples share, and how many reads does each have there?",
+   "does": "Makes regions of a fixed width around the strongest summits of all samples, counts each sample in them, and compares the samples.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Regions of all samples together"
+    },
+    {
+     "name": "Fixed-width regions",
+     "version": "Python 3.12.16",
+     "purpose": "The way of making the regions",
+     "reference": "https://doi.org/10.1126/science.aav1898"
+    },
+    {
+     "name": "featureCounts",
+     "version": "subread 2.1.1",
+     "purpose": "Counts of the samples in the regions, part of Subread",
+     "reference": "https://doi.org/10.1093/bioinformatics/btt656"
+    },
+    {
+     "name": "HOMER",
+     "version": "5.1",
+     "purpose": "Nearest genes of the regions",
+     "reference": "https://doi.org/10.1016/j.molcel.2010.05.004"
+    },
+    {
+     "name": "edgeR",
+     "version": "4.10.7",
+     "purpose": "Normalisation and comparison of the samples",
+     "reference": "https://doi.org/10.1093/nar/gkaf018"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/consensus/featurecounts/counts.tsv",
+     "is": "The read pairs of each sample in each region",
+     "first": true
+    },
+    {
+     "path": "results/consensus/regions/consensus.bed",
+     "is": "The regions"
+    },
+    {
+     "path": "results/consensus/comparison/",
+     "is": "Correlations, principal and independent components of the samples"
+    }
+   ],
+   "targets": [
+    "consensus__comparison",
+    "consensus__featurecounts",
+    "consensus__homer",
+    "consensus__regions"
+   ],
+   "steps": 4,
+   "report": true
+  },
+  {
+   "name": "pooled",
+   "question": "Which peaks do the replicates of a group agree on?",
+   "does": "Calls peaks on the reads of each group together, keeps those that its samples show too, and averages their tracks.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "MACS3",
+     "version": "3.1.0",
+     "purpose": "Open regions of the samples of a group together",
+     "reference": "https://doi.org/10.1186/gb-2008-9-9-r137"
+    },
+    {
+     "name": "deepTools",
+     "version": "4.1.0",
+     "purpose": "Average track of a group",
+     "reference": "https://doi.org/10.1093/nar/gkw257"
+    },
+    {
+     "name": "BEDTools",
+     "version": "2.31.1",
+     "purpose": "Reads in peaks",
+     "reference": "https://doi.org/10.1093/bioinformatics/btq033"
+    },
+    {
+     "name": "HOMER",
+     "version": "5.1",
+     "purpose": "Nearest genes of the peaks",
+     "reference": "https://doi.org/10.1016/j.molcel.2010.05.004"
+    },
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Peaks that the samples show too"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/pooled/macs/",
+     "is": "The peaks of each group"
+    },
+    {
+     "path": "results/pooled/bigwig/",
+     "is": "A track of each group"
+    }
+   ],
+   "targets": [
+    "pooled__deeptools",
+    "pooled__frip",
+    "pooled__homer",
+    "pooled__macs",
+    "pooled__summary"
+   ],
+   "steps": 6,
+   "report": true
+  },
+  {
+   "name": "qc",
+   "question": "Which libraries are good enough?",
+   "does": "Judges each sample by the limits of ENCODE, and collects all tools in MultiQC, the page of ataqv and a session of IGV.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "The table of all samples and the session of IGV"
+    },
+    {
+     "name": "ataqv",
+     "version": "1.5.0",
+     "purpose": "Web page with the numbers of all samples (mkarv)",
+     "reference": "https://doi.org/10.1016/j.cels.2020.02.009"
+    },
+    {
+     "name": "MultiQC",
+     "version": "1.35",
+     "purpose": "Summary of all quality reports",
+     "reference": "https://doi.org/10.1093/bioinformatics/btw354"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/qc/samples/samples.tsv",
+     "is": "The main numbers and a verdict for each sample",
+     "first": true
+    },
+    {
+     "path": "results/qc/igv/igv_session.xml",
+     "is": "A session of IGV with all tracks and peaks"
+    }
+   ],
+   "targets": [
+    "qc__ataqv",
+    "qc__igv",
+    "qc__multiqc",
+    "qc__samples"
+   ],
+   "steps": 4,
+   "report": true
+  },
+  {
+   "name": "differential",
+   "question": "Which regions are more or less open between groups?",
+   "does": "Tests the counts in the consensus regions with edgeR, for the comparisons that you give.",
+   "optional": true,
+   "tools": [
+    {
+     "name": "edgeR",
+     "version": "4.10.7",
+     "purpose": "Tests for differences between groups",
+     "reference": "https://doi.org/10.1093/nar/gkaf018"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/differential/edger/regions/",
+     "is": "A table of all regions for each comparison, with their nearest genes"
+    }
+   ],
+   "targets": [
+    "differential__edger"
+   ],
+   "steps": 1,
+   "report": true
+  }
+ ],
+ "docs": [
+  "01-Overview.md",
+  "02-Installation.md",
+  "03-Setup.md",
+  "04-Usage.md",
+  "10-Troubleshooting.md"
+ ],
+ "run": "run_Snakebite-ATACseq.sh",
+ "has": {
+  "layout": "yes",
+  "containers": "yes",
+  "escalation": "yes",
+  "reports": "yes",
+  "checksums": "yes",
+  "tests": "yes",
+  "docs": "yes",
+  "register": "yes"
+ },
+ "flowchart": "flow-atacseq.svg"
+}
