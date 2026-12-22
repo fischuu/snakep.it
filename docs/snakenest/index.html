@@ -35,7 +35,7 @@
 <header class="wrap page-head head-pic nest">
   <div><h1>Snakenest</h1>
   <p class="lead">Which files did we analyse for that paper, are they still all right, and where is the second copy? Snakenest keeps raw data, the datasets made of them and the results of the pipelines, so that these questions have an answer in five years too.</p>
-  <p class="status-line"><span>Version 0.7.1</span><span>Python 3.9 or newer, nothing else</span><span>New, so far tested with made-up data</span><span>Code not public yet: <a href="mailto:daniel.fischer@luke.fi?subject=Access%20to%20Snakenest">ask for access</a></span></p></div>
+  <p class="status-line"><span>Version 0.7.5</span><span>Python 3.9 or newer, nothing else</span><span>New, so far tested with made-up data</span><span>Code not public yet: <a href="mailto:daniel.fischer@luke.fi?subject=Access%20to%20Snakenest">ask for access</a></span></p></div>
   <figure class="shot"><a href="../img/nest-quality.webp"><img src="../img/slide-quality.webp" alt="The quality of a delivery: a table with a verdict for each cow, the numbers behind it and the reason why one failed" width="1800" height="602"></a><figcaption>A delivery with the verdicts of Snakebite-QC, kept next to the raw data.</figcaption></figure>
 </header>
 
@@ -77,7 +77,7 @@
 <section class="wrap nest">
   <h2>What it takes care of</h2>
   <ul class="does">
-    <li><h3>Deliveries that are complete</h3><p>It compares every file with the provider's checksums. If one is missing or damaged, nothing is registered, and you know which file it is.</p></li>
+    <li><h3>Deliveries that are complete</h3><p>It compares every file with the provider's checksums. If one is missing or damaged, nothing is registered, and you know which file it is. The delivery can be a folder on a computer, or in a bucket of S3 storage.</p></li>
     <li><h3>Samples, not file names</h3><p>It guesses the samples from the names of the files and lets you correct them. Add any columns you like, or paste them from a spreadsheet.</p></li>
     <li><h3>Data that are any good</h3><p>One click sends raw data to <a href="../pipelines/qc/">QC</a>. The verdicts come back, and you see them when you choose samples.</p></li>
     <li><h3>Copies</h3><p>To another disk or server, a network drive, a bucket in S3 storage, Allas, Azure, or whatever else <a href="https://rclone.org">rclone</a> knows. A bucket can be one that everybody can read, for open data. The folder that a delivery came from counts as a copy too, if it stays. It reminds you when one is missing or hasn't been checked for half a year.</p></li>
