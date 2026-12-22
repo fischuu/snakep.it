@@ -2,7 +2,7 @@
  "id": "qc",
  "repo": "Snakebite-QC",
  "branch": "main",
- "version": "0.1.8",
+ "version": "0.1.9",
  "date": "2026-12-22",
  "licence": null,
  "changes": [],
@@ -330,7 +330,7 @@
   "containers": "yes",
   "escalation": "yes",
   "reports": "yes",
-  "checksums": "no",
+  "checksums": "yes",
   "tests": "yes",
   "docs": "yes",
   "register": "yes"
