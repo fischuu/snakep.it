@@ -52,6 +52,11 @@ id = "atacseq"
 repo = "Snakebite-ATACseq"
 private = true
 
+[[pipeline]]
+id = "chipseq"
+repo = "Snakebite-ChIPseq"
+private = true
+
 
 # Pipelines that don't have the shared format, and so can't describe themselves. `plan` says what happens with them.
 # `data` and `topics` take the same words as docs/pipeline.yaml, see there

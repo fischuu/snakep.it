@@ -1,0 +1,576 @@
+{
+ "id": "chipseq",
+ "repo": "Snakebite-ChIPseq",
+ "branch": "main",
+ "version": "0.1.4",
+ "date": "2026-12-22",
+ "licence": null,
+ "changes": [],
+ "name": "ChIPseq",
+ "question": "Where do these proteins or histone marks sit in the genome, how good are the experiments, and do the places differ between groups?",
+ "summary": "From ChIP-seq reads, single or paired, with their controls to clean alignments, tracks, peaks of each sample, peaks that the replicates agree on, consensus peaks of each antibody with their counts, a verdict on each sample by the standards of ENCODE, and optional tests between groups and motifs.",
+ "data": [
+  "ChIP-seq"
+ ],
+ "topics": [
+  "regulation",
+  "data quality"
+ ],
+ "after": [],
+ "about": [
+  "It follows the logic of [nf-core/chipseq](https://github.com/nf-core/chipseq) 2.1.0, re-implemented, and adds what has become standard since then, such as MACS3, the reproducibility of replicates as ENCODE measures it (IDR and the naive overlap), the quality numbers of ENCODE with a verdict for each sample, spike-in normalisation, and the Greenscreen way of removing artefacts for genomes without a blacklist.",
+  "Each IP sample is compared with its control, as narrow or broad peaks by antibody. Several controls of one sample are pooled. Samples are judged by usable reads, complexity (NRF, PBC), strand cross-correlation (NSC, RSC), FRiP and the distance to the control, but never removed."
+ ],
+ "highlights": {
+  "Numbers that tell a good experiment": "NRF, PBC, NSC, RSC, FRiP and fingerprints as ENCODE asks for them, with a verdict for each sample.",
+  "Replicates that agree": "IDR for narrow peaks and the overlap for all, with the rescue and self-consistency ratios, and the conservative and optimal peaks.",
+  "Many kinds of experiments": "single and paired reads, with spike-in or without, with a blacklist or Greenscreen, and a session of IGV with all tracks and peaks."
+ },
+ "not_for": [
+  "CUT&RUN and CUT&Tag. Their background is so low that other peak callers (SEACR) and no controls are the rule. nf-core/cutandrun is made for them.",
+  "ATAC-seq. Snakebite-ATACseq is made for it.",
+  "Single-cell ChIP-seq, and ChIP-exo with its exonuclease ends."
+ ],
+ "status": {
+  "state": "simulated data",
+  "tested": [
+   {
+    "Dry runs of the whole pipeline with single and paired reads, spike-in, Greenscreen and all optional modules pass, and every function has a test that can fail. On simulated reads with planted peaks, differences and a motif, every rule ran with its real container, except MultiQC, and found what was planted": "the peaks, the peaks that one group lacks, and the motif. Nothing ran with real data or on a cluster yet."
+   }
+  ]
+ },
+ "input": [
+  "Short reads of ChIP-seq, single or paired, one or several lanes for each sample",
+  "A table of the samples with their antibody, their control and their group"
+ ],
+ "needs": [
+  "A reference genome as FASTA, and its genes as GTF or GFF. A blacklist where one exists (human, mouse, fly, worm), or two controls or more for Greenscreen. Optionally a spike-in genome and a motif database in MEME format."
+ ],
+ "links": null,
+ "origin": null,
+ "chart": "Reads are trimmed and aligned to the genome, and duplicates and unwanted alignments are removed. Each IP sample gives a track and peaks against its control, and the replicates of each antibody and group are compared for the peaks they agree on. The peaks of each antibody become consensus peaks with their counts, and a table of quality numbers judges every sample. The dashed, optional modules test the consensus peaks between groups and search for motifs around the summits.",
+ "samples": [
+  "sample_id",
+  "library_id",
+  "forward_filename",
+  "reverse_filename",
+  "forward_adapter",
+  "reverse_adapter"
+ ],
+ "modules": [
+  {
+   "name": "reads",
+   "question": "Are the raw reads all right?",
+   "does": "Links the reads under uniform names, and checks them with FastQC.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "FastQC",
+     "version": "0.12.1",
+     "purpose": "Quality control of the raw reads",
+     "reference": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reads/",
+     "is": "The links, and the report of FastQC next to each"
+    }
+   ],
+   "targets": [
+    "reads__fastqc",
+    "reads__link"
+   ],
+   "steps": 2,
+   "report": true
+  },
+  {
+   "name": "reference",
+   "question": "Do the genome, the genes and the blacklist belong together?",
+   "does": "Indexes the genome, with the spike-in genome if there is one, writes the genes as BED, makes the regions where reads may count, and finds the effective size of the genome.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Genome, check of the reference files, genes as BED"
+    },
+    {
+     "name": "gffread",
+     "version": "0.12.9",
+     "purpose": "GFF annotations as GTF",
+     "reference": "https://doi.org/10.12688/f1000research.23297.2"
+    },
+    {
+     "name": "BEDTools",
+     "version": "2.31.1",
+     "purpose": "Regions where reads count",
+     "reference": "https://doi.org/10.1093/bioinformatics/btq033"
+    },
+    {
+     "name": "khmer",
+     "version": "3.0.0a3",
+     "purpose": "Effective size of the genome, if none is given",
+     "reference": "https://doi.org/10.12688/f1000research.6924.1"
+    },
+    {
+     "name": "bwa-mem2",
+     "version": "2.2.1",
+     "purpose": "Index of the genome for the mapping",
+     "reference": "https://doi.org/10.1109/IPDPS.2019.00041"
+    },
+    {
+     "name": "Bowtie2",
+     "version": "2.5.1",
+     "purpose": "Index of the genome, if Bowtie 2 maps",
+     "reference": "https://doi.org/10.1038/nmeth.1923"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.18",
+     "purpose": "Index of the genome",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/reference/genome/check.tsv",
+     "is": "Whether the names of the annotation and the blacklist are those of the genome"
+    },
+    {
+     "path": "results/reference/regions/include.bed",
+     "is": "The regions where reads count"
+    }
+   ],
+   "targets": [
+    "reference__annotation",
+    "reference__bowtie2",
+    "reference__bwa_mem2",
+    "reference__genome",
+    "reference__khmer",
+    "reference__regions"
+   ],
+   "steps": 11,
+   "report": true
+  },
+  {
+   "name": "preprocess",
+   "question": "How much of the reads can be used?",
+   "does": "Removes adapters, poor and short reads with fastp, and checks the result with FastQC.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "fastp",
+     "version": "1.4.0",
+     "purpose": "Adapter trimming and filtering of reads",
+     "reference": "https://doi.org/10.1002/imt2.107"
+    },
+    {
+     "name": "FastQC",
+     "version": "0.12.1",
+     "purpose": "Quality control of the trimmed reads",
+     "reference": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/preprocess/fastp/",
+     "is": "The reports of fastp for each library"
+    }
+   ],
+   "targets": [
+    "preprocess__fastp",
+    "preprocess__fastqc"
+   ],
+   "steps": 2,
+   "report": true
+  },
+  {
+   "name": "align",
+   "question": "How many clean reads does each sample give?",
+   "does": "Maps the reads with bwa-mem2 or Bowtie 2, merges the lanes, marks duplicates, and keeps the reads that the filter of nf-core/chipseq keeps. Counts the spike-in reads, and pools the controls of a sample.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "bwa-mem2",
+     "version": "2.2.1",
+     "purpose": "Mapping of the reads",
+     "reference": "https://doi.org/10.1109/IPDPS.2019.00041"
+    },
+    {
+     "name": "Bowtie2",
+     "version": "2.5.1",
+     "purpose": "Mapping of the reads, if chosen",
+     "reference": "https://doi.org/10.1038/nmeth.1923"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.18",
+     "purpose": "Merging, duplicates, filter, statistics, pooled controls",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "MACS3",
+     "version": "3.0.5",
+     "purpose": "Peaks of the controls for Greenscreen, if chosen",
+     "reference": "https://doi.org/10.1186/gb-2008-9-9-r137"
+    },
+    {
+     "name": "Greenscreen",
+     "version": "Python 3.12.16",
+     "purpose": "Regions that the controls show as peaks, if chosen",
+     "reference": "https://doi.org/10.1093/plcell/koac282"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/align/filtered/",
+     "is": "The filtered alignments of each sample, which all later steps use, with the reads after each step of the filter"
+    },
+    {
+     "path": "results/align/spikein/factors.tsv",
+     "is": "The spike-in reads and the factor of each sample, if there is a spike-in"
+    }
+   ],
+   "targets": [
+    "align__bowtie2",
+    "align__bwa_mem2",
+    "align__greenscreen",
+    "align__samtools",
+    "align__spikein"
+   ],
+   "steps": 13,
+   "report": true
+  },
+  {
+   "name": "signal",
+   "question": "How does the signal look along the genome?",
+   "does": "Makes a track of each sample per million reads, as nf-core does, one in counts per million of deepTools, and profiles over the genes.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "BEDTools",
+     "version": "2.31.1",
+     "purpose": "Depth along the genome, per million reads",
+     "reference": "https://doi.org/10.1093/bioinformatics/btq033"
+    },
+    {
+     "name": "bedGraphToBigWig",
+     "version": "482",
+     "purpose": "Tracks as bigWig",
+     "reference": "https://doi.org/10.1093/bioinformatics/btq351"
+    },
+    {
+     "name": "deepTools",
+     "version": "3.5.5",
+     "purpose": "Profiles over genes, coverage per million",
+     "reference": "https://doi.org/10.1093/nar/gkw257"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/signal/bigwig/",
+     "is": "A track of each sample, for IGV or a genome browser"
+    },
+    {
+     "path": "results/signal/deeptools/",
+     "is": "Profiles and heatmaps over the genes and around their starts"
+    }
+   ],
+   "targets": [
+    "signal__bedtools",
+    "signal__deeptools",
+    "signal__ucsc"
+   ],
+   "steps": 7,
+   "report": true
+  },
+  {
+   "name": "peaks",
+   "question": "Where does the protein or mark of each sample sit, and do the replicates agree?",
+   "does": "Calls peaks of each IP sample against its control with MACS3, counts the reads in them, finds their nearest genes, and compares the replicates by IDR and their overlap.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "MACS3",
+     "version": "3.0.5",
+     "purpose": "Peaks of each IP sample, relaxed peaks for IDR, fold enrichment",
+     "reference": "https://doi.org/10.1186/gb-2008-9-9-r137"
+    },
+    {
+     "name": "BEDTools",
+     "version": "2.31.1",
+     "purpose": "Reads in peaks (FRiP)",
+     "reference": "https://doi.org/10.1093/bioinformatics/btq033"
+    },
+    {
+     "name": "HOMER",
+     "version": "4.11",
+     "purpose": "Nearest genes of the peaks",
+     "reference": "https://doi.org/10.1016/j.molcel.2010.05.004"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.18",
+     "purpose": "Pooled replicates and their random halves",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "IDR",
+     "version": "2.0.4.2",
+     "purpose": "Peaks that two replicates share",
+     "reference": "https://doi.org/10.1214/11-AOAS466"
+    },
+    {
+     "name": "ENCODE",
+     "version": "Python 3.12.16",
+     "purpose": "Naive overlap, rescue and self-consistency ratios",
+     "reference": "https://doi.org/10.1101/gr.136184.111"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/peaks/summary/peaks.tsv",
+     "is": "Number, width, FRiP and kind of place of the peaks of all IP samples",
+     "first": true
+    },
+    {
+     "path": "results/peaks/macs3/",
+     "is": "The peaks of each IP sample"
+    },
+    {
+     "path": "results/peaks/replicates/reproducible/",
+     "is": "The peaks that the replicates agree on, and the ratios of ENCODE"
+    }
+   ],
+   "targets": [
+    "peaks__frip",
+    "peaks__homer",
+    "peaks__idr",
+    "peaks__macs3",
+    "peaks__overlap",
+    "peaks__replicates",
+    "peaks__summary",
+    "peaks__ucsc"
+   ],
+   "steps": 13,
+   "report": true
+  },
+  {
+   "name": "consensus",
+   "question": "Which peaks do the samples of an antibody share, and how many reads does each have there?",
+   "does": "Merges the peaks of all samples of an antibody, counts each sample in them, finds their nearest genes and compares the samples with DESeq2.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Python",
+     "version": "3.12.16",
+     "purpose": "Consensus peaks of each antibody, as nf-core/chipseq makes them"
+    },
+    {
+     "name": "featureCounts",
+     "version": "subread 2.1.1",
+     "purpose": "Reads of the samples in the consensus peaks, part of Subread",
+     "reference": "https://doi.org/10.1093/bioinformatics/btt656"
+    },
+    {
+     "name": "HOMER",
+     "version": "4.11",
+     "purpose": "Nearest genes of the consensus peaks",
+     "reference": "https://doi.org/10.1016/j.molcel.2010.05.004"
+    },
+    {
+     "name": "DESeq2",
+     "version": "1.50.2",
+     "purpose": "Transformation of the counts for PCA and distances",
+     "reference": "https://doi.org/10.1186/s13059-014-0550-8"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/consensus/featurecounts/",
+     "is": "The reads of each sample in each consensus peak"
+    },
+    {
+     "path": "results/consensus/peaks/",
+     "is": "The consensus peaks, and which samples have each"
+    },
+    {
+     "path": "results/consensus/deseq2/",
+     "is": "PCA and distances of the samples"
+    }
+   ],
+   "targets": [
+    "consensus__deseq2",
+    "consensus__featurecounts",
+    "consensus__homer",
+    "consensus__peaks"
+   ],
+   "steps": 4,
+   "report": true
+  },
+  {
+   "name": "qc",
+   "question": "Which experiments are good enough?",
+   "does": "Measures complexity, cross-correlation, fingerprints and the correlation of the samples, judges each sample by the limits of ENCODE, and collects all tools in MultiQC and a session of IGV.",
+   "optional": false,
+   "tools": [
+    {
+     "name": "Preseq",
+     "version": "3.2.0",
+     "purpose": "Complexity curves of the libraries",
+     "reference": "https://doi.org/10.1038/nmeth.2375"
+    },
+    {
+     "name": "SAMtools",
+     "version": "1.18",
+     "purpose": "NRF, PBC1 and PBC2 of ENCODE",
+     "reference": "https://doi.org/10.1093/gigascience/giab008"
+    },
+    {
+     "name": "Picard",
+     "version": "gatk 4.6.2.0",
+     "purpose": "Numbers of the alignments, part of GATK",
+     "reference": "https://broadinstitute.github.io/picard/"
+    },
+    {
+     "name": "phantompeakqualtools",
+     "version": "1.2.2",
+     "purpose": "Cross-correlation: NSC, RSC, fragment length",
+     "reference": "https://doi.org/10.1038/nbt.1508"
+    },
+    {
+     "name": "deepTools",
+     "version": "3.5.5",
+     "purpose": "Fingerprints, correlation and PCA of the samples",
+     "reference": "https://doi.org/10.1093/nar/gkw257"
+    },
+    {
+     "name": "ENCODE",
+     "version": "Python 3.12.16",
+     "purpose": "Verdict on each sample by its limits, session of IGV",
+     "reference": "https://doi.org/10.1101/gr.136184.111"
+    },
+    {
+     "name": "MultiQC",
+     "version": "1.35",
+     "purpose": "Summary of all quality reports",
+     "reference": "https://doi.org/10.1093/bioinformatics/btw354"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/qc/samples/samples.tsv",
+     "is": "The main numbers and a verdict for each sample",
+     "first": true
+    },
+    {
+     "path": "results/qc/multiqc/multiqc_report.html",
+     "is": "All quality reports on one page"
+    },
+    {
+     "path": "results/qc/igv/igv_session.xml",
+     "is": "A session of IGV with all tracks and peaks"
+    }
+   ],
+   "targets": [
+    "qc__complexity",
+    "qc__deeptools",
+    "qc__igv",
+    "qc__multiqc",
+    "qc__picard",
+    "qc__preseq",
+    "qc__samples",
+    "qc__spp"
+   ],
+   "steps": 9,
+   "report": true
+  },
+  {
+   "name": "differential",
+   "question": "Which peaks have more or fewer reads between groups?",
+   "does": "Tests the counts in the consensus peaks with edgeR, normalised by the peaks, the library or the spike-in, for the comparisons that you give.",
+   "optional": true,
+   "tools": [
+    {
+     "name": "edgeR",
+     "version": "4.10.7",
+     "purpose": "Tests for differences between groups",
+     "reference": "https://doi.org/10.1093/nar/gkaf018"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/differential/edger/",
+     "is": "A table of all consensus peaks for each comparison, with their nearest genes"
+    }
+   ],
+   "targets": [
+    "differential__edger"
+   ],
+   "steps": 1,
+   "report": true
+  },
+  {
+   "name": "motifs",
+   "question": "Which sequence motifs are around the summits?",
+   "does": "Takes the sequences around the summits of the strongest peaks, finds new motifs with STREME and known ones with SEA.",
+   "optional": true,
+   "tools": [
+    {
+     "name": "BEDTools",
+     "version": "2.31.1",
+     "purpose": "Sequences around the summits",
+     "reference": "https://doi.org/10.1093/bioinformatics/btq033"
+    },
+    {
+     "name": "STREME",
+     "version": "meme 5.5.9",
+     "purpose": "New motifs, part of the MEME Suite",
+     "reference": "https://doi.org/10.1093/bioinformatics/btab203"
+    },
+    {
+     "name": "SEA",
+     "version": "meme 5.5.9",
+     "purpose": "Known motifs, part of the MEME Suite",
+     "reference": "https://doi.org/10.1101/2021.08.23.457422"
+    }
+   ],
+   "results": [
+    {
+     "path": "results/motifs/streme/",
+     "is": "The new motifs of each IP sample"
+    },
+    {
+     "path": "results/motifs/sea/",
+     "is": "The known motifs of each IP sample, if a database is given"
+    }
+   ],
+   "targets": [
+    "motifs__bedtools",
+    "motifs__meme"
+   ],
+   "steps": 3,
+   "report": true
+  }
+ ],
+ "docs": [
+  "01-Overview.md",
+  "02-Installation.md",
+  "03-Setup.md",
+  "04-Usage.md",
+  "10-Troubleshooting.md"
+ ],
+ "run": "run_Snakebite-ChIPseq.sh",
+ "has": {
+  "layout": "yes",
+  "containers": "yes",
+  "escalation": "yes",
+  "reports": "yes",
+  "checksums": "yes",
+  "tests": "yes",
+  "docs": "yes",
+  "register": "yes"
+ },
+ "flowchart": "flow-chipseq.svg"
+}
