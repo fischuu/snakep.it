@@ -43,7 +43,7 @@ description: Keeps raw sequencing data, datasets and results in plain folders, w
 <section class="wrap nest">
   <h2>What it takes care of</h2>
   <ul class="does">
-    <li><h3>Deliveries that are complete</h3><p>It compares every file with the provider's checksums. If one is missing or damaged, nothing is registered, and you know which file it is.</p></li>
+    <li><h3>Deliveries that are complete</h3><p>It compares every file with the provider's checksums. If one is missing or damaged, nothing is registered, and you know which file it is. The delivery can be a folder on a computer, or in a bucket of S3 storage.</p></li>
     <li><h3>Samples, not file names</h3><p>It guesses the samples from the names of the files and lets you correct them. Add any columns you like, or paste them from a spreadsheet.</p></li>
     <li><h3>Data that are any good</h3><p>One click sends raw data to <a href="/pipelines/qc/">QC</a>. The verdicts come back, and you see them when you choose samples.</p></li>
     <li><h3>Copies</h3><p>To another disk or server, a network drive, a bucket in S3 storage, Allas, Azure, or whatever else <a href="https://rclone.org">rclone</a> knows. A bucket can be one that everybody can read, for open data. The folder that a delivery came from counts as a copy too, if it stays. It reminds you when one is missing or hasn't been checked for half a year.</p></li>
