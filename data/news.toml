@@ -1,6 +1,14 @@
 # News, the newest first. `id` is the address of a post (news/#id). Texts are HTML.
 
 [[post]]
+id = "snakekeeper-0-13"
+date = "23 December 2026"
+title = "Snakekeeper 0.13: when the projects become many"
+text = """<p>The Projects page can now be searched, sorted by last run, name or progress, and grouped by status, pipeline, server or label. Grouped by status, what needs attention comes first. A list with one line per project takes the place of the cards, if you like. The browser remembers your choice.</p>
+<p>Labels are your own words for what belongs together, such as a study with projects of several pipelines. Finished projects can go to an archive at the bottom of the page, where Snakekeeper looks at them only once a day. Nothing is deleted, and a project comes back when a run of it starts.
+It was tried with made-up projects on a laptop. <a href="/snakekeeper/">More about Snakekeeper</a></p>"""
+
+[[post]]
 id = "snakenest-0-7"
 date = "22 December 2026"
 title = "Snakenest 0.7: copies to S3 storage, with keys or public"
