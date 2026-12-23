@@ -2,10 +2,14 @@
  "id": "metag",
  "repo": "Snakebite-Holoruminant-MetaG",
  "branch": "main",
- "version": "0.9.1",
+ "version": "0.9.2",
  "date": "2026-12-23",
  "licence": null,
  "changes": [
+  {
+   "version": "0.9.2",
+   "text": "A second demo, kombucha, and the first one is now called rumen. demo/kombucha/ names six kombucha metagenomes (ENA study PRJNA833075, runs SRR19040798, SRR19040808, SRR19040832, SRR19040843, SRR19040847 and SRR19040851 …"
+  },
   {
    "version": "0.9.1",
    "text": "New: a demo run. demo/ names a fixed public dataset that goes through the whole pipeline: three cow rumen metagenomes of the Ruminomics project (ENA study PRJEB21508, runs ERR2019410, ERR2019412 and ERR2019415), with …"
