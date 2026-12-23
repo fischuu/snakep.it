@@ -1,6 +1,14 @@
 # News, the newest first. `id` is the address of a post (news/#id). Texts are HTML.
 
 [[post]]
+id = "snakekeeper-0-14"
+date = "23 December 2026"
+title = "Snakekeeper 0.14: tidy up old versions of pipelines"
+text = """<p>Every update of a pipeline gets a folder of its own on the cluster, and with time these become many. Snakekeeper can delete them now, one by one or all old ones that no project uses. A version stays if one of your projects uses it, or if a run is still going with it. The page asks first, and names files in the folder that didn't come with the pipeline. It can't know of projects of other people, so ask them if you share the folder.</p>
+<p>The Pipelines page can also be searched, sorted, grouped and shown as a list, like the Projects page.
+It was tried with made-up pipelines on a laptop, not yet on a cluster. <a href="/snakekeeper/">More about Snakekeeper</a></p>"""
+
+[[post]]
 id = "snakekeeper-0-13"
 date = "23 December 2026"
 title = "Snakekeeper 0.13: when the projects become many"
