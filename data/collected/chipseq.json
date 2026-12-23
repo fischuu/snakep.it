@@ -2,7 +2,7 @@
  "id": "chipseq",
  "repo": "Snakebite-ChIPseq",
  "branch": "main",
- "version": "0.1.4",
+ "version": "0.1.5",
  "date": "2026-12-22",
  "licence": null,
  "changes": [],
@@ -46,7 +46,9 @@
  "needs": [
   "A reference genome as FASTA, and its genes as GTF or GFF. A blacklist where one exists (human, mouse, fly, worm), or two controls or more for Greenscreen. Optionally a spike-in genome and a motif database in MEME format."
  ],
- "links": null,
+ "links": {
+  "Demo run with public data": "demo/README.md"
+ },
  "origin": null,
  "chart": "Reads are trimmed and aligned to the genome, and duplicates and unwanted alignments are removed. Each IP sample gives a track and peaks against its control, and the replicates of each antibody and group are compared for the peaks they agree on. The peaks of each antibody become consensus peaks with their counts, and a table of quality numbers judges every sample. The dashed, optional modules test the consensus peaks between groups and search for motifs around the summits.",
  "samples": [

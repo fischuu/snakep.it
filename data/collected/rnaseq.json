@@ -2,10 +2,14 @@
  "id": "rnaseq",
  "repo": "Snakebite-RNAseq",
  "branch": "master",
- "version": "2.0.3",
+ "version": "2.0.4",
  "date": "2026-12-21",
  "licence": null,
  "changes": [
+  {
+   "version": "2.0.4",
+   "text": "New: a demo run. demo/ names a fixed public dataset that goes through the whole pipeline: stranded RNA-seq of baker's yeast in chemostats with and without oxygen, three biological replicates each (ENA study PRJNA531619 …"
+  },
   {
    "version": "2.0.3",
    "text": "As in Snakebite-Holoruminant-MetaG 0.8.0: a new resource set tiny (60 minutes, 2000 MB, one CPU) for steps that take seconds, and the start stops with a clear message when escalation.yaml names a resource set that …"
@@ -13,10 +17,6 @@
   {
    "version": "2.0.2",
    "text": "The profile Roihu sets max-checksum-file-size: 0, as in Snakebite-Holoruminant-MetaG 0.7.1."
-  },
-  {
-   "version": "2.0.1",
-   "text": "The pipeline is new, in the shared layout of the Snakebite pipelines (Snakebite-Holoruminant-MetaG 0.7.0) and with the tools that are best practice in 2026."
   }
  ],
  "name": "RNAseq",
@@ -61,7 +61,9 @@
   "Memory of about 10 times the size of the genome for the mapping, so 30 GB for a mammal.",
   "For the tests, the groups of the samples, with 5 or more in each if possible. Sequences to remove, such as ribosomal RNA, are optional."
  ],
- "links": null,
+ "links": {
+  "Demo run with public data": "demo/README.md"
+ },
  "origin": [
   "Version 2 is a new implementation of the earlier pipeline in this repository, with STAR, StringTie and featureCounts as before and other tools around them.",
   "Layout, resource escalation and report code come from [MetaG](https://github.com/fischuu/Snakebite-Holoruminant-MetaG), and so does MetaG's history, which is told there. Several settings follow [nf-core/rnaseq](https://nf-co.re/rnaseq)."

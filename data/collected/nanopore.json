@@ -2,7 +2,7 @@
  "id": "nanopore",
  "repo": "Snakebite-Nanopore",
  "branch": "main",
- "version": "0.1.3",
+ "version": "0.1.4",
  "date": "2026-12-22",
  "licence": null,
  "changes": [],
@@ -52,7 +52,9 @@
   "For cDNA and direct RNA, the annotation of its genes as GTF",
   "For tests between groups, a table of the groups of the samples"
  ],
- "links": null,
+ "links": {
+  "Demo run with public data": "demo/README.md"
+ },
  "origin": null,
  "chart": "The basecalled reads, BAM files of Dorado or FASTQ, are separated by barcode with Dorado if a run mixed them, shown dashed as only some runs need it. They are written as FASTQ with all their tags and looked at with NanoPlot, and their tags decide whether minimap2 copies them into the alignments. chopper filters the reads by length, quality and the control strand of the kit without cutting them, minimap2 maps each library to the genome that the module reference prepared, and the libraries are merged per sample. For DNA, Clair3 or DeepVariant call small variants, GLnexus genotypes all samples together, and WhatsHap phases them if asked to; Sniffles and cuteSV find structural variants. For RNA, bambu or StringTie find known and new transcripts, gffcompare compares them with the genes, and bambu counts genes and transcripts; with groups, edgeR tests genes, transcripts and the usage of transcripts, in the dashed module. modkit summarises the modified bases of DNA and direct RNA and compares groups, and direct RNA also gets the lengths of its poly(A) tails. Steps shown yellow need groups. A table judges each sample with PASS or WARN, MultiQC gathers the checks, and each module has its report.",
  "samples": [

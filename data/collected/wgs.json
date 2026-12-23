@@ -2,7 +2,7 @@
  "id": "wgs",
  "repo": "Snakebite-WGS",
  "branch": "main",
- "version": "0.4.5",
+ "version": "0.4.6",
  "date": "2026-12-21",
  "licence": null,
  "changes": [],
@@ -48,7 +48,9 @@
   "For the effect on genes, the annotation of the genome (GFF3). Known variants and a pedigree are optional, and make more checks possible.",
   "Memory of about 28 times the size of the genome, once, for the index of the mapper."
  ],
- "links": null,
+ "links": {
+  "Demo run with public data": "demo/README.md"
+ },
  "origin": [
   "A new implementation of [Pipeline-WGS-VariantCalling](https://github.com/fischuu/Pipeline-WGS-VariantCalling), with other tools in most steps. Its predecessor is public, and follows the guidelines of the 1000 Bull Genomes.",
   "Layout, resource escalation and report code come from [MetaG](https://github.com/fischuu/Snakebite-Holoruminant-MetaG), and so does MetaG's history, which is told there."

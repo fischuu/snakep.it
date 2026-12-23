@@ -2,7 +2,7 @@
  "id": "amplicon",
  "repo": "Snakebite-Amplicon",
  "branch": "main",
- "version": "0.1.2",
+ "version": "0.1.3",
  "date": "2026-12-22",
  "licence": null,
  "changes": [],
@@ -43,7 +43,9 @@
   "A taxonomy database in the format of DADA2, such as SILVA, GTDB or UNITE. The pipeline has no default.",
   "The sequences of the primers."
  ],
- "links": null,
+ "links": {
+  "Demo run with public data": "demo/README.md"
+ },
  "origin": null,
  "chart": "The primers are cut from the reads, and DADA2 learns the errors of each sequencing run and finds the exact sequence variants (ASVs) and their chimeras. Curate can join similar ASVs, shown yellow and dashed as it is optional, and removes further chimeras, ASVs of other kingdoms, wrong lengths and frames, and contaminants found from the blanks. Classify names the taxa of the ASVs with DADA2 and SINTAX against databases cut to the amplicon. Community keeps the samples and makes the tables, the bar plots and the check of the mock; diversity, differential and the optional, dashed PICRUSt2 start from it, and each module has its report.",
  "samples": [

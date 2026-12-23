@@ -2,7 +2,7 @@
  "id": "atacseq",
  "repo": "Snakebite-ATACseq",
  "branch": "main",
- "version": "0.1.3",
+ "version": "0.1.4",
  "date": "2026-12-22",
  "licence": null,
  "changes": [],
@@ -45,7 +45,9 @@
  "needs": [
   "A reference genome as FASTA, and its genes as GTF. A blacklist where one exists (human, mouse, fly, worm)."
  ],
- "links": null,
+ "links": {
+  "Demo run with public data": "demo/README.md"
+ },
  "origin": null,
  "chart": "Reads are trimmed and aligned to the genome, duplicates and unwanted alignments are removed, and the cut sites give tracks and peaks for each sample. The peaks of all samples become shared regions with their counts, the samples of each group are pooled for peaks of their own, and a table judges every sample. The dashed, optional module tests the regions between groups, and each module makes a report",
  "samples": [

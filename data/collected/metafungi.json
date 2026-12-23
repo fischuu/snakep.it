@@ -2,7 +2,7 @@
  "id": "metafungi",
  "repo": "Snakebite-MetaFungi",
  "branch": "main",
- "version": "0.1.20",
+ "version": "0.1.21",
  "date": "2026-12-21",
  "licence": null,
  "changes": [],
@@ -47,7 +47,9 @@
  "needs": [
   "Databases of about 800 GB. The two for Kraken 2 are the largest, one for the reads and one for the contigs."
  ],
- "links": null,
+ "links": {
+  "Demo run with public data": "demo/README.md"
+ },
  "origin": [
   "Built on the layout and the shared parts of [MetaG](https://github.com/fischuu/Snakebite-Holoruminant-MetaG), and so MetaG's history is part of its own. It is told there."
  ],

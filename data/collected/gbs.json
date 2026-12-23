@@ -2,10 +2,14 @@
  "id": "gbs",
  "repo": "Snakebite-GBS",
  "branch": "main",
- "version": "0.24.3",
+ "version": "0.24.4",
  "date": "2026-12-21",
  "licence": "GNU GENERAL PUBLIC LICENSE, Version 2, June 1991",
  "changes": [
+  {
+   "version": "0.24.4",
+   "text": "New: a demo run. demo/ names a fixed public dataset that goes through the whole pipeline: GBS libraries of 15 farmed European whitefish, five families with dam, sire and one offspring each (ENA study PRJEB66491, runs …"
+  },
   {
    "version": "0.24.3",
    "text": "As in Snakebite-Holoruminant-MetaG 0.8.0: a new resource set tiny (60 minutes, 2000 MB, one CPU) for steps that take seconds, and the start stops with a clear message when escalation.yaml names a resource set that …"
@@ -13,10 +17,6 @@
   {
    "version": "0.24.2",
    "text": "The profiles Roihu and Migale set max-checksum-file-size: 0, as in Snakebite-Holoruminant-MetaG 0.7.1."
-  },
-  {
-   "version": "0.24.1",
-   "text": "The pipeline has the shared layout of the Snakebite pipelines now, taken from Snakebite-Holoruminant-MetaG 0.7.0."
   }
  ],
  "name": "GBS",
@@ -58,7 +58,9 @@
   "The recognition sites of both enzymes.",
   "A reference genome is optional. The mock reference and the variants of an earlier project are too."
  ],
- "links": null,
+ "links": {
+  "Demo run with public data": "demo/README.md"
+ },
  "origin": [
   "It extends [GBS-SNP-CROP](https://github.com/halelab/GBS-SNP-CROP) of Melo and colleagues, whose scripts call the variants.",
   "Layout, resource escalation and report code come from [MetaG](https://github.com/fischuu/Snakebite-Holoruminant-MetaG), and so does MetaG's history, which is told there."
