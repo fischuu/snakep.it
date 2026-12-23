@@ -2,10 +2,14 @@
  "id": "rnaseq",
  "repo": "Snakebite-RNAseq",
  "branch": "master",
- "version": "2.0.4",
+ "version": "2.0.5",
  "date": "2026-12-23",
  "licence": null,
  "changes": [
+  {
+   "version": "2.0.5",
+   "text": "New: the demo can be set up with one button in Snakekeeper, which also downloads what is needed and starts the run."
+  },
   {
    "version": "2.0.4",
    "text": "New: a demo run. demo/ names a fixed public dataset that goes through the whole pipeline: stranded RNA-seq of baker's yeast in chemostats with and without oxygen, three biological replicates each (ENA study PRJNA531619 …"
@@ -13,10 +17,6 @@
   {
    "version": "2.0.3",
    "text": "As in Snakebite-Holoruminant-MetaG 0.8.0: a new resource set tiny (60 minutes, 2000 MB, one CPU) for steps that take seconds, and the start stops with a clear message when escalation.yaml names a resource set that …"
-  },
-  {
-   "version": "2.0.2",
-   "text": "The profile Roihu sets max-checksum-file-size: 0, as in Snakebite-Holoruminant-MetaG 0.7.1."
   }
  ],
  "name": "RNAseq",

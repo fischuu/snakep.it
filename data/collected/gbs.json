@@ -2,10 +2,14 @@
  "id": "gbs",
  "repo": "Snakebite-GBS",
  "branch": "main",
- "version": "0.24.4",
+ "version": "0.24.5",
  "date": "2026-12-23",
  "licence": "GNU GENERAL PUBLIC LICENSE, Version 2, June 1991",
  "changes": [
+  {
+   "version": "0.24.5",
+   "text": "New: the demo can be set up with one button in Snakekeeper, which also downloads what is needed and starts the run."
+  },
   {
    "version": "0.24.4",
    "text": "New: a demo run. demo/ names a fixed public dataset that goes through the whole pipeline: GBS libraries of 15 farmed European whitefish, five families with dam, sire and one offspring each (ENA study PRJEB66491, runs …"
@@ -13,10 +17,6 @@
   {
    "version": "0.24.3",
    "text": "As in Snakebite-Holoruminant-MetaG 0.8.0: a new resource set tiny (60 minutes, 2000 MB, one CPU) for steps that take seconds, and the start stops with a clear message when escalation.yaml names a resource set that …"
-  },
-  {
-   "version": "0.24.2",
-   "text": "The profiles Roihu and Migale set max-checksum-file-size: 0, as in Snakebite-Holoruminant-MetaG 0.7.1."
   }
  ],
  "name": "GBS",

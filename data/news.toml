@@ -1,6 +1,14 @@
 # News, the newest first. `id` is the address of a post (news/#id). Texts are HTML.
 
 [[post]]
+id = "snakekeeper-0-15"
+date = "23 December 2026"
+title = "Snakekeeper 0.15: a demo with one button"
+text = """<p>Each pipeline has a button Demo now. It pulls the pipeline if the server doesn't have it yet, makes a project with public data and settings that are prepared for them, and lets the server download the data and the databases. When everything is there, the run starts. You choose what to run first: the page says how much each choice downloads. Databases can go to a folder that several projects share, so nothing is downloaded twice.</p>
+<p>The downloads go on when you close your laptop, and continue in the middle of a file after an interruption. The demo of MetaFungi works on the finished demo of MetaG with the same name.
+The way from the button to the first jobs was tried with the real data of the Amplicon demo on a small SLURM test cluster, where a stand-in took the place of the containers. No demo has run on a real cluster yet. <a href="/snakekeeper/">More about Snakekeeper</a></p>"""
+
+[[post]]
 id = "snakekeeper-0-14"
 date = "23 December 2026"
 title = "Snakekeeper 0.14: tidy up old versions of pipelines"
