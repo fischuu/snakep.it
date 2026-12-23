@@ -55,7 +55,7 @@ description: A web page on your own computer that pulls Snakemake pipelines to a
     <h2>What it does to the cluster</h2>
     <p>Very little. Nothing is installed there, and nothing keeps running there for it. It uses the <code>ssh</code> that you have, with your key, and never asks for a password.</p>
     <p>To watch a project it only reads: Snakemake's logs, <code>squeue</code> and <code>sacct</code>. It writes to two places, and only when you click for it: the folder of the pipelines, and <code>config/</code> in your project. The files it changes there are copied to a backup first.</p>
-    <p>The page itself is only on your computer, at <code>127.0.0.1</code>, and can't be reached from the network. It needs a key, which the address that Snakekeeper opens holds, so other users of the same computer can't use it either. Nothing is sent to anybody but your own servers.</p>
+    <p>The page itself is only on your computer, at <code>127.0.0.1</code>, and can't be reached from the network. It needs a key, which the address that Snakekeeper opens holds, so other users of the same computer can't use it either. Nothing about you, your projects or your data is sent to anybody but your own servers. The one other thing that Snakekeeper asks for, once a day at most, is how many stars the public pipelines have on GitHub.</p>
     <h3>Also for workflows that aren't Snakebite</h3>
     <p>Point it at any folder in which Snakemake 9 has run with the SLURM plugin, and it shows the runs. Pulling, setting up and starting are for pipelines that follow <a href="/snakebite/">the standard</a>, as that tells it where everything is.</p>
   </div>

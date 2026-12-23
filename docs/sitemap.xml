@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>http://snakep.it/about/</loc><lastmod>2026-12-21</lastmod></url>
-<url><loc>http://snakep.it/faq/</loc><lastmod>2026-12-21</lastmod></url>
+<url><loc>http://snakep.it/faq/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>http://snakep.it/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>http://snakep.it/news/</loc><lastmod>2026-12-20</lastmod></url>
 <url><loc>http://snakep.it/pipelines/</loc><lastmod>2026-12-20</lastmod></url>
@@ -25,6 +25,6 @@
 <url><loc>http://snakep.it/pipelines/mirna/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>http://snakep.it/slides/intro/</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>http://snakep.it/slides/standard/</loc><lastmod>2026-12-22</lastmod></url>
-<url><loc>http://snakep.it/slides/snakekeeper/</loc><lastmod>2026-12-20</lastmod></url>
+<url><loc>http://snakep.it/slides/snakekeeper/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>http://snakep.it/slides/snakenest/</loc><lastmod>2026-12-20</lastmod></url>
 </urlset>
