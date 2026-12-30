@@ -28,7 +28,7 @@
  ],
  "after": [],
  "about": [
-  "MetaG looks at a metagenome in three ways, and you can stop after any of them. It is also the reference for the format of all Snakebite pipelines.",
+  "MetaG looks at a metagenome in three ways, and you can stop after any of them.",
   "Host reads are removed first, one host genome after the other, so you can see how much each of them took."
  ],
  "highlights": {

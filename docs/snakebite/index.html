@@ -45,7 +45,7 @@
   <div class="prose">
     <h2>Why a standard?</h2>
     <p>Pipelines grow in projects. Each has its own folders, its own way to ask for memory and its own names for the same step, and after two years only its author can run it. With five of them, every bug has to be fixed five times, in five different ways.</p>
-    <p>Snakebite turns this around. The format is decided once, in <a href="../pipelines/metag/">MetaG</a>, and the other pipelines follow. Things that have nothing to do with biology, such as retries, reports, checksums or temporary folders, are solved once for all.
+    <p>Snakebite turns this around. The format is decided once, as a standard, and every pipeline follows it. Things that have nothing to do with biology, such as retries, reports, checksums or temporary folders, are solved once for all.
     And because all of them look the same from the outside, a tool like <a href="../snakekeeper/">Snakekeeper</a> can set up and run any of them without knowing a single one by name.</p>
   </div>
   <div class="note"><p><strong>What you need</strong></p><p>Snakemake 9, Apptainer or Singularity, and a Linux server or cluster. The settings that come with the pipelines are for SLURM, and fit CSC's Roihu. For another cluster you change one file with the sizes of jobs and one profile.</p></div>
@@ -129,7 +129,7 @@ assemble__metabat2__run: large
     <input id="need" type="range" min="0" max="100" value="50">
     <div class="tries"></div>
     <p class="said" aria-live="polite" style="margin-top:1.1rem"></p>
-    <p class="quiet" style="margin-top:.6rem;font-size:.9375rem">The sizes are MetaG's defaults for Roihu. Time and cores grow in the same way.</p>
+    <p class="quiet" style="margin-top:.6rem;font-size:.9375rem">The sizes are the defaults for Roihu. Time and cores grow in the same way.</p>
   </div>
 </section>
 
@@ -192,9 +192,9 @@ assemble__metabat2__run: large
 <pre><code>python3 -m snakekeeper --check-pipeline ../My-Pipeline</code></pre>
   </div>
   <div class="prose">
-    <h2>Where the format comes from</h2>
-    <p>The module layout, the scheme of the rule names and some helper code are shared with <a href="https://github.com/3d-omics/mg_quant"><code>mg_quant</code></a>, a workflow of the 3D'omics project under the MIT licence. MetaG, where the format was worked out further, began as a fork of
-    <a href="https://github.com/3d-omics/mg_assembly"><code>mg_assembly</code></a> from the same project. We thank their authors. <a href="../pipelines/metag/">MetaG's page</a> has the history.</p>
+    <h2>What the standard is made of</h2>
+    <ul><li><strong>Written rules</strong> for the layout, the names, the configuration, the logs, the reports and the tests.</li><li><strong>A check</strong> that reads a pipeline and names what doesn't fit.</li><li><strong>Shared code</strong> for retries, reports, checksums and the demo. It is kept the same in the pipelines, so that a mistake is corrected once for all of them.</li></ul>
+    <p>If the standard changes, the pipelines follow. The table above shows how far each of them is.</p>
   </div>
 </section>
 

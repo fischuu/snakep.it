@@ -55,7 +55,7 @@ It says what is missing or doesn't fit, and warns of project numbers, paths of u
 
 ### When there is a new pipeline
 
-It needs `docs/pipeline.yaml`. The easiest way is to copy the one of [MetaG](https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/docs/pipeline.yaml) and to change everything. Then add its repository to `data/pipelines.toml`, and run `collect.py` and `build.py`. The catalogue, its own page, the list of tools, the table of the standard and the map of the site follow by themselves. A kind of data that no pipeline had before needs a name in `build.py`, which stops and says so.
+It needs `docs/pipeline.yaml`. The easiest way is to copy the one of [another pipeline](https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/docs/pipeline.yaml) and to change everything. Then add its repository to `data/pipelines.toml`, and run `collect.py` and `build.py`. The catalogue, its own page, the list of tools, the table of the standard and the map of the site follow by themselves. A kind of data that no pipeline had before needs a name in `build.py`, which stops and says so.
 
 ### When a private repository becomes public
 

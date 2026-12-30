@@ -66,7 +66,7 @@
  },
  "origin": [
   "Version 2 is a new implementation of the earlier pipeline in this repository, with STAR, StringTie and featureCounts as before and other tools around them.",
-  "Layout, resource escalation and report code come from [MetaG](https://github.com/fischuu/Snakebite-Holoruminant-MetaG), and so does MetaG's history, which is told there. Several settings follow [nf-core/rnaseq](https://nf-co.re/rnaseq)."
+  "Layout, resource escalation and report code follow the Snakebite standard, and are shared by all its pipelines. Several settings follow [nf-core/rnaseq](https://nf-co.re/rnaseq)."
  ],
  "chart": "Reads are trimmed, cleaned and mapped, then transcripts are assembled, genes and transcripts are quantified and the samples are judged, and each module makes a report. The yellow steps are optional",
  "samples": [

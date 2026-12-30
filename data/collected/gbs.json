@@ -63,7 +63,7 @@
  },
  "origin": [
   "It extends [GBS-SNP-CROP](https://github.com/halelab/GBS-SNP-CROP) of Melo and colleagues, whose scripts call the variants.",
-  "Layout, resource escalation and report code come from [MetaG](https://github.com/fischuu/Snakebite-Holoruminant-MetaG), and so does MetaG's history, which is told there."
+  "Layout, resource escalation and report code follow the Snakebite standard, and are shared by all its pipelines."
  ],
  "chart": "Reads are trimmed and clustered to a mock reference, all samples are mapped to it and their genotypes are called, and each module makes a report. The yellow steps need a genome or the results of an earlier project",
  "samples": [

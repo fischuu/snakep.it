@@ -16,8 +16,8 @@ part: bite
     <div><h3>Before</h3><ul class="list before"><li>Memory is set in the rule, in a cluster file, or on the command line</li><li>Results are in <code>out</code>, <code>BAM</code>, <code>results_new</code></li><li>The same bug is fixed five times, in five ways</li></ul></div>
     <div><h3>With the standard</h3><ul class="list"><li>One place for each kind of setting</li><li>One place for each kind of result</li><li>Fixed once, taken over by all</li></ul></div>
   </div>
-  <p class="foot">The format is decided in one pipeline, MetaG. Where two differ, MetaG is right.</p>
-  <aside class="notes"><p>A reference pipeline settles arguments quickly. It doesn't have to be perfect, only the same for all.</p></aside>
+  <p class="foot">The format is decided once, in the standard. Where a pipeline differs, the pipeline changes.</p>
+  <aside class="notes"><p>A standard settles arguments quickly. It doesn't have to be perfect, only the same for all.</p></aside>
 </section>
 
 <section class="slide">
@@ -110,7 +110,7 @@ bash run_Snakebite-Holoruminant-MetaG.sh read_annotate -np</code></pre>
     </div>
   </div>
   <p class="foot">Each size gets one attempt. What a failed attempt said is kept, so you can see why.</p>
-  <aside class="notes"><p>The sizes are defined in config.yaml: memory, cores, time and partition. These are MetaG's defaults for Roihu. There is also highmem with 1,400 GB, which no rule gets unless you say so.</p><p>It also helps with time limits, as the larger sizes have more time.</p></aside>
+  <aside class="notes"><p>The sizes are defined in config.yaml: memory, cores, time and partition. These are the defaults for Roihu. There is also highmem with 1,400 GB, which no rule gets unless you say so.</p><p>It also helps with time limits, as the larger sizes have more time.</p></aside>
 </section>
 
 <section class="slide">
@@ -183,7 +183,7 @@ md5sum -c --quiet *.md5</code></pre>
 </section>
 
 <section class="slide dark opening">
-  <div><h1>Thank you</h1><p class="sub">The module layout, the rule names and some helper code are shared with <code>mg_quant</code> (MIT). MetaG began as a fork of <code>mg_assembly</code>. Both are from the 3D'omics project.</p><div class="ends"><a href="/snakebite/">The standard</a><a href="/pipelines/">Pipelines</a></div><p class="who">snakep.it</p></div>
+  <div><h1>Thank you</h1><p class="sub">Written rules, a check that names what doesn't fit, and shared code for everything that isn't biology</p><div class="ends"><a href="/snakebite/">The standard</a><a href="/pipelines/">Pipelines</a></div><p class="who">snakep.it</p></div>
   {{mark}}
-  <aside class="notes"><p>mg_assembly was written mainly by Jorge Langa, with contributions from Raphael Eisenhofer and Amalia Toffano. If MetaG is useful to you, please credit mg_assembly too. The details are in MetaG's README.</p></aside>
+  <aside class="notes"><p>The page on the standard has the details. Where a pipeline comes from, and whom to credit for it, is on its own page.</p></aside>
 </section>

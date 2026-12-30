@@ -12,7 +12,7 @@ note = "You can use these, or ask for access where the code isn't public yet."
 [[column.item]]
 part = "bite"
 title = "One format for all pipelines"
-text = "The same modules, names, configuration files and retries. Worked out in MetaG, and followed by all the others: QC, WGS, MetaFungi, RNAseq, GBS and miRNA. Version 2 of RNAseq is new in every part, with salmon, a verdict for each sample and tests for differences."
+text = "The same modules, names, configuration files and retries. Written down as a standard, which the pipelines follow: MetaG, QC, WGS, MetaFungi, RNAseq, GBS and miRNA. Version 2 of RNAseq is new in every part, with salmon, a verdict for each sample and tests for differences."
 [[column.item]]
 part = "bite"
 title = "Pipelines that describe themselves"
@@ -134,7 +134,7 @@ text = "for the Holoruminant project."
 date = "2026-09"
 part = "bite"
 title = "One format."
-text = "RNAseq and miRNA are rewritten to follow MetaG."
+text = "RNAseq and miRNA are rewritten to follow the standard."
 [[milestone]]
 date = "2026-11"
 part = "bite"
