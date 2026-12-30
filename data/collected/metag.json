@@ -2,21 +2,17 @@
  "id": "metag",
  "repo": "Snakebite-Holoruminant-MetaG",
  "branch": "main",
- "version": "0.9.4",
+ "version": "0.10.1",
  "date": "2026-12-30",
  "licence": null,
  "changes": [
   {
-   "version": "0.9.4",
-   "text": "Fixed: MAGScoT stopped with \"Join columns in `x` must be present in the data\" for an assembly in which no two bins overlap enough to be merged."
+   "version": "0.10.1",
+   "text": "New: CoverM for the contigs of the assemblies, next to featureCounts, which counts the reads in their genes."
   },
   {
-   "version": "0.9.3",
-   "text": "New: the demo can be set up with one button in Snakekeeper, which also downloads what is needed and starts the run."
-  },
-  {
-   "version": "0.9.2",
-   "text": "A second demo, kombucha, and the first one is now called rumen. demo/kombucha/ names six kombucha metagenomes (ENA study PRJNA833075, runs SRR19040798, SRR19040808, SRR19040832, SRR19040843, SRR19040847 and SRR19040851 …"
+   "version": "0.10.0",
+   "text": "SemiBin2 as a fourth binner, and Binette as a second tool to refine the bins."
   }
  ],
  "name": "MetaG",
@@ -38,7 +34,7 @@
  "highlights": {
   "From the reads": "which organisms and functions are in the sample, with ten tools that can run one by one.",
   "From the contigs": "assembly with metaSPAdes or MEGAHIT, for one sample or several together, then genes and their functions. You can also bring your own assemblies, for example from long reads.",
-  "From the genomes": "three binners, refined by MAGScoT and dereplicated by dRep, then quality, taxonomy and annotation of each genome."
+  "From the genomes": "four binners, refined by MAGScoT or Binette and dereplicated by dRep, then quality, taxonomy and annotation of each genome."
  },
  "not_for": [
   "Long reads alone. Assemble them elsewhere, and bring the assemblies.",
@@ -301,7 +297,7 @@
   {
    "name": "assemble",
    "question": "Which genomes can be put together?",
-   "does": "Assembles each sample, or samples that you group. Three binners sort the contigs into genomes, MAGScoT picks the best bins, and dRep keeps one of each genome.",
+   "does": "Assembles each sample, or samples that you group. Four binners sort the contigs into genomes, MAGScoT or Binette picks the best bins, and dRep keeps one of each genome.",
    "optional": false,
    "tools": [
     {
@@ -347,6 +343,12 @@
      "reference": "https://doi.org/10.1038/nmeth.3103"
     },
     {
+     "name": "SemiBin2",
+     "version": "2.6.2",
+     "purpose": "Binning",
+     "reference": "https://doi.org/10.1093/bioinformatics/btad209"
+    },
+    {
      "name": "Prodigal",
      "version": "2.6.3",
      "purpose": "Genes for the marker search of MAGScoT",
@@ -363,6 +365,12 @@
      "version": "",
      "purpose": "Refining the bins",
      "reference": "https://doi.org/10.1093/bioinformatics/btac694"
+    },
+    {
+     "name": "Binette",
+     "version": "1.4.1",
+     "purpose": "Refining the bins, with refiner: binette",
+     "reference": "https://doi.org/10.21105/joss.06782"
     },
     {
      "name": "dRep",
@@ -389,6 +397,7 @@
     }
    ],
    "targets": [
+    "assemble__binette",
     "assemble__bowtie2",
     "assemble__checkm2",
     "assemble__concoct",
@@ -397,9 +406,10 @@
     "assemble__maxbin2",
     "assemble__megahit",
     "assemble__metabat2",
-    "assemble__metaspades"
+    "assemble__metaspades",
+    "assemble__semibin2"
    ],
-   "steps": 18,
+   "steps": 22,
    "report": true
   },
   {
@@ -553,7 +563,7 @@
   {
    "name": "contig_annotate",
    "question": "Which genes are on the contigs, also on those that no genome got?",
-   "does": "Predicts the genes of all contigs, compares them with databases of functions, and counts the reads on each gene.",
+   "does": "Predicts the genes of all contigs, compares them with databases of functions, and counts the reads on each gene and each contig.",
    "optional": false,
    "tools": [
     {
@@ -593,6 +603,12 @@
      "reference": "https://doi.org/10.1093/bioinformatics/btt656"
     },
     {
+     "name": "CoverM",
+     "version": "0.6.1",
+     "purpose": "Read counts and coverage per contig",
+     "reference": "https://doi.org/10.1093/bioinformatics/btaf147"
+    },
+    {
      "name": "NCycDB",
      "version": "DIAMOND 2.1.8",
      "purpose": "Nitrogen-cycle genes in proteins",
@@ -610,12 +626,17 @@
      "is": "Reads on each gene, one file for each library"
     },
     {
+     "path": "results/contig_annotate/coverm/<assembly>.<method>.tsv",
+     "is": "Reads and coverage of each contig, one column for each library"
+    },
+    {
      "path": "results/contig_annotate/prodigal/<assembly>/<assembly>.prodigal.fa",
      "is": "The proteins"
     }
    ],
    "targets": [
     "contig_annotate__camper",
+    "contig_annotate__coverm",
     "contig_annotate__diamond",
     "contig_annotate__eggnog",
     "contig_annotate__eggnog7",
@@ -624,7 +645,7 @@
     "contig_annotate__ncyc",
     "contig_annotate__prodigal"
    ],
-   "steps": 12,
+   "steps": 14,
    "report": true
   },
   {

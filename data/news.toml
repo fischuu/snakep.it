@@ -1,6 +1,15 @@
 # News, the newest first. `id` is the address of a post (news/#id). Texts are HTML.
 
 [[post]]
+id = "metag-0-10"
+date = "30 December 2026"
+title = "MetaG 0.10: SemiBin2, Binette, and CoverM for all contigs"
+text = """<p>SemiBin2 joins CONCOCT, MaxBin2 and MetaBAT2 as a fourth binner, and Binette can refine the bins instead of MAGScoT, judging them with CheckM2. MAGScoT stays the default. SemiBin2 runs by default, so the genomes of a project that is under way change. To keep them, switch it off before the next run: the release notes say how.</p>
+<p>New for every project: CoverM counts the reads on all contigs of an assembly, next to featureCounts, which counts them on the genes. Until now, it did so only for the contigs of the finished genomes. A finished project gets these tables with its next run.</p>
+<p>The new steps were tried on small assemblies, and not yet on a cluster. The
+<a href="https://github.com/fischuu/Snakebite-Holoruminant-MetaG/blob/main/RELEASE_NOTES">release notes</a> have the details. <a href="/pipelines/metag/">More about MetaG</a></p>"""
+
+[[post]]
 id = "snakekeeper-0-15"
 date = "23 December 2026"
 title = "Snakekeeper 0.15: a demo with one button"
