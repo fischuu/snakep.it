@@ -2,10 +2,14 @@
  "id": "metag",
  "repo": "Snakebite-Holoruminant-MetaG",
  "branch": "main",
- "version": "0.10.1",
- "date": "2026-12-30",
+ "version": "0.10.2",
+ "date": "2026-12-31",
  "licence": null,
  "changes": [
+  {
+   "version": "0.10.2",
+   "text": "New: one command gets the databases, and the first checksum lists are there. python3 resources/checksums/get_resources.py, run where resources/ is to be, reads every download of downloads.tsv once, as a stream. tar …"
+  },
   {
    "version": "0.10.1",
    "text": "New: CoverM for the contigs of the assemblies, next to featureCounts, which counts the reads in their genes."
